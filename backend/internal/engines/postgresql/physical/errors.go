@@ -7,14 +7,20 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgconn"
+
+	pgshared "databasus-backend/internal/engines/postgresql/shared"
 )
 
 var (
-	ErrSlotNameTaken       = errors.New("replication slot name is taken")
-	ErrWalSwitchDenied     = errors.New("WAL switch permission denied")
-	ErrUnsupportedVersion  = errors.New("physical backup requires PostgreSQL 17 or 18")
-	ErrUnreadableVersion   = errors.New("could not parse version")
-	ErrSlotNameEmpty       = errors.New("replication slot name is empty; row corruption or BeforeCreate bypassed")
+	ErrInvalidTimelineHistory         = errors.New("invalid timeline history")
+	ErrSlotNameTaken                  = errors.New("replication slot name is taken")
+	ErrWalSwitchDenied                = errors.New("WAL switch permission denied")
+	ErrUnsupportedVersion             = errors.New("unsupported PostgreSQL version")
+	ErrVersionTooOldForPhysicalBackup = errors.New("physical backups need PostgreSQL 17 or later")
+	ErrUnreadableVersion              = errors.New("could not parse version")
+	ErrSlotNameEmpty                  = errors.New(
+		"replication slot name is empty; row corruption or BeforeCreate bypassed",
+	)
 	ErrCannotCreateRoles   = errors.New("current user cannot create roles — connect as a platform admin")
 	ErrUserNameCollision   = errors.New("failed to generate unique username")
 	ErrAzureReplicationOff = errors.New(
@@ -82,7 +88,8 @@ func classifyServerError(err error) serverErrorKind {
 }
 
 var (
-	errByteStall            = errors.New("byte-stall watcher cancelled pg_basebackup")
+	errSourceStall          = errors.New("pg_basebackup sent no data within the stall limit")
+	errOutputStall          = errors.New("the output accepted no data within the stall limit")
 	errManifestWalk         = errors.New("manifest reconstruction failed")
 	errManifestSystemIDZero = errors.New(
 		"source system identifier is 0; cannot build a manifest pg_combinebackup would accept",
@@ -92,7 +99,8 @@ var (
 type BaseBackupErrorKind int
 
 const (
-	BaseBackupStalled BaseBackupErrorKind = iota
+	BaseBackupSourceStalled BaseBackupErrorKind = iota
+	BaseBackupOutputStalled
 	BaseBackupCodecRejected
 	BaseBackupManifestBroken
 	BaseBackupContextEnded
@@ -123,4 +131,28 @@ func truncateStderr(stderr []byte) string {
 		stderr = stderr[len(stderr)-limit:]
 	}
 	return string(stderr)
+}
+
+type SourceIdentityError struct {
+	ExpectedSystemIdentifier string
+	ActualSystemIdentifier   string
+}
+
+func (e *SourceIdentityError) Error() string {
+	return fmt.Sprintf(
+		"SYSTEM_IDENTIFIER_MISMATCH: expected cluster %s, connected to %s; restore routing to the original cluster to resume WAL streaming",
+		e.ExpectedSystemIdentifier,
+		e.ActualSystemIdentifier,
+	)
+}
+
+var ErrSourceIdentityMissing = errors.New(
+	"stored system identifier is missing; verify the original cluster before enabling WAL streaming",
+)
+
+func newNeonReplicationUnsupportedError() error {
+	return &pgshared.ConnectionTestError{
+		Code:    pgshared.ConnErrPhysicalReplicationUnsupported,
+		Message: "Neon supports only logical backups: it accepts no physical replication connections",
+	}
 }

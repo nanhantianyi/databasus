@@ -14,6 +14,7 @@ const DOWNLOAD_TOOLTIP_KEYS: Record<DatabaseType, TranslationKey> = {
   [DatabaseType.MYSQL]: 'backups.logical.list.actions.download.mysql',
   [DatabaseType.MARIADB]: 'backups.logical.list.actions.download.mariadb',
   [DatabaseType.MONGODB]: 'backups.logical.list.actions.download.mongodb',
+  [DatabaseType.SQLITE]: 'backups.logical.list.actions.download.sqlite',
 };
 
 export interface LogicalBackupRowActions {
@@ -40,7 +41,9 @@ export const LogicalBackupActions = ({ backup, actions }: Props) => {
 
   const { cancellingBackupId, deletingBackupId, downloadingBackupId, verifyingBackupId } = actions;
 
-  if (backup.status === LogicalBackupStatus.IN_PROGRESS && actions.isCanManageDBs) {
+  if (backup.status === LogicalBackupStatus.IN_PROGRESS) {
+    if (!actions.isCanManageDBs) return <div className="flex flex-wrap gap-2" />;
+
     return (
       <div className="flex flex-wrap gap-2">
         <RowActionButton
@@ -55,34 +58,26 @@ export const LogicalBackupActions = ({ backup, actions }: Props) => {
     );
   }
 
-  if (backup.status !== LogicalBackupStatus.COMPLETED)
-    return <div className="flex flex-wrap gap-2" />;
+  const isDeletingThisBackup = deletingBackupId === backup.id;
 
-  if (deletingBackupId === backup.id) {
-    return (
-      <div className="flex flex-wrap gap-2">
-        <RowActionButton
-          title={t('backups.list.actions.deleteBackup')}
-          icon={<Trash2 size={18} />}
-          className="!text-danger"
-          isPending
-          onClick={() => {}}
-        />
-      </div>
-    );
+  const deleteButton = actions.isCanManageDBs && (
+    <RowActionButton
+      title={t('backups.list.actions.deleteBackup')}
+      icon={<Trash2 size={18} />}
+      className="!text-danger"
+      isPending={isDeletingThisBackup}
+      isDisabled={Boolean(deletingBackupId) && !isDeletingThisBackup}
+      onClick={() => actions.onDelete(backup.id)}
+    />
+  );
+
+  if (backup.status !== LogicalBackupStatus.COMPLETED || isDeletingThisBackup) {
+    return <div className="flex flex-wrap gap-2">{deleteButton}</div>;
   }
 
   return (
     <div className="flex flex-wrap gap-2">
-      {actions.isCanManageDBs && (
-        <RowActionButton
-          title={t('backups.list.actions.deleteBackup')}
-          icon={<Trash2 size={18} />}
-          className="!text-danger"
-          isDisabled={Boolean(deletingBackupId)}
-          onClick={() => actions.onDelete(backup.id)}
-        />
-      )}
+      {deleteButton}
 
       {actions.isCanManageDBs && actions.databaseType === DatabaseType.POSTGRES_LOGICAL && (
         <RowActionButton
@@ -95,12 +90,14 @@ export const LogicalBackupActions = ({ backup, actions }: Props) => {
         />
       )}
 
-      <RowActionButton
-        title={t('backups.logical.list.actions.restore')}
-        icon={<CloudUpload size={18} />}
-        className="!text-accent"
-        onClick={() => actions.onRestore(backup)}
-      />
+      {actions.databaseType !== DatabaseType.SQLITE && (
+        <RowActionButton
+          title={t('backups.logical.list.actions.restore')}
+          icon={<CloudUpload size={18} />}
+          className="!text-accent"
+          onClick={() => actions.onRestore(backup)}
+        />
+      )}
 
       <RowActionButton
         title={t(DOWNLOAD_TOOLTIP_KEYS[actions.databaseType])}

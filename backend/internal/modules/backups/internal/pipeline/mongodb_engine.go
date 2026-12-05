@@ -25,6 +25,10 @@ func (e *mongodbEngine) GetFileExtension() string {
 	return ".archive"
 }
 
+func (e *mongodbEngine) IsDecompressedOnDownload() bool {
+	return false
+}
+
 func (e *mongodbEngine) OpenDumpSource(
 	ctx context.Context,
 	databaseID uuid.UUID,
@@ -120,23 +124,23 @@ func openMongodbDumpSource(
 	}, nil
 }
 
-func (s *mongodbDumpSource) GetRawSizeMb(ctx context.Context) (float64, bool) {
+func (s *mongodbDumpSource) GetSizeEstimate(ctx context.Context) SizeEstimate {
 	rawSizeMb, err := s.tunnel.GetSource().GetRawSizeMb(ctx, s.logger)
 	if err != nil {
 		s.logger.WarnContext(ctx, "failed to fetch raw db size before backup", slog.Any("error", err))
 
-		return 0, false
+		return SizeEstimate{RawDbSizeMb: 0, LargestIndexSizesMb: nil}
 	}
 
-	return rawSizeMb, true
+	return SizeEstimate{RawDbSizeMb: rawSizeMb, LargestIndexSizesMb: nil}
 }
 
 func (s *mongodbDumpSource) GetTimescaleDBVersion(context.Context) string {
 	return ""
 }
 
-func (s *mongodbDumpSource) Dump(ctx context.Context, output io.Writer) error {
-	return s.tunnel.GetSource().Dump(ctx, s.spec, output)
+func (s *mongodbDumpSource) Dump(ctx context.Context, output io.Writer) (DumpResult, error) {
+	return getDumpResultUnmeasured(), s.tunnel.GetSource().Dump(ctx, s.spec, output)
 }
 
 func (s *mongodbDumpSource) Close() {

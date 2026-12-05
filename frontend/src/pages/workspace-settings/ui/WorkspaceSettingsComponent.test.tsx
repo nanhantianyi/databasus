@@ -7,6 +7,7 @@ import type { User } from '@/entities/users';
 import type { Workspace } from '@/entities/workspaces';
 import { WorkspaceSettingsComponent } from '@/pages/workspace-settings/ui/WorkspaceSettingsComponent';
 import { activateSession } from '@/shared/auth';
+import { DICTIONARIES } from '@/shared/i18n';
 import { finishApiResponse } from '@/shared/lib/test/finishApiResponse';
 import { finishCancelledApiResponse } from '@/shared/lib/test/finishCancelledApiResponse';
 import { buildProblem, mockApi, setUpMockApi } from '@/shared/lib/test/mockApi';
@@ -25,7 +26,10 @@ const user: User = {
   email: 'owner@example.com',
   role: 'MEMBER',
   status: 'ACTIVE',
+  isRootAdmin: false,
   createdAt: '2026-10-01T10:00:00Z',
+  authenticatorAppConnectedAt: null,
+  unusedRecoveryCodeCount: null,
 };
 const mockChildren = () =>
   server.use(
@@ -575,4 +579,41 @@ describe('WorkspaceSettingsComponent', () => {
       expect(onRenamed).not.toHaveBeenCalled();
     },
   );
+  it('explains that the workspace holds every Databasus backup destination and offers the section', async () => {
+    server.use(
+      mockApi.get('/workspaces/{workspaceId}', 200, workspace),
+      mockApi.get('/databases', 200, { items: [] }),
+      mockApi.delete(
+        '/workspaces/{workspaceId}',
+        409,
+        buildProblem('databasus_backup_in_use', 409),
+      ),
+    );
+    mockChildren();
+    const onDeleted = vi.fn();
+    const onOpenDatabasusBackups = vi.fn();
+    const view = renderScreen(
+      <WorkspaceSettingsComponent
+        selectedWorkspace={workspace}
+        user={user}
+        onDeleted={onDeleted}
+        onOpenDatabasusBackups={onOpenDatabasusBackups}
+      />,
+    );
+    await screen.findByDisplayValue(workspace.name);
+
+    await view.user.click(screen.getByRole('button', { name: 'Delete workspace' }));
+    await view.user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete Workspace' }),
+    );
+
+    expect(
+      await screen.findByText(DICTIONARIES.en.workspaces.settings.databasusBackupInUse),
+    ).toBeTruthy();
+    await view.user.click(
+      screen.getByRole('button', { name: DICTIONARIES.en.storages.config.openDatabasusBackups }),
+    );
+    expect(onOpenDatabasusBackups).toHaveBeenCalledOnce();
+    expect(onDeleted).not.toHaveBeenCalled();
+  });
 });

@@ -60,6 +60,18 @@ func (p *Provider) GetBackupTypes(
 	return p.repository.listBackupTypes(ctx, databaseIDs)
 }
 
+// GetVerificationSettings leaves out the IDs that match no physical PostgreSQL database.
+func (p *Provider) GetVerificationSettings(
+	ctx context.Context,
+	databaseIDs []uuid.UUID,
+) (map[uuid.UUID]providers.PostgresqlPhysicalVerificationSettings, error) {
+	if len(databaseIDs) == 0 {
+		return map[uuid.UUID]providers.PostgresqlPhysicalVerificationSettings{}, nil
+	}
+
+	return p.repository.listVerificationSettings(ctx, databaseIDs)
+}
+
 func (p *Provider) Validate(settings providers.Settings) error {
 	physicalSettings, err := providers.CastSettings[Settings](settings)
 	if err != nil {
@@ -176,6 +188,15 @@ func (p *Provider) GetTelemetryFacts(settings providers.Settings) (providers.Tel
 		PhysicalBackupType: physicalSettings.BackupType,
 		IsSSHTunnelEnabled: physicalSettings.SSHTunnel.IsEnabled,
 	}, nil
+}
+
+func (p *Provider) IsNeonHost(settings providers.Settings) (bool, error) {
+	physicalSettings, err := providers.CastSettings[Settings](settings)
+	if err != nil {
+		return false, err
+	}
+
+	return pgshared.IsNeonHost(physicalSettings.Host), nil
 }
 
 func (p *Provider) GetConnectionSettings(

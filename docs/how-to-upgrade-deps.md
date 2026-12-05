@@ -32,9 +32,13 @@ Start with the files below. Check every area affected by the requested update, i
 | Database clients | `assets/tools/README.md`, files under `assets/tools/`, `tools/dependencies/clients.json` | PGDG, Oracle MySQL, MariaDB archives and MongoDB Database Tools |
 | Verification extensions | Verification Dockerfile and its `vectorchord.sha256` | PGDG/vendor repositories and official extension releases |
 
-This procedure covers dependencies from other projects. Treat images built from Databasus for testing separately, along with runtime images selected by operators and software required on the host.
+This procedure covers dependencies from other projects. Treat these separately:
 
-**Keep supported database versions intact.** Some test fixtures use older releases to check compatibility with them. Keep each fixture on the release line it tests; do not upgrade it just to make version declarations easier to manage.
+- Images built from Databasus for testing.
+- Runtime images selected by operators.
+- Software required on the host.
+
+**Keep supported database versions intact.** Some test fixtures use older releases to check compatibility with them. Keep each fixture on the release line it tests. Do not upgrade it just to make version declarations easier to manage.
 
 ## Plan before editing
 
@@ -57,9 +61,9 @@ Use the longer period when several dependencies must be updated together. Packag
 
 **Check official publication dates yourself.** Age filters may not cover exact version selections, newly selected transitive dependencies or security updates. Review the lock-file changes for unexpected packages, publisher changes and installation scripts.
 
-Report missing dates, uncertain sources and any exception to the waiting period. Explain the reason for an exception. Do not invent dates or use an image's build timestamp as the publication date of its digest. A digest identifies exact image content; the content may have been built before it was published.
+Report missing dates, uncertain sources and any exception to the waiting period. Explain the reason for an exception. Do not invent dates or use an image's build timestamp as the publication date of its digest. A digest identifies exact image content. That content may have been built before it was published.
 
-Choose the newest patch release that has completed the waiting period within the agreed release line. A patch updates an existing line, such as a later `8.0.x` release. You make this choice; `mise run verify-deps` works offline and does not look up available releases.
+Choose the newest patch release that has completed the waiting period within the agreed release line. A patch updates an existing line, such as a later `8.0.x` release. You make this choice. `mise run verify-deps` works offline and does not look up available releases.
 
 | Case | Selection |
 | --- | --- |
@@ -67,7 +71,13 @@ Choose the newest patch release that has completed the waiting period within the
 | EOL client line; final patch was published at least fourteen complete days ago | Select the final patch and report EOL status. |
 | Newest client patch is too recent; the previous patch has completed the waiting period | Keep the previous patch. Report the deferred patch and the date its waiting period ends. |
 
-If no suitable release has completed the waiting period, report that the update is deferred. If it must proceed sooner, explain why. Keep the agreed release line and documented architecture support intact.
+If no suitable release has completed the waiting period, report that the update is deferred. Keep the agreed release line and documented architecture support intact.
+
+**Shorten the waiting period only for a critical fix.** A release may be taken sooner when it fixes a security issue or a defect that breaks users' backups, restores or verification. The exception has these conditions:
+
+- The release must come from its official source.
+- The exception covers only that release. The other updates of the same task keep their normal period.
+- The report and the commit name the reason, the release, its publication date and how many days the period was shortened.
 
 ## Install from lock files
 
@@ -94,24 +104,30 @@ Keep each package manager's own lock files. A separate list of resolved versions
 
 ### Go tools and API generation
 
-Go development tools use separate modules when their dependencies need isolation. The hidden `tools:go` task selects the pinned compiler and uses the modules without changing them. Run the installed wrapper from the project directory you want to analyze.
+Go development tools isolate their dependencies in separate modules and use the pinned compiler. Run their installed wrappers from the project directory you want to analyze.
 
-API generation uses the frontend's locked `openapi-typescript` package:
+API generation uses locked tools:
 
 ```sh
 mise run generate-api
 mise run frontend:lint
 ```
 
+Generator-specific upgrade instructions live beside the [server template](../backend/api/templates/README.md).
+
 ### Installation scripts and pnpm
 
 **Review package installation scripts before allowing them to run.** Package managers may call these lifecycle scripts during installation. Do not disable verification checks just to make installation succeed.
 
-Keep package-manager installation locked too. Do not reintroduce `pnpm dlx` commands that resolve packages independently, global npm installs or package-manager setup without a lock.
+Keep package-manager installation locked too. Do not reintroduce:
 
-mise declares pnpm under the short name `pnpm` and maps it to `github:pnpm/pnpm` in `[tool_alias]`. The `pnpm` lockfile entry records that backend and the official native binaries for both Linux architectures, so `mise install --locked node pnpm` uses the same version locally and in CI. Container builds install the locked npm dependencies in `tools/pnpm` with lifecycle scripts disabled. They then run pnpm's reviewed installer explicitly to link the locked binary for that platform.
+- `pnpm dlx` commands that resolve packages independently.
+- Global npm installs.
+- Package-manager setup without a lock.
 
-Dependency overrides and build-script permissions belong in each project's `pnpm-workspace.yaml`. Keep the frontend file among the Docker build inputs and the files used to calculate the browser-environment hash.
+Local development, CI and container builds must resolve the same locked pnpm version for both architectures. The [mise configuration](../mise.toml) owns the local/CI tool mapping. The [container installer manifests](../tools/pnpm/package.json) own the container selection. Keep lifecycle scripts disabled until their reviewed installation step.
+
+Dependency overrides and build-script permissions belong in each project's `pnpm-workspace.yaml`. Keep the frontend's `pnpm-workspace.yaml` among the Docker build inputs and the files used to calculate the browser-environment hash.
 
 ## Check clients, images and direct downloads
 
@@ -131,13 +147,25 @@ After extraction, check the resulting files and executable permissions. Preserve
 
 Update related tools and both supported architectures together. MySQL 5.7 remains intentionally absent on arm64.
 
-For MariaDB, update the exact package and source records before running `tools/refresh-mariadb-bundle.sh <bundle> <arch>`. The script uses Python, `ar` and the standard archive reader. It checks package and archive-member hashes before replacing files; it does not choose versions.
+For MariaDB, update the exact package and source records before running `tools/refresh-mariadb-bundle.sh <bundle> <arch>`. The refresh verifies recorded package and archive-member hashes. It does not choose versions.
 
 Run refreshed binaries in the runtime image. Follow the database engine's test requirements in the bundle procedure. **Never replace expected hashes automatically after a mismatch.**
 
 ### Images and verification extensions
 
 Keep third-party image digests in their existing declarations or the test-image catalog. The verification Dockerfile pins a base image for each PostgreSQL major version. This makes `PG_MAJOR` select the same base locally and in CI.
+
+The verification agent restores into the [pinned PostgreSQL version](glossary.md) of each major. These versions are listed in `backend/internal/agent/container/postgres_versions.json`. The test catalog holds each major's base under `postgres:<major>` and each published verification image under `databasus/verification-postgres:<version>`. The image of a new pinned version exists only after the release that raises it, so a raise takes two commits:
+
+1. The raise commit changes the version in the list, the Dockerfile's base digest and the catalog's `postgres:<major>` record together. It removes the catalog record of the old version's verification image. Until the next step, the agent tests of that major build the image from the Dockerfile.
+2. After the release publishes the new verification image, a later commit adds its record to the catalog, and the agent tests restore into the published image.
+
+A new major follows the same order with nothing to remove.
+
+Two checks catch a mismatch:
+
+- The image build fails when its base or installed server is not the pinned version.
+- `mise run verify-deps` fails when a major's Dockerfile base differs from the catalog's `postgres:<major>` record, or when a catalog record of a verification image names a version that is not pinned.
 
 Standalone VectorChord downloads check their recorded SHA256 before installation. Keep database clients committed to the repository; application image builds do not download them.
 
@@ -149,18 +177,16 @@ Standalone VectorChord downloads check their recorded SHA256 before installation
 mise run verify-deps
 ```
 
-Run this from the root or a module directory with the normal Python runtime available. It checks:
+Run this from the root or a module directory with Python available. It checks:
 
-- Exact tool versions, required lock files, matching backend aliases, and download URLs and checksums for both Linux architectures.
-- Static single-line workflow `install_args` lists against mise declarations and native locks, including explicitly requested task-tool versions. Dynamic or multiline lists require extending the checker before use.
-- Known GitHub Action and container image version declarations.
-- Matching Go, Node, pnpm and Playwright versions across related declarations.
-- Consistent client architectures and builds.
-- Local file hashes and executable permissions, both in the working copy and in the existing Git index, which holds files staged for commit.
+- Known local pins and the presence of lock files.
+- Agreement between related declarations.
+- Both client architectures.
+- Integrity of committed files in the working tree and the existing index.
 
-The command only reads known local files. It does not query registries, install dependencies or write to the checkout or Git index. Its source lists define what it checks. Review and extend those lists when adding a new kind of dependency.
+It only reads. It does not install dependencies, query registries or change the checkout.
 
-CI runs the same command in the required shared Python-quality job. It runs before release version selection and publication of release and development images.
+The [dependency checker](../tools/dependencies) owns its supported declarations and coverage. Review and extend that coverage when adding a dependency kind or declaration form. Dynamic or multiline workflow tool selections need checker support before use. CI requires the same check before release and development publication.
 
 **A passing `verify-deps` check covers only those local checks.** Frozen installations, architecture tests, vulnerability scans and secret scans remain separate requirements. Choose functional checks using [docs/testing.md](testing.md#checking-work).
 

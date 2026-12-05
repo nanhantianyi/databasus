@@ -22,6 +22,7 @@ import (
 	"databasus-backend/internal/lib/config"
 	"databasus-backend/internal/lib/database"
 	"databasus-backend/internal/lib/logging"
+	"databasus-backend/internal/lib/mailer"
 	"databasus-backend/internal/lib/testdb"
 	"databasus-backend/internal/lib/testwait"
 )
@@ -48,6 +49,7 @@ type App struct {
 	cancelPhysicalLoops       context.CancelFunc
 	physicalRunner            *background.Runner
 	physicalBackupStopTimeout time.Duration
+	recoveryStateDirectory    string
 }
 
 // backupRunsWaitTimeout bounds the wait for the backup runs a test leaves behind; a run whose context
@@ -58,20 +60,26 @@ func New(tb testing.TB, options ...Option) *App {
 	tb.Helper()
 
 	applied := settings{
-		isTelemetryEnabled:           false,
-		isPhysicalBackupLoopsEnabled: false,
-		physicalBackupStopTimeout:    2 * time.Minute,
-		isMailServerMissing:          false,
-		isTurnstileEnabled:           false,
-		isGitHubEnabled:              false,
-		isGoogleEnabled:              false,
-		publicURL:                    "",
-		clientToolsDir:               "",
-		agentBinariesDir:             "",
-		logSink:                      nil,
-		walStreamTimings:             nil,
-		storageFileTimings:           nil,
-		notificationDeliveryTimeout:  0,
+		isTelemetryEnabled:                false,
+		isPhysicalBackupLoopsEnabled:      false,
+		physicalBackupStopTimeout:         2 * time.Minute,
+		isMailServerMissing:               false,
+		instanceMailServer:                nil,
+		isTurnstileEnabled:                false,
+		isGitHubEnabled:                   false,
+		isGoogleEnabled:                   false,
+		isRecoveryPublished:               false,
+		isEveryStorageDatabasusBackupKept: false,
+		publicURL:                         "",
+		clientToolsDir:                    "",
+		agentBinariesDir:                  "",
+		sqliteReaderBuildsDir:             "",
+		logSink:                           nil,
+		walStreamTimings:                  nil,
+		storageWriteIncidentTimings:       nil,
+		storageFileTimings:                nil,
+		inspectDisk:                       nil,
+		notificationDeliveryTimeout:       0,
 		// A test never reaches the real Slack or Telegram: an unset address points at a host that
 		// does not resolve.
 		notifierEndpoints: NotifierEndpoints{
@@ -85,6 +93,12 @@ func New(tb testing.TB, options ...Option) *App {
 
 	databaseDsn := testdb.Open(tb)
 
+	// The harness prepares the instance before any account exists, so it cannot use the root-admin
+	// settings API that a test would.
+	if !applied.isEveryStorageDatabasusBackupKept {
+		executeOnDatabase(tb, databaseDsn, "UPDATE instancebackups_configs SET should_back_up_every_storage = FALSE")
+	}
+
 	manualClock := clock.NewManual(time.Now())
 	var appClock clock.Source = manualClock
 	if applied.isPhysicalBackupLoopsEnabled || applied.agentBinariesDir != "" {
@@ -93,7 +107,14 @@ func New(tb testing.TB, options ...Option) *App {
 	}
 
 	appConfig := newConfig(tb, databaseDsn)
+
+	if applied.isRecoveryPublished {
+		markByCompletedRecovery(tb, databaseDsn, appConfig.RecoveryStateDirectory)
+	}
 	appConfig.DatabasusURL = applied.publicURL
+	if applied.recoveryMaxArchiveBytes > 0 {
+		appConfig.RecoveryMaxArchiveBytes = applied.recoveryMaxArchiveBytes
+	}
 	appConfig.IsDisableAnonymousTelemetry = !applied.isTelemetryEnabled
 	if applied.telemetryIdentityPath != "" {
 		appConfig.TelemetryInstancePath = applied.telemetryIdentityPath
@@ -160,6 +181,10 @@ func New(tb testing.TB, options ...Option) *App {
 		environment.AgentBinariesDir = applied.agentBinariesDir
 	}
 
+	if applied.sqliteReaderBuildsDir != "" {
+		environment.SqliteReaderBuildsDir = applied.sqliteReaderBuildsDir
+	}
+
 	if applied.telemetryReceiverURL != "" {
 		environment.ExternalEndpoints.TelemetryReceiverURL = applied.telemetryReceiverURL
 	}
@@ -175,12 +200,27 @@ func New(tb testing.TB, options ...Option) *App {
 		environment.StorageFileTimings = *applied.storageFileTimings
 	}
 
+	if applied.inspectDisk != nil {
+		environment.InspectDisk = applied.inspectDisk
+	}
+
 	if applied.walStreamTimings != nil {
 		environment.WalStreamTimings = *applied.walStreamTimings
 	}
 
+	if applied.storageWriteIncidentTimings != nil {
+		environment.StorageWriteIncidentTimings = *applied.storageWriteIncidentTimings
+	}
+
 	mailRecorder := newMailRecorder(!applied.isMailServerMissing)
 	environment.Mailer = mailRecorder
+
+	if applied.instanceMailServer != nil {
+		environment.Mailer = mailer.NewInstanceSender(mailer.Deps{
+			Settings: *applied.instanceMailServer,
+			Logger:   environment.Logging.GetLogger(),
+		})
+	}
 
 	createdApp, err := app.New(tb.Context(), environment)
 	if err != nil {
@@ -216,11 +256,12 @@ func New(tb testing.TB, options ...Option) *App {
 		cancelPhysicalLoops:       nil,
 		physicalRunner:            nil,
 		physicalBackupStopTimeout: applied.physicalBackupStopTimeout,
+		recoveryStateDirectory:    appConfig.RecoveryStateDirectory,
 	}
 	if applied.isPhysicalBackupLoopsEnabled {
 		testApp.startPhysicalLoops(tb)
 	}
-	tb.Cleanup(func() { testApp.stop(tb) })
+	tb.Cleanup(func() { testApp.Stop(tb) })
 
 	return testApp
 }
@@ -230,7 +271,44 @@ func New(tb testing.TB, options ...Option) *App {
 func (a *App) ExecuteSQL(tb testing.TB, statement string, values ...any) {
 	tb.Helper()
 
+	executeOnDatabase(tb, a.databaseDsn, statement, values...)
+}
+
+func (a *App) RunOnDatabase(tb testing.TB, work func(ctx context.Context, db *gorm.DB) error) {
+	tb.Helper()
+
 	db, err := database.Open(tb.Context(), a.databaseDsn)
+	if err != nil {
+		tb.Fatalf("open the database of the test application: %v", err)
+	}
+
+	defer closeConnections(db)
+
+	err = work(tb.Context(), db)
+	if err != nil {
+		tb.Fatalf("run on the database of the test application: %v", err)
+	}
+}
+
+// ExecuteRefusedSQL runs a statement the schema is expected to refuse and returns the refusal, so a
+// test can pin a constraint the application never violates.
+func (a *App) ExecuteRefusedSQL(tb testing.TB, statement string, values ...any) error {
+	tb.Helper()
+
+	db, err := database.Open(tb.Context(), a.databaseDsn)
+	if err != nil {
+		tb.Fatalf("open the database of the test application: %v", err)
+	}
+
+	defer closeConnections(db)
+
+	return db.WithContext(tb.Context()).Exec(statement, values...).Error
+}
+
+func executeOnDatabase(tb testing.TB, databaseDsn, statement string, values ...any) {
+	tb.Helper()
+
+	db, err := database.Open(tb.Context(), databaseDsn)
 	if err != nil {
 		tb.Fatalf("open the database of the test application: %v", err)
 	}
@@ -381,6 +459,29 @@ func (a *App) WaitForPhysicalBackups(tb testing.TB) {
 	})
 }
 
+func (a *App) Stop(tb testing.TB) {
+	tb.Helper()
+	if a.physicalRunner != nil {
+		stopCtx, cancelStop := context.WithTimeout(context.WithoutCancel(tb.Context()), a.physicalBackupStopTimeout)
+		err := a.stopPhysicalWork(stopCtx)
+		cancelStop()
+		if err != nil {
+			tb.Errorf("stop physical backup loops and runs: %v", err)
+		}
+	}
+
+	a.stopModules()
+	waitCtx, cancelWait := context.WithTimeout(context.WithoutCancel(tb.Context()), backupRunsWaitTimeout)
+	defer cancelWait()
+	if err := a.app.WaitForBackupRuns(waitCtx); err != nil {
+		tb.Errorf("wait for the backup runs of the test application: %v", err)
+	}
+
+	if err := a.app.WaitForNotificationDeliveries(waitCtx); err != nil {
+		tb.Errorf("wait for notification deliveries of the test application: %v", err)
+	}
+}
+
 func (a *App) startPhysicalLoops(tb testing.TB) {
 	tb.Helper()
 	loopsCtx, cancelLoops := context.WithCancel(context.WithoutCancel(tb.Context()))
@@ -435,28 +536,5 @@ func closeConnections(db *gorm.DB) {
 	sqlDB, err := db.DB()
 	if err == nil {
 		_ = sqlDB.Close()
-	}
-}
-
-func (a *App) stop(tb testing.TB) {
-	tb.Helper()
-	if a.physicalRunner != nil {
-		stopCtx, cancelStop := context.WithTimeout(context.WithoutCancel(tb.Context()), a.physicalBackupStopTimeout)
-		err := a.stopPhysicalWork(stopCtx)
-		cancelStop()
-		if err != nil {
-			tb.Errorf("stop physical backup loops and runs: %v", err)
-		}
-	}
-
-	a.stopModules()
-	waitCtx, cancelWait := context.WithTimeout(context.WithoutCancel(tb.Context()), backupRunsWaitTimeout)
-	defer cancelWait()
-	if err := a.app.WaitForBackupRuns(waitCtx); err != nil {
-		tb.Errorf("wait for the backup runs of the test application: %v", err)
-	}
-
-	if err := a.app.WaitForNotificationDeliveries(waitCtx); err != nil {
-		tb.Errorf("wait for notification deliveries of the test application: %v", err)
 	}
 }

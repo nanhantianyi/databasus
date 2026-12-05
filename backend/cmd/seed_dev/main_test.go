@@ -82,7 +82,7 @@ func TestSeed(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.True(t, logicalConfig.IsBackupsEnabled)
-		assert.Equal(t, storageID, *logicalConfig.StorageId)
+		assert.Equal(t, storageID, *apptest.GetPrimaryStorageID(logicalConfig))
 		assert.Equal(t, apiclient.LogicalRetentionPolicyCOUNT, logicalSettings.Retention.Policy)
 		assert.Equal(t, 3, logicalSettings.Retention.Count)
 
@@ -99,7 +99,7 @@ func TestSeed(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.True(t, walConfig.IsBackupsEnabled)
-		assert.Equal(t, storageID, *walConfig.StorageId)
+		assert.Equal(t, storageID, *apptest.GetPrimaryStorageID(walConfig))
 		assert.Equal(t, apiclient.PhysicalRetentionPolicyCHAINS, walSettings.Retention.Policy)
 		assert.Equal(t, 2, walSettings.Retention.ChainsCount)
 
@@ -136,7 +136,7 @@ func TestSeed(t *testing.T) {
 		response, err := router.NewSessionClient(t, token).
 			UpdateBackupConfigWithResponse(t.Context(), logicalDatabaseID, apiclient.BackupConfigInput{
 				IsBackupsEnabled: false,
-				StorageId:        editedConfig.StorageId,
+				Storages:         apptest.GetStorageInputs(editedConfig),
 				Encryption:       editedConfig.Encryption,
 				Settings:         editedConfig.Settings,
 			})
@@ -369,6 +369,7 @@ func setUpSeedAccounts(t *testing.T) (seedFixture, seedParams) {
 
 	response, err := admin.Client.UpdateInstanceSettingsWithResponse(t.Context(), apiclient.InstanceSettingsUpdate{
 		IsAllowExternalRegistrations: true, IsAllowMemberInvitations: true, IsMemberAllowedToCreateWorkspaces: true,
+		TwoFactorRequirement: apiclient.TwoFactorRequirementOFF,
 	})
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, response.StatusCode())
@@ -413,11 +414,19 @@ func updateSeedSettings(t *testing.T, fixture seedFixture, settings seedSettings
 			IsAllowExternalRegistrations:      true,
 			IsAllowMemberInvitations:          true,
 			IsMemberAllowedToCreateWorkspaces: settings.isWorkspaceCreationAllowed,
-			IsTwoFactorAuthRequired:           settings.isTwoFactorRequired,
+			TwoFactorRequirement:              getSeedTwoFactorRequirement(settings),
 		},
 	)
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, response.StatusCode())
+}
+
+func getSeedTwoFactorRequirement(settings seedSettings) apiclient.TwoFactorRequirement {
+	if settings.isTwoFactorRequired {
+		return apiclient.TwoFactorRequirementEMAIL
+	}
+
+	return apiclient.TwoFactorRequirementOFF
 }
 
 func buildTestSeedParams(baseURL string) seedParams {

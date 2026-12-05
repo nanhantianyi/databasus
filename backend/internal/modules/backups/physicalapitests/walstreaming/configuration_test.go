@@ -34,7 +34,9 @@ func TestChangePhysicalWalConfiguration(t *testing.T) {
 			"SELECT count(*) FROM backups_physical_wal_streamers WHERE database_id=?",
 			team.Database.Id,
 		)
-		assert.Zero(t, streamers)
+		assert.Equal(t, 1, streamers)
+		assert.Equal(t, "NOT_RUNNING", team.statistics(t).Streamer.State)
+		assert.Equal(t, "NOT_STREAMING", team.statistics(t).Health.Level)
 	})
 	t.Run("archives new segments in the new storage after its configured storage changes", func(t *testing.T) {
 		t.Parallel()
@@ -51,7 +53,9 @@ func TestChangePhysicalWalConfiguration(t *testing.T) {
 		team.App.QuerySQL(
 			t,
 			&previousSegmentIDs,
-			"SELECT id FROM backups_physical_wal_segments WHERE database_id=? AND storage_id=?",
+			`SELECT segment.id FROM backups_physical_wal_segments segment
+			JOIN backups_physical_wal_segment_copies segment_copy ON segment_copy.wal_segment_id=segment.id
+			WHERE segment.database_id=? AND segment_copy.storage_id=?`,
 			team.Database.Id,
 			oldStorage,
 		)
@@ -68,7 +72,9 @@ func TestChangePhysicalWalConfiguration(t *testing.T) {
 			team.App.QuerySQL(
 				t,
 				&count,
-				"SELECT count(*) FROM backups_physical_wal_segments WHERE database_id=? AND storage_id=? AND file_name IS NOT NULL",
+				`SELECT count(*) FROM backups_physical_wal_segments segment
+				JOIN backups_physical_wal_segment_copies segment_copy ON segment_copy.wal_segment_id=segment.id
+				WHERE segment.database_id=? AND segment_copy.storage_id=? AND segment_copy.status='STORED'`,
 				team.Database.Id,
 				team.StorageID,
 			)
@@ -82,7 +88,9 @@ func TestChangePhysicalWalConfiguration(t *testing.T) {
 		team.App.QuerySQL(
 			t,
 			&remainingSegmentIDs,
-			"SELECT id FROM backups_physical_wal_segments WHERE database_id=? AND storage_id=?",
+			`SELECT segment.id FROM backups_physical_wal_segments segment
+			JOIN backups_physical_wal_segment_copies segment_copy ON segment_copy.wal_segment_id=segment.id
+			WHERE segment.database_id=? AND segment_copy.storage_id=?`,
 			team.Database.Id,
 			oldStorage,
 		)

@@ -9,12 +9,16 @@
   [![MySQL](https://img.shields.io/badge/MySQL-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
   [![MariaDB](https://img.shields.io/badge/MariaDB-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
   [![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+  [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
   <br />
   [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](../../LICENSE)
   [![Docker Pulls](https://img.shields.io/docker/pulls/databasus/databasus?color=brightgreen)](https://hub.docker.com/r/databasus/databasus)
   [![Platform](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)](https://github.com/databasus/databasus)
   [![Self Hosted](https://img.shields.io/badge/self--hosted-yes-brightgreen)](https://github.com/databasus/databasus)
   [![Open Source](https://img.shields.io/badge/open%20source-❤️-red)](https://github.com/databasus/databasus)
+  <br />
+  [![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?logo=discord&logoColor=white)](https://databasus.com/discord)
+  [![Telegram](https://img.shields.io/badge/Telegram-join%20us-26A5E4?logo=telegram&logoColor=white)](https://t.me/databasus_community)
 
   <p>
     <a href="../../README.md">English</a> •
@@ -52,6 +56,7 @@
   - **Complète** : une copie intégrale et autonome du cluster
   - **Incrémentale** : ne stocke que ce qui a changé depuis la sauvegarde complète précédente, les fichiers restent donc petits et rapides à produire
   - **Streaming WAL** : capture en continu le flux d'écriture de la base et rend possible la récupération à un instant donné (PITR). Conçu pour la reprise après sinistre et une perte de données quasi nulle
+  - **Haute disponibilité (HA)** : prend en charge les changements de timeline après un changement de primaire dans les clusters Patroni et CloudNativePG (CNPG) sans interruption : le WAL et les chaînes incrémentales continuent sur la nouvelle timeline
 - **Logique** : dump natif de la base dans le format binaire propre à son moteur (compressé, adapté à une restauration parallèle)
 
 ### 🔄 **Sauvegardes planifiées**
@@ -79,8 +84,12 @@ Databasus effectue une vraie restauration pour confirmer que les sauvegardes son
 ### 🗄️ **Plusieurs destinations de stockage** <a href="https://databasus.com/fr/storages/">(voir les stockages pris en charge)</a>
 
 - **Stockage local** : gardez les sauvegardes sur votre VPS ou votre serveur
-- **Stockage cloud** : S3, Cloudflare R2, Azure Blob Storage, NAS, FTP, SFTP et d'autres
+- **Stockage cloud** : S3, Azure Blob Storage, NAS, FTP, SFTP, Cloudflare R2, Neon Object Storage et d'autres
+- **Règle 3-2-1-1-0** : prend en charge trois copies sur deux supports différents, une hors site, une immuable (activez Object Lock chez le fournisseur) et zéro erreur, ce que confirme la vérification de restauration
 - **Sûr** : toutes les données restent sous votre contrôle
+- **Plusieurs stockages à la fois** : chaque sauvegarde est copiée dans tous les stockages de la base. Vous ne dépendez pas d'un seul cloud ni d'une seule région, et la perte d'un stockage ne vous prive pas de vos sauvegardes
+
+<img src="../databasus-cloud-independence.gif" alt="How backups to several clouds keep Databasus independent of one cloud or region" width="800" loading="lazy"/>
 
 ### 📱 **Notifications** <a href="https://databasus.com/fr/notifiers/">(voir les canaux pris en charge)</a>
 
@@ -94,7 +103,7 @@ Databasus effectue une vraie restauration pour confirmer que les sauvegardes son
 - **Stockage zero-trust** : les sauvegardes sont chiffrées et restent inutilisables pour un attaquant, vous pouvez donc les déposer sans risque sur un stockage partagé comme S3, Azure Blob Storage, etc.
 - **Chiffrement des secrets** : toute donnée sensible est chiffrée et n'est jamais exposée, pas même dans les logs ou les messages d'erreur
 - **Utilisateur en lecture seule** : par défaut, Databasus sauvegarde via un utilisateur en lecture seule et ne conserve rien qui permette de modifier vos données
-- **Authentification à deux facteurs** : la connexion par mot de passe peut exiger un code à six chiffres envoyé à l'adresse du compte. Se connecter par Google ou GitHub continue de s'appuyer sur les vérifications de ces fournisseurs
+- **Authentification à deux facteurs** : la connexion peut exiger un code envoyé par e-mail ou un code d'une application d'authentification (TOTP)
 
 ### 👥 **Adapté aux équipes** <a href="https://databasus.com/fr/access-management/">(docs)</a>
 
@@ -112,10 +121,12 @@ Databasus effectue une vraie restauration pour confirmer que les sauvegardes son
 
 ### 💾 **Bases de données prises en charge**
 
-- **PostgreSQL** : 14, 15, 16, 17 et 18 (physique et logique)
-- **MySQL** : 5.7, 8.0, 8.4, 9 et 26 (logique uniquement)
-- **MariaDB** : 5.5, 10, 11, 12 et 13 (logique uniquement)
-- **MongoDB** : 4.2+, 5, 6, 7, 8 et 9 (logique uniquement)
+- **PostgreSQL** : de 12 à 16 (logique), de 17 à 19 (logique et physique)
+- **MySQL** : 5.7, 8.0, 8.4, 9 et 26
+- **MariaDB** : 5.5, 10, 11, 12 et 13
+- **MongoDB** : 4.2+, 5, 6, 7, 8 et 9
+- **SQLite** : 3
+- **PostgreSQL managé** : [Neon](https://databasus.com/fr/faq/neon/) et [Supabase](https://databasus.com/fr/faq/supabase/)
 
 ### 🐳 **Auto-hébergé et sûr**
 
@@ -287,7 +298,21 @@ docker exec -it databasus ./main --create-user --email="ops@example.com" --passw
 
 ### 💾 Sauvegarder Databasus lui-même
 
-Après l'installation, il est aussi recommandé de <a href="https://databasus.com/fr/faq/#backup-databasus">sauvegarder Databasus lui-même</a> ou, au minimum, de copier la clé secrète utilisée pour le chiffrement (30 secondes suffisent). Vous pourrez ainsi restaurer vos sauvegardes chiffrées si vous perdez l'accès au serveur qui héberge Databasus ou s'il est corrompu.
+Databasus est conçu pour rester récupérable même si son propre serveur est perdu ou corrompu. Il sait se sauvegarder lui-même et vous aide à mettre la clé à l'abri :
+
+<img src="../databasus-self-backup.gif" alt="How Databasus restores itself from its own backup" width="800" loading="lazy"/>
+
+**Databasus se sauvegarde lui-même par défaut.** Une nouvelle installation est protégée d'emblée : vous n'avez pas à réfléchir à la sauvegarde de Databasus lui-même.
+
+- **Où va la copie :** une copie de la base interne est enregistrée dans les mêmes stockages que les sauvegardes de vos bases.
+- **Pourquoi c'est sûr :** la copie est chiffrée avec la clé maîtresse, vous pouvez donc la conserver à côté de vos autres sauvegardes.
+- **Choisir les stockages :** pour écarter certains stockages, excluez-les dans **Databasus settings → Databasus backups**. Pour choisir vous-même les stockages, désactivez-y **Back up to every storage**.
+
+**Conservez la clé maîtresse séparément.** Databasus vous demande de la télécharger lors de votre première visite, et elle est aussi enregistrée dans `./databasus-data/secret.key`. Sans elle, ni les sauvegardes Databasus ni les sauvegardes de vos bases ne peuvent être déchiffrées. Conservez-la comme les codes de récupération de l'authentification à deux facteurs : en lieu sûr, hors du serveur Databasus.
+
+Préférez un stockage distant à un disque local sur le même serveur.
+
+Voir [comment sauvegarder et restaurer Databasus](https://databasus.com/fr/faq/#backup-databasus).
 
 ---
 
@@ -301,7 +326,9 @@ Avant chaque version, Databasus lance des contrôles automatiques pour réduire 
 - **Tests de restauration :** cycles complets de sauvegarde et de restauration dans de vrais conteneurs de bases de données, pour chaque moteur et version majeure pris en charge.
 - **Conditions de publication :** les tests, les compilations et les contrôles de sécurité doivent réussir. Les alertes critiques CodeQL ouvertes dans l’analyse de la version bloquent sa publication.
 
-Des audits réguliers de Codex Security d’OpenAI complètent ces contrôles. Signalez les vulnérabilités en privé en suivant [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme) ; ces signalements sont prioritaires.
+En plus de ces contrôles, Databasus est régulièrement audité par des pentesteurs et par des outils de sécurité basés sur l’IA. Signalez les vulnérabilités en privé en suivant [SECURITY.md](https://github.com/databasus/databasus?tab=security-ov-file#readme) ; ces signalements sont prioritaires.
+
+Les vulnérabilités corrigées sont publiées sous forme d’avis, avec un CVE lorsqu’il est attribué, sur la [page Security du dépôt](https://github.com/databasus/databasus/security). Les avis publiés montrent un produit fiable, activement maintenu et éprouvé en conditions réelles. Chaque avis de cette page correspond à une faille trouvée et corrigée avant que des attaquants ne la découvrent. Les outils que personne n’audite n’ont rien à publier, ce qui ne veut pas dire qu’ils n’ont rien à corriger : personne n’a encore cherché.
 
 ---
 
@@ -311,4 +338,4 @@ Ce projet est distribué sous licence Apache 2.0 - voir le fichier [LICENSE](../
 
 ## 💬 Communauté
 
-Rejoignez notre grande communauté de développeurs, de DBA et d'ingénieurs DevOps sur Telegram [@databasus_community](https://t.me/databasus_community).
+Rejoignez notre grande communauté de développeurs, de DBA et d'ingénieurs DevOps. Discutez avec nous sur Telegram [@databasus_community](https://t.me/databasus_community) et sur [Discord](https://databasus.com/discord).

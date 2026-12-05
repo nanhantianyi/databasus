@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"strconv"
 	"sync/atomic"
 	"time"
 
@@ -13,12 +14,14 @@ import (
 
 	"databasus-backend/internal/agent/api"
 	"databasus-backend/internal/agent/config"
+	"databasus-backend/internal/agent/containerexec"
 	"databasus-backend/internal/agent/dbconn"
 	"databasus-backend/internal/agent/restore"
 	"databasus-backend/internal/agent/verifier"
 	"databasus-backend/internal/engines/postgresql/logical/pgrestore"
 	"databasus-backend/internal/lib/agentclient"
 	"databasus-backend/internal/lib/background"
+	"databasus-backend/internal/lib/backoff"
 )
 
 const (
@@ -32,11 +35,12 @@ const (
 
 	// archive layout inside the per-job container's writable volume.
 	inContainerArchiveDir = "/tmp"
-)
 
-func getSupportedMajors() []string {
-	return []string{"12", "13", "14", "15", "16", "17", "18"}
-}
+	logicalDatabaseType  = "POSTGRES_LOGICAL"
+	physicalDatabaseType = "POSTGRES_PHYSICAL"
+	// Databasus takes physical backups from PostgreSQL 17, the first major with incremental backups.
+	minPhysicalPgMajor = 17
+)
 
 type SpawnRequest struct {
 	PgMajor            string
@@ -44,11 +48,13 @@ type SpawnRequest struct {
 	RAMMbPerJob        int
 	VerificationID     uuid.UUID
 	TimescaledbVersion string
+	IsPhysical         bool
 }
 
 type Runner struct {
 	group                   *background.Group
 	diskWatchInterval       time.Duration
+	serverPollInterval      time.Duration
 	backupDownloadBackoffFn func(int) time.Duration
 	api                     APIClient
 	capacity                config.Capacity
@@ -57,30 +63,35 @@ type Runner struct {
 	restorer                Restorer
 	verifier                StatsCollector
 	heartbeat               Registrar
-	connAlive               func(ctx context.Context, conn dbconn.Conn) bool
+	isRestoredDatabaseAlive func(ctx context.Context, exec containerexec.Runner, conn dbconn.Conn) bool
 	diagnosticSecrets       []string
+	verifiedPostgresMajors  []string
 	hasRun                  atomic.Bool
 	log                     *slog.Logger
 }
 
 type Deps struct {
 	DiagnosticSecrets []string
-	APIClient         APIClient
-	Capacity          config.Capacity
-	Pool              *Pool
-	Spawner           Spawner
-	Restorer          Restorer
-	StatsCollector    StatsCollector
-	Heartbeat         Registrar
-	Logger            *slog.Logger
-	Group             *background.Group
+	// VerifiedPostgresMajors are the majors this agent release names a restore image for.
+	VerifiedPostgresMajors []string
+	APIClient              APIClient
+	Capacity               config.Capacity
+	Pool                   *Pool
+	Spawner                Spawner
+	Restorer               Restorer
+	StatsCollector         StatsCollector
+	Heartbeat              Registrar
+	Logger                 *slog.Logger
+	Group                  *background.Group
 }
 
 func NewRunner(deps Deps) *Runner {
 	return &Runner{
 		diagnosticSecrets:       slices.Clone(deps.DiagnosticSecrets),
+		verifiedPostgresMajors:  getNumericallySortedMajors(deps.VerifiedPostgresMajors),
 		group:                   deps.Group,
 		diskWatchInterval:       3 * time.Second,
+		serverPollInterval:      time.Second,
 		backupDownloadBackoffFn: backupDownloadBackoff,
 		api:                     deps.APIClient,
 		capacity:                deps.Capacity,
@@ -89,7 +100,7 @@ func NewRunner(deps Deps) *Runner {
 		restorer:                deps.Restorer,
 		verifier:                deps.StatsCollector,
 		heartbeat:               deps.Heartbeat,
-		connAlive:               verifier.ProbeConnAlive,
+		isRestoredDatabaseAlive: verifier.IsRestoredDatabaseAlive,
 		log:                     deps.Logger,
 	}
 }
@@ -345,33 +356,60 @@ func (r *Runner) sendReport(
 	}
 }
 
-func pgMajorFromDatabase(db agentclient.AssignedDatabase) (string, error) {
-	if db.Type != "POSTGRES_LOGICAL" {
-		return "", fmt.Errorf("unsupported database type %q (v1 is Postgres only)", db.Type)
+func (r *Runner) getPgMajor(db agentclient.AssignedDatabase) (string, error) {
+	pgMajor, err := getAssignedPgMajor(db)
+	if err != nil {
+		return "", err
 	}
 
-	if db.PostgresqlLogical == nil || db.PostgresqlLogical.Version == "" {
-		return "", errors.New("assignment missing postgresql version")
+	if !slices.Contains(r.verifiedPostgresMajors, pgMajor) {
+		return "", &unverifiedPostgresMajorError{major: pgMajor, verifiedMajors: r.verifiedPostgresMajors}
 	}
 
-	if !slices.Contains(getSupportedMajors(), db.PostgresqlLogical.Version) {
-		return "", fmt.Errorf("unsupported postgres major %q", db.PostgresqlLogical.Version)
-	}
+	return pgMajor, nil
+}
 
-	return db.PostgresqlLogical.Version, nil
+func getAssignedPgMajor(db agentclient.AssignedDatabase) (string, error) {
+	switch db.Type {
+	case logicalDatabaseType:
+		if db.PostgresqlLogical == nil || db.PostgresqlLogical.Version == "" {
+			return "", errors.New("assignment missing postgresql version")
+		}
+
+		return db.PostgresqlLogical.Version, nil
+	case physicalDatabaseType:
+		if db.PostgresqlPhysical == nil || db.PostgresqlPhysical.Version == "" {
+			return "", errors.New("assignment missing postgresql version")
+		}
+
+		pgMajor := db.PostgresqlPhysical.Version
+		if major, err := strconv.Atoi(pgMajor); err != nil || major < minPhysicalPgMajor {
+			return "", fmt.Errorf(
+				"physical backups of PostgreSQL %s cannot be verified; physical verification starts at PostgreSQL %d",
+				pgMajor, minPhysicalPgMajor,
+			)
+		}
+
+		return pgMajor, nil
+	default:
+		return "", fmt.Errorf("unsupported database type %q", db.Type)
+	}
+}
+
+func getNumericallySortedMajors(majors []string) []string {
+	sortedMajors := slices.Clone(majors)
+	slices.SortFunc(sortedMajors, func(firstMajor, secondMajor string) int {
+		firstNumber, _ := strconv.Atoi(firstMajor)
+		secondNumber, _ := strconv.Atoi(secondMajor)
+
+		return firstNumber - secondNumber
+	})
+
+	return sortedMajors
 }
 
 func backupDownloadBackoff(attempt int) time.Duration {
-	if attempt < 1 {
-		attempt = 1
-	}
-
-	d := time.Duration(1<<attempt) * time.Second
-	if d > maxBackupDownloadBackoff {
-		return maxBackupDownloadBackoff
-	}
-
-	return d
+	return backoff.Exponential{First: 2 * time.Second, Max: maxBackupDownloadBackoff}.GetDelay(attempt)
 }
 
 func sleepOrDone(ctx context.Context, d time.Duration) bool {

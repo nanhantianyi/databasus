@@ -5,6 +5,37 @@ import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl, getLocalizedHref } 
 import HeroStatsComponent from "@/app/components/HeroStatsComponent";
 import InstallationComponent from "@/app/components/InstallationComponent";
 import LiteYouTubeEmbed from "@/app/components/LiteYouTubeEmbed";
+import BackupRecoveryComponent, {
+  type BackupRecoveryLabels,
+} from "@/app/components/BackupRecoveryComponent";
+
+const BACKUP_RECOVERY_LABELS: BackupRecoveryLabels = {
+  cloudTitle: "云 #{number}",
+  providerExample: "例如 {provider}",
+  steps: {
+    backupCopy: "备份写入两个云",
+    outage: "故障：一个云宕机",
+    namedOutage: "故障：云 #{number} 宕机",
+    newServer: "在另一个云中新建服务器",
+    namedNewServer: "在云 #{number} 中新建服务器",
+    databasusRestore: "从备份恢复 Databasus",
+    databaseRestore: "Databasus 恢复数据库",
+  },
+  regions: { america: "美洲", europe: "欧洲" },
+  stage: {
+    backupsIn: "{storage} 中的备份",
+    databasusServer: "Databasus 服务器（VM）",
+    databaseServer: "数据库服务器",
+    yourDatabase: "你的数据库",
+    lost: "已丢失",
+    newServer: "新服务器",
+    databasusIsBack: "Databasus 已恢复",
+    newDatabase: "新数据库",
+    databaseIsBack: "数据已全部恢复",
+    unavailable: "不可用",
+    backOnline: "已重新上线",
+  },
+};
 
 export const metadata: Metadata = {
   title: "PostgreSQL 备份 | Databasus",
@@ -87,9 +118,9 @@ export default function Index() {
               "数据库健康监控",
               "通过 Docker 自托管部署",
               "开源且免费",
-              "支持 PostgreSQL 12-18",
+              "支持 PostgreSQL 12-19",
               "备份压缩与 AES-256-GCM 加密",
-              "支持 PostgreSQL、MySQL、MariaDB 和 MongoDB",
+              "支持 PostgreSQL、MySQL、MariaDB、MongoDB 和 SQLite",
               "保留策略：按时间段、数量、GFS 和大小限制",
               "基于 WAL 归档的时间点恢复（PITR）",
               "恢复验证：在真实数据库 Docker 容器中自动测试恢复",
@@ -179,7 +210,7 @@ export default function Index() {
                 name: "Databasus 如何保证安全性？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus 从三个层面保障安全：（1）敏感数据加密——所有密码、令牌和凭据均使用 AES-256-GCM 加密，并与数据库分开存储；（2）备份加密——每个备份文件都使用由主密钥、备份 ID 和随机盐派生出的唯一密钥加密，即使有人获得了存储的访问权限，没有你的加密密钥备份也毫无用处；（3）只读数据库访问——Databasus 只需要 SELECT 权限，并会做全面检查确保不存在任何写权限，即使工具本身被攻破也不会破坏数据。登录本身也可以要求第二重验证：启用后，密码正确之后账号邮箱会收到六位验证码，而通过 Google 或 GitHub 登录仍然依赖这些服务商自己的验证。每次发布前，自动检查都会扫描代码、依赖、密钥等敏感信息和容器镜像。测试在真实的 PostgreSQL、MySQL、MariaDB 和 MongoDB 容器中验证完整的备份与恢复流程。发布前必须通过所有必需检查。OpenAI 的 Codex Security 定期审计作为补充，与发布流程分开进行。 所有操作都在你控制的容器和你拥有的服务器上运行，而且因为它是开源的，你的安全团队可以在部署前审计每一行代码。",
+                  text: "Databasus 从三个层面保障安全：（1）敏感数据加密——所有密码、令牌和凭据均使用 AES-256-GCM 加密，并与数据库分开存储；（2）备份加密——每个备份文件都使用由主密钥、备份 ID 和随机盐派生出的唯一密钥加密，即使有人获得了存储的访问权限，没有你的加密密钥备份也毫无用处；（3）只读数据库访问——Databasus 只需要 SELECT 权限，并会做全面检查确保不存在任何写权限，即使工具本身被攻破也不会破坏数据。登录可以要求双因素验证：邮件验证码或身份验证器应用（TOTP）生成的验证码。每次发布前，自动检查都会扫描代码、依赖、密钥等敏感信息和容器镜像。测试在真实的 PostgreSQL、MySQL、MariaDB 和 MongoDB 容器中验证完整的备份与恢复流程。发布前必须通过所有必需检查。此外，Databasus 还会定期接受渗透测试人员和 AI 安全工具的审计，与发布流程分开进行。 所有操作都在你控制的容器和你拥有的服务器上运行，而且因为它是开源的，你的安全团队可以在部署前审计每一行代码。",
                 },
               },
               {
@@ -203,15 +234,15 @@ export default function Index() {
                 name: "Databasus 支持哪些数据库？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus 支持 PostgreSQL、MySQL、MariaDB 和 MongoDB。不过 Databasus 最初就是专为 PostgreSQL 打造的，并始终以它为核心，为 PostgreSQL 备份提供 100% 完善的支持和最高的效率。虽然也支持 MySQL、MariaDB 和 MongoDB，但 PostgreSQL 仍是首要重点，功能优化最充分，开发也在持续推进。例如，Databasus 为 PostgreSQL 灾难恢复原生支持物理备份和 WAL 备份。所以 Databasus 本质上是 PostgreSQL 备份工具，其他数据库只是扩展。",
+                  text: "Databasus 支持 PostgreSQL、MySQL、MariaDB、MongoDB 和 SQLite。不过 Databasus 最初就是专为 PostgreSQL 打造的，并始终以它为核心，为 PostgreSQL 备份提供 100% 完善的支持和最高的效率。虽然也支持 MySQL、MariaDB、MongoDB 和 SQLite，但 PostgreSQL 仍是首要重点，功能优化最充分，开发也在持续推进。例如，Databasus 为 PostgreSQL 灾难恢复原生支持物理备份和 WAL 备份。所以 Databasus 本质上是 PostgreSQL 备份工具，其他数据库只是扩展。",
                 },
               },
               {
                 "@type": "Question",
-                name: "Databasus 的采用程度如何？",
+                name: "Databasus 的普及程度如何？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus 是当今使用最广泛的开源 PostgreSQL 备份工具。截至 2026 年 6 月 17 日，它在 Docker 上已被全球的 DBA、DevOps 工程师、开发者和团队拉取超过 180 万次。它拥有 8,500+ GitHub star，超过了 pgBackRest（约 4,200 star，2014 年发布）和 WAL-G（约 4,100 star，2017 年发布）。Databasus 于 2025 年发布，在第一年内就超越了两者。",
+                  text: "Databasus 拥有超过 260 万次 Docker 拉取和 9.2k GitHub star。作为对比，pgBackRest 约 4.5k star，WAL-G 约 4.3k star，Barman 约 3.3k star，这使 Databasus 成为 GitHub 上最受欢迎的数据库备份工具。",
                 },
               },
               {
@@ -219,7 +250,7 @@ export default function Index() {
                 name: "Databasus 支持哪些备份类型？",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus 支持物理备份、全量备份、增量备份、WAL 备份和逻辑备份。物理备份是对整个数据库集群的文件级复制，对大数据集来说备份和恢复都比逻辑转储更快，并且构建在 PostgreSQL 17 的原生备份机制之上，我们依赖 PostgreSQL 自身久经考验的工具，而不是重新造轮子。全量备份是集群的完整、自包含副本，是每条备份链的起点。增量备份只存储自上次备份以来的变化，让备份保持小而快。WAL 流式复制持续捕获数据库的写入流，支持时间点恢复（PITR），用于灾难恢复并将数据丢失降到接近于零。逻辑备份是数据库引擎专用二进制格式的原生转储，压缩后直接流式写入存储，没有中间文件。如果你要求非公开连接，所有这些备份都可以通过 SSH 隧道运行，数据库永远无需公开暴露。SSH 隧道是内置功能。",
+                  text: "Databasus 支持物理备份、全量备份、增量备份、WAL 备份和逻辑备份。物理备份是对整个数据库集群的文件级复制，对大数据集来说备份和恢复都比逻辑转储更快，并且构建在 PostgreSQL 17 的原生备份机制之上，我们依赖 PostgreSQL 自身久经考验的工具，而不是重新造轮子。全量备份是集群的完整、自包含副本，是每条备份链的起点。增量备份只存储自上次备份以来的变化，让备份保持小而快。WAL 流式复制持续捕获数据库的写入流，支持时间点恢复（PITR），用于灾难恢复并将数据丢失降到接近于零。高可用性（HA）：支持 Patroni 和 CloudNativePG（CNPG）集群切换主节点后的时间线变化，且不留缺口：WAL 和增量备份链在新时间线上继续。逻辑备份是数据库引擎专用二进制格式的原生转储，压缩后直接流式写入存储，没有中间文件。如果你要求非公开连接，所有这些备份都可以通过 SSH 隧道运行，数据库永远无需公开暴露。SSH 隧道是内置功能。",
                 },
               },
               {
@@ -236,6 +267,14 @@ export default function Index() {
                 acceptedAnswer: {
                   "@type": "Answer",
                   text: "我们在明确的工程规范下使用 AI 开发 Databasus。开发者确定方向并做出最终决定。 合并变更前，开发者会逐行阅读代码。 独立代理在各自的只读会话中审查正确性、架构、测试和文档。严格的静态检查和真实数据库测试与这些审查配合进行。发布前必须通过所有必需的 CI 检查。",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Databasus 自身如何备份？",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Databasus 开箱即会备份自身。它把内部数据库的副本（账户、设置、数据库、存储和通知渠道的加密凭据、计划以及备份目录）保存到与你的数据库备份相同的存储中。新实例无需任何配置即受保护，你无需另外考虑如何备份 Databasus 本身。 副本用主密钥加密，因此可以放心地和其他备份存放在一起。请单独保存主密钥：Databasus 会在首次访问时提示你下载。如果 Databasus 所在的服务器丢失，只需启动一台新服务器，Databasus 就会用你的主密钥从自身备份中恢复。",
                 },
               },
             ],
@@ -338,29 +377,6 @@ export default function Index() {
                 loading="eager"
                 fetchPriority="high"
               />
-            </div>
-          </div>
-
-          <div className="mt-10 md:mt-15 mb-12 md:mb-20 flex justify-center px-4 md:px-0">
-            <div className="flex flex-col md:flex-row items-center">
-              <img
-                className="h-[45px] md:h-[55px]"
-                src="/images/index/ais.svg"
-                alt="获得 Anthropic 和 OpenAI 开源计划支持"
-              />
-
-              <div className="flex justify-center text-base md:text-xl mt-4 md:mt-0 md:ml-10">
-                <div className="max-w-[370px] text-gray-400 text-center md:text-left">
-                  同时获得 Anthropic 与 OpenAI 开源计划的支持。{" "}
-                  <a
-                    href="/zh/faq#oss-programs"
-                    target="_blank"
-                    className="text-blue-500 hover:text-blue-600 font-medium"
-                  >
-                    了解更多&nbsp;→
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -750,7 +766,7 @@ export default function Index() {
       </section>
 
       {/* VIDEO SECTION */}
-      <section className="pb-12 md:pb-20 px-4 md:px-6 lg:px-0" id="how-to-use">
+      <section className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0" id="how-to-use">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
             {/* Left side: Info */}
@@ -802,10 +818,8 @@ export default function Index() {
         </div>
       </section>
 
-      <div className="border-b border-[#ffffff20] max-w-[calc(100%-2rem)] md:max-w-[calc(100%-3rem)] lg:max-w-[1000px] 2xl:max-w-[1200px] mx-auto" />
-
       {/* Databases section */}
-      <section className="pt-12 md:pt-20 px-4 md:px-6 lg:px-0">
+      <section className="px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -817,16 +831,16 @@ export default function Index() {
             </h2>
 
             <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-[550px] mx-auto">
-              Databasus 支持 PostgreSQL、MySQL、MariaDB 和
-              MongoDB，你可以用同一个工具完成它们的备份与恢复。核心重点是
-              PostgreSQL，同时也支持 MySQL、MariaDB 和 MongoDB
+              Databasus 支持 PostgreSQL、MySQL、MariaDB、MongoDB 和
+              SQLite，你可以用同一个工具备份它们。核心重点是
+              PostgreSQL，同时也支持 MySQL、MariaDB、MongoDB 和 SQLite
             </p>
           </div>
 
           {/* Databases list */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-[#ffffff20] rounded-xl">
             {/* PostgreSQL */}
-            <div className="border-b md:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -843,13 +857,24 @@ export default function Index() {
               </h3>
 
               <p className="text-gray-400 text-sm md:text-base text-center mb-4">
-                PostgreSQL 是 Databasus 的核心支持数据库，支持从 12 到 18
+                PostgreSQL 是 Databasus 的核心支持数据库，支持从 12 到 19
                 的所有版本
+              </p>
+
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                也支持托管 PostgreSQL，包括
+                <a href={getLocalizedHref("zh", "faq/neon")} className="text-blue-500 hover:text-blue-600">
+                  Neon
+                </a>{" "}
+                和{" "}
+                <a href={getLocalizedHref("zh", "faq/supabase")} className="text-blue-500 hover:text-blue-600">
+                  Supabase
+                </a>
               </p>
             </div>
 
             {/* MySQL */}
-            <div className="border-b lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -881,7 +906,7 @@ export default function Index() {
             </div>
 
             {/* MariaDB */}
-            <div className="border-b md:border-r lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -913,7 +938,7 @@ export default function Index() {
             </div>
 
             {/* MongoDB */}
-            <div className="p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -943,12 +968,43 @@ export default function Index() {
                 </a>
               </div>
             </div>
+
+            {/* SQLite */}
+            <div className="md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+              <div className="flex items-center justify-center mb-4 md:mb-6">
+                <div className="text-5xl md:text-6xl">
+                  <img
+                    src="/images/index/database-sqlite.svg"
+                    alt="SQLite"
+                    className="w-[75px] h-[75px]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+
+              <h3 className="text-lg md:text-xl 2xl:text-2xl font-bold mb-3 md:mb-4 text-center">
+                SQLite
+              </h3>
+
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                SQLite 是全球部署最广泛的数据库。直接在服务器上备份你的应用所用的数据库，无需在那里安装任何东西
+              </p>
+
+              <div className="text-center mt-auto">
+                <a
+                  href="/zh/sqlite-backup"
+                  className="text-blue-500 hover:text-blue-600 font-medium text-sm md:text-base"
+                >
+                  阅读更多 →
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* PROCESS SECTION */}
-      <section className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section className="py-16 md:py-48 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1050,6 +1106,9 @@ export default function Index() {
                     备份文件可以保存在本地、S3、Azure Blob Storage、NAS、FTP
                     等服务中
                   </p>
+                  <p>
+                    备份可以同时保存到多个存储，从而满足 3-2-1-1-0 规则：两种不同介质上的三份副本，其中一份在异地、一份不可篡改，并通过恢复验证确保零错误
+                  </p>
                   <p>请注意，存储位置需要有足够的空间</p>
                 </div>
               </div>
@@ -1120,6 +1179,36 @@ export default function Index() {
         </div>
       </section>
 
+      {/* RECOVERY SECTION */}
+      <section id="recovery" className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0">
+        <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
+          <div className="text-center">
+            <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
+              <span className="text-sm font-medium">灾难恢复</span>
+            </div>
+
+            <h2 className="text-3xl md:text-4xl lg:text-[40px] font-bold mb-4 md:mb-6 text-balance">
+              即使服务器或整个云被毁，你的备份依然可以恢复
+            </h2>
+
+            <p className="text-sm sm:text-lg text-gray-200 max-w-[720px] mx-auto">
+              Databasus 不仅备份你的数据库，
+              <a
+                href={`${getLocalizedHref("zh", "faq")}#backup-databasus`}
+                className="text-blue-400 hover:text-blue-600"
+              >
+                也备份它自己
+              </a>
+              。只要有一个服务器之外的存储，丢失 Databasus 服务器也不怕。如果再把副本存到其他云和区域，即使整个云丢失也能恢复
+            </p>
+          </div>
+
+          <div className="mt-8 md:mt-12">
+            <BackupRecoveryComponent labels={BACKUP_RECOVERY_LABELS} />
+          </div>
+        </div>
+      </section>
+
       {/* INSTALLATION SECTION */}
       <section id="installation" className="px-4 md:px-6 lg:px-0">
         <div className="max-w-[1000px] 2xl:max-w-[1200px] mx-auto border border-[#ffffff20] rounded-xl py-10 md:py-20 px-4 md:px-6">
@@ -1146,7 +1235,7 @@ export default function Index() {
       </section>
 
       {/* FAQ SECTION */}
-      <section id="faq" className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section id="faq" className="pt-16 md:pt-48 pb-12 md:pb-20 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-8 md:mb-12">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1196,12 +1285,11 @@ export default function Index() {
                   权限，并会做全面检查确保不存在任何写权限，即使工具本身被攻破也不会破坏数据。
                   <br />
                   <br />
-                  登录本身也可以要求第二重验证：启用后，密码正确之后账号邮箱会收到六位验证码，而通过
-                  Google 或 GitHub 登录仍然依赖这些服务商自己的验证。
+                  登录可以要求双因素验证：邮件验证码或身份验证器应用（TOTP）生成的验证码。
                   <br />
                   <br />
                   每次发布前，自动检查都会扫描代码、依赖、密钥等敏感信息和容器镜像。测试在真实的 PostgreSQL、MySQL、MariaDB 和 MongoDB
-                  容器中验证完整的备份与恢复流程。发布前必须通过所有必需检查。OpenAI 的 Codex Security 定期审计作为补充，与发布流程分开进行。
+                  容器中验证完整的备份与恢复流程。发布前必须通过所有必需检查。此外，Databasus 还会定期接受渗透测试人员和 AI 安全工具的审计，与发布流程分开进行。
                   <br />
                   <br />
                   完整流程请参阅{" "}
@@ -1229,28 +1317,48 @@ export default function Index() {
             />
             <FaqItem
               number="5"
-              question="如何在 Databasus 中设置并运行我的第一个备份任务？"
+              question="Databasus 自身如何备份？"
               answer={
                 <>
-                  要开始你的第一次 Databasus 备份，只需登录控制台，点击 New
-                  Backup，选择一个间隔：每小时、每天、每周、每月或
-                  cron，然后指定确切的运行时间（例如 02:30 这样的低峰时段）。
+                  Databasus 开箱即会备份自身。它把内部数据库的副本（账户、设置、数据库、存储和通知渠道的加密凭据、计划以及备份目录）保存到与你的数据库备份相同的存储中。新实例无需任何配置即受保护，你无需另外考虑如何备份 Databasus 本身。
                   <br />
                   <br />
-                  接着填写 PostgreSQL 的主机、端口号、数据库名称、凭据和 SSL
-                  选项，并选择归档的存放位置（本地路径、S3 存储桶、Azure Blob Storage、
-                  FTP 等）。 <br />
-                  <br />
-                  如有需要，可添加邮件、Slack、Telegram 或 webhook
-                  等通知渠道，然后点击 Save。Databasus
-                  会立即校验信息、启动计划、执行首次任务并实时反馈状态。备份完成后，你即可一键恢复。
+                  副本用主密钥加密，因此可以放心地和其他备份存放在一起。请单独保存主密钥：Databasus 会在首次访问时提示你下载。如果 Databasus 所在的服务器丢失，只需启动一台新服务器，Databasus 就会用你的主密钥从自身备份中恢复。{" "}
+                  参见
+                  <a
+                    href={`${getLocalizedHref("zh", "faq")}#backup-databasus`}
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    如何备份和恢复 Databasus
+                  </a>
+                  。
                 </>
               }
             />
             <FaqItem
               number="6"
-              question="Databasus 的采用程度如何？"
-              answer="Databasus 是当今使用最广泛的开源 PostgreSQL 备份工具。截至 2026 年 6 月 17 日，它在 Docker 上已被全球的 DBA、DevOps 工程师、开发者和团队拉取超过 180 万次。它拥有 8,500+ GitHub star，超过了 pgBackRest（约 4,200 star，2014 年发布）和 WAL-G（约 4,100 star，2017 年发布）。Databasus 于 2025 年发布，在第一年内就超越了两者。"
+              question="Databasus 的普及程度如何？"
+              answer={
+                <>
+                  Databasus 拥有超过 260 万次 Docker 拉取和 9.2k GitHub star。作为对比，pgBackRest 约 4.5k star，WAL-G 约 4.3k star，Barman 约 3.3k star，这使 Databasus 成为 GitHub 上最受欢迎的数据库备份工具。
+                  <br />
+                  <br />
+                  它作为重要的关键项目入选了 Anthropic 和 OpenAI
+                  的开源计划。如今 Databasus 已被企业、团队和 DevOps
+                  工程师使用，并有庞大而活跃的社区支持。
+                  <br />
+                  <br />
+                  Databasus 自 2023 年起开发并投入使用，自 2025
+                  年初起开源并被广泛使用。它已经在真实生产环境中运行了相当长的时间，经受了大量边界情况的考验。关键在于，Databasus
+                  不会发明自定义的备份方式——它依赖 PostgreSQL
+                  原生的、经过验证的实现，而不是为边界情况构建自己的变通方案。
+                  <br />
+                  <br />
+                  我们的目标是成为 PostgreSQL 17
+                  及以上版本的标准备份工具。Databasus 是第一个构建在 PostgreSQL
+                  原生、高效且如今已成为标准的备份协议之上的备份工具，而不是编写自己的实现。
+                </>
+              }
             />
             <FaqItem
               number="7"
@@ -1362,12 +1470,12 @@ export default function Index() {
               question="Databasus 支持哪些数据库？"
               answer={
                 <>
-                  Databasus 支持 PostgreSQL、MySQL、MariaDB 和 MongoDB。不过
+                  Databasus 支持 PostgreSQL、MySQL、MariaDB、MongoDB 和 SQLite。不过
                   Databasus 最初就是专为 PostgreSQL 打造的，并始终以它为核心，为
                   PostgreSQL 备份提供 100% 完善的支持和最高的效率。
                   <br />
                   <br />
-                  虽然也支持 MySQL、MariaDB 和 MongoDB，但 PostgreSQL
+                  虽然也支持 MySQL、MariaDB、MongoDB 和 SQLite，但 PostgreSQL
                   仍是首要重点，功能优化最充分，开发也在持续推进。
                   <br />
                   <br />
@@ -1402,6 +1510,10 @@ export default function Index() {
                     <li>
                       <strong>WAL 流式复制</strong>
                       ：持续捕获数据库的写入流，支持时间点恢复（PITR）。专为灾难恢复设计，将数据丢失降到接近于零
+                    </li>
+                    <li>
+                      <strong>高可用性（HA）</strong>：支持 Patroni 和
+                      CloudNativePG（CNPG）集群切换主节点后的时间线变化，且不留缺口：WAL 和增量备份链在新时间线上继续
                     </li>
                     <li>
                       <strong>逻辑备份</strong>
@@ -1457,7 +1569,16 @@ export default function Index() {
                     rel="noopener noreferrer"
                     className="text-blue-400 hover:text-blue-600"
                   >
-                    t.me/databasus_community
+                    Telegram
+                  </a>{" "}
+                  和{" "}
+                  <a
+                    href="/discord"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    Discord
                   </a>{" "}
                   加入我们由开发者、DBA 和 DevOps
                   工程师组成的大型社区。在社区里可以提问、交流经验、获得配置帮助，并及时了解最新功能和版本发布。
@@ -1466,34 +1587,6 @@ export default function Index() {
             />
             <FaqItem
               number="14"
-              question="Databasus 的普及程度如何？"
-              answer={
-                <>
-                  Databasus 拥有超过 180 万次 Docker 拉取和 8.5k GitHub
-                  star。作为对比，pgBackRest 和 WAL-G 各约 4.2k star，Barman 约
-                  3.1k star，这使 Databasus 成为 GitHub
-                  上最受欢迎的数据库备份工具。
-                  <br />
-                  <br />
-                  它作为重要的关键项目入选了 Anthropic 和 OpenAI
-                  的开源计划。如今 Databasus 已被企业、团队和 DevOps
-                  工程师使用，并有庞大而活跃的社区支持。
-                  <br />
-                  <br />
-                  Databasus 自 2023 年起开发并投入使用，自 2025
-                  年初起开源并被广泛使用。它已经在真实生产环境中运行了相当长的时间，经受了大量边界情况的考验。关键在于，Databasus
-                  不会发明自定义的备份方式——它依赖 PostgreSQL
-                  原生的、经过验证的实现，而不是为边界情况构建自己的变通方案。
-                  <br />
-                  <br />
-                  我们的目标是成为 PostgreSQL 17
-                  及以上版本的标准备份工具。Databasus 是第一个构建在 PostgreSQL
-                  原生、高效且如今已成为标准的备份协议之上的备份工具，而不是编写自己的实现。
-                </>
-              }
-            />
-            <FaqItem
-              number="15"
               question="我忘记了管理员邮箱或密码"
               answer={
                 <>

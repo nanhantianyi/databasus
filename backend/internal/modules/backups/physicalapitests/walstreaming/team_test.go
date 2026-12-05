@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"testing"
 	"time"
@@ -34,10 +35,12 @@ type (
 		SourceOptions  []containers.PhysicalPostgresOption
 		SourceEndpoint *containers.Endpoint
 		Image          string
+		LogSink        slog.Handler
 		Timings        *backups.WalStreamTimings
 		IsWithoutLoops bool
 		IsMtls         bool
 		IsBastioned    bool
+		Options        []apptest.Option
 	}
 )
 
@@ -75,7 +78,11 @@ func newWalTeam(t *testing.T, spec walTeamSpec) *walTeam {
 		timings = *spec.Timings
 	}
 
-	options := []apptest.Option{apptest.WithWalStreamTimings(timings)}
+	options := append([]apptest.Option{apptest.WithWalStreamTimings(timings)}, spec.Options...)
+	if spec.LogSink != nil {
+		options = append(options, apptest.WithLogSink(spec.LogSink))
+	}
+
 	if !spec.IsWithoutLoops {
 		options = append(options, apptest.WithPhysicalBackupLoops())
 	}
@@ -126,6 +133,25 @@ func (team *walTeam) enable(t *testing.T) {
 	)
 }
 
+// saveStorages saves the storage list in its order and keeps backups enabled. The first storage is the
+// primary one.
+func (team *walTeam) saveStorages(t *testing.T, storageIDs ...uuid.UUID) {
+	t.Helper()
+	config := apptest.GetBackupConfig(t, team.Owner, team.Database.Id)
+	response, err := team.Owner.Client.UpdateBackupConfigWithResponse(
+		t.Context(),
+		team.Database.Id,
+		apiclient.BackupConfigInput{
+			IsBackupsEnabled: true,
+			Storages:         apptest.ToStorageInputs(storageIDs...),
+			Encryption:       config.Encryption,
+			Settings:         config.Settings,
+		},
+	)
+	require.NoError(t, err)
+	require.Equal(t, http.StatusOK, response.StatusCode(), "%s", response.Body)
+}
+
 func (team *walTeam) disable(t *testing.T) {
 	t.Helper()
 	config := apptest.GetBackupConfig(t, team.Owner, team.Database.Id)
@@ -134,7 +160,7 @@ func (team *walTeam) disable(t *testing.T) {
 		team.Database.Id,
 		apiclient.BackupConfigInput{
 			IsBackupsEnabled: false,
-			StorageId:        &team.StorageID,
+			Storages:         apptest.ToStorageInputs(team.StorageID),
 			Encryption:       config.Encryption,
 			Settings:         config.Settings,
 		},
@@ -175,6 +201,35 @@ func (team *walTeam) call(t *testing.T, call apptest.PhysicalRequest, status int
 	if destination != nil {
 		require.NoError(t, json.Unmarshal(body, destination))
 	}
+}
+
+func (team *walTeam) waitForEveryCopyStoredIn(t *testing.T, storageID uuid.UUID) {
+	t.Helper()
+
+	testwait.Until(t, "every artifact is stored in the storage", func(ctx context.Context) error {
+		if err := team.App.RunJobPassWithContext(ctx, copyDeliveryJobName); err != nil {
+			return err
+		}
+
+		var unstoredCount int
+		team.App.QuerySQL(t, &unstoredCount, `SELECT
+			(SELECT count(*) FROM backups_physical backup
+				WHERE backup.database_id = ? AND backup.status = 'COMPLETED' AND NOT EXISTS (
+					SELECT 1 FROM backups_physical_copies backup_copy
+					WHERE backup_copy.backup_id = backup.id AND backup_copy.storage_id = ?
+						AND backup_copy.status = 'STORED'))
+			+ (SELECT count(*) FROM backups_physical_wal_segments segment
+				WHERE segment.database_id = ? AND segment.committed_at IS NOT NULL AND NOT EXISTS (
+					SELECT 1 FROM backups_physical_wal_segment_copies segment_copy
+					WHERE segment_copy.wal_segment_id = segment.id AND segment_copy.storage_id = ?
+						AND segment_copy.status = 'STORED'))`,
+			team.Database.Id, storageID, team.Database.Id, storageID)
+		if unstoredCount > 0 {
+			return fmt.Errorf("%w: %d artifacts", errCopiesNotStored, unstoredCount)
+		}
+
+		return nil
+	})
 }
 
 type liveReading struct {

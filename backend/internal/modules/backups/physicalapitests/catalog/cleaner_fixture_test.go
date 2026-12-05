@@ -17,6 +17,8 @@ type cleanerCatalog struct {
 	*catalogFixture
 	Config          apiclient.PhysicalBackupSettings
 	hasRecentChains bool
+	// listedStorageIDs is the storage list a cleanup saves; without it the list is the catalog's storage.
+	listedStorageIDs []uuid.UUID
 }
 
 func newCleanerCatalog(t *testing.T) *cleanerCatalog {
@@ -53,6 +55,11 @@ func (catalog *cleanerCatalog) clean(t *testing.T, policy apiclient.PhysicalRete
 	case apiclient.PhysicalRetentionPolicyCHAINSANDFULLBACKUPS:
 	}
 
+	listedStorageIDs := catalog.listedStorageIDs
+	if len(listedStorageIDs) == 0 {
+		listedStorageIDs = []uuid.UUID{catalog.StorageID}
+	}
+
 	var backupSettings apiclient.BackupSettings
 	require.NoError(t, backupSettings.FromPhysicalBackupSettings(settings))
 	response, err := catalog.Owner.Client.UpdateBackupConfigWithResponse(
@@ -60,7 +67,7 @@ func (catalog *cleanerCatalog) clean(t *testing.T, policy apiclient.PhysicalRete
 		catalog.DatabaseID,
 		apiclient.BackupConfigInput{
 			IsBackupsEnabled: true,
-			StorageId:        &catalog.StorageID,
+			Storages:         apptest.ToStorageInputs(listedStorageIDs...),
 			Encryption:       apiclient.BackupEncryptionNONE,
 			Settings:         backupSettings,
 		},
@@ -74,6 +81,7 @@ func (catalog *cleanerCatalog) clean(t *testing.T, policy apiclient.PhysicalRete
 func cleanerLSN(segment int) fixtureLSN { return fixtureLSN(segment * segmentBytes) }
 
 type chainFullSpec struct {
+	TimelineID   int
 	StartSegment int
 	AgeHours     int
 }
@@ -84,7 +92,7 @@ func (catalog *cleanerCatalog) seedChainFull(t *testing.T, spec chainFullSpec) *
 		fullSeedSpec{
 			DatabaseID: catalog.DatabaseID,
 			StorageID:  catalog.StorageID,
-			TimelineID: 1,
+			TimelineID: max(1, spec.TimelineID),
 			StartLSN:   cleanerLSN(spec.StartSegment),
 			StopLSN:    cleanerLSN(spec.StartSegment + 1),
 		},

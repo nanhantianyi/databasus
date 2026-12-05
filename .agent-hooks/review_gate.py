@@ -25,8 +25,8 @@ inside the Codex sandbox it has to run outside the sandbox. Keep that directory 
 writable roots: it holds the hook trust that the doctor checks.
 Examples outside an agent: `mise run doctor --client claude` and
 `mise run review support-codex-review-pipeline --client codex`.
-Change verification accepts exactly `mise run test`, `pnpm --dir frontend test:browser --project=ui`
-and `mise run e2e:browser`; these are parsed without execution.
+Before a full review, every target change needs a valid test plan, its tests.md; scripts/test_plan.py
+checks the selection without running anything it selects.
 The plan gates intercept ExitPlanMode only in Claude Code; Codex runs the Stop gates.
 Codex 0.164.0 needs persisted project trust to load a new clone's .codex/ layer; a command-line
 trust override alone is insufficient. The project's chrome-devtools entry replaces the global one.
@@ -39,17 +39,26 @@ Actions:
   plan           Reviews a plan before the user sees it.
   necessity      Checks a plan or an OpenSpec proposal: is the task needed, is there a much simpler option.
   diff           Reviews a finished change.
+                 No AI review receives or reads generated files (`*.gen.*`) or the user API
+                 contract `backend/api/openapi.yaml`, in the hooks and in `mise run review`: the
+                 path lists leave them out, and every prompt tells the reviewer to exclude them from
+                 `git diff`. Code-shape does not start for a turn that changed only them.
   architecture   Checks a plan or a change against docs/architecture.md and the architecture rules of the module docs.
   code-shape     Checks how code the request changed is split into files, functions and steps separated
                  by blank lines, and its names and comments, against AGENTS.md and the module docs.
                  Includes test code. Runs when a .go, .ts or .tsx
                  file under backend/, frontend/src/ or website/ changed.
+  documentation Checks changed documentation for information ownership, duplication and clarity.
+                 Runs only for Markdown in docs/, repository-owned skills, hook prompts, READMEs
+                 and AGENTS.md; OpenSpec and generated directories are excluded.
   implementation Full review of an OpenSpec change whose tasks are all checked: parallel reviewers,
-                 one per delta spec, and one each for architecture, documentation and tasks, and tests;
+                 one per delta spec, and one each for architecture, documentation and tasks, and tests,
+                 plus one for comments when the change added any: it receives every whole-line comment
+                 the change added in code, with the line below it, instead of the whole diff;
                  after a block a repeat over the previous findings only. The implementing agent runs
                  linting and tests before finishing the turn; this hook never runs them.
   proposal       Full review of a finished OpenSpec proposal with no checked task: first the format
-                 check of the "Change verification" section without running it, then
+                 check of the test plan without running anything it selects, then
                  openspec validate --strict, then parallel reviewers: one per delta spec, and one each
                  for necessity, architecture, names, proposal and design, and tasks. While it runs,
                  necessity, diff, architecture and code-shape skip a turn that only wrote the artifacts.
@@ -59,8 +68,8 @@ Actions:
                  Exits non-zero when a tool is missing or automatic hooks cannot run. A successful
                  manual review does not establish hook trust or prove automatic event dispatch.
   review [change]
-                 Manual fallback or repeat, `mise run review [change]`: quick reviewers for diff, architecture
-                 and code-shape over the whole working tree run in the same parallel pool as the full
+                 Manual fallback or repeat, `mise run review [change]`: quick reviewers for diff,
+                 architecture, code-shape and documentation over the whole working tree share a pool with the full
                  implementation reviewers of the named change, or of every active change whose tasks are
                  all checked. It runs no linting, tests or builds. The full review repeats stored findings,
                  otherwise it starts fresh even for a state the hook accepted. Reads no hook payload, prints
@@ -75,7 +84,8 @@ Review profiles and state:
   Claude uses opus with low effort for quick checks and medium for full and repeat reviews.
   Codex uses its configured default model with medium effort for quick checks and high for full
   and repeat reviews. It inherits local Codex configuration, not the main session's one-off model
-  override. Unsupported effort or unavailable models fail the review without lowering effort.
+  override. The documentation check uses gpt-6.1-sol with medium effort in Codex and Opus with low
+  effort in Claude. Unsupported effort or unavailable models fail the review without lowering effort.
   Request snapshots and per-request counters retain their session-ID paths in the worktree's
   Git directory. Full acceptance and findings use client/profile/gate/change namespaces and are
   reusable across sessions of that profile. Identity includes model, both effort levels, prompt
@@ -133,24 +143,26 @@ A review that could not run never accepts the result, and a missing openspec sto
 """
 
 import argparse
+import fnmatch
 import hashlib
 import json
 import os
 import re
-import shlex
 import shutil
 import signal
 import subprocess
 import sys
 import time
-from collections.abc import Callable, Mapping, Sequence, Set
+from collections.abc import Callable, Iterable, Mapping, Sequence, Set
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from added_comments import format_added_comments, list_added_comments
 from codex_hooks import check_project_hooks
 from codex_reviewer import run_codex_reviewer
+from documentation import is_documentation_path
 from review_client import ReviewExecution, ReviewProfile, get_review_profile
 from review_profile import get_review_profile_identity
 from review_state import Finding, HookState, QuickReviewResult, is_finding, is_hook_state
@@ -171,8 +183,21 @@ CHECK_OUTPUT_LINES = 80
 OPENSPEC_TIMEOUT_SECONDS = 60
 REVIEWER_ACTIVE_ENV = "AGENT_REVIEW_HOOK_ACTIVE"
 HOOKS_DIR = Path(__file__).resolve().parent
-GATES = ("plan", "necessity", "diff", "architecture", "code-shape", "implementation", "proposal")
+GATES = (
+    "plan",
+    "necessity",
+    "diff",
+    "architecture",
+    "code-shape",
+    "documentation",
+    "implementation",
+    "proposal",
+)
 GATES_YIELDING_TO_PROPOSAL_REVIEW = ("necessity", "diff", "architecture", "code-shape")
+# Generators and the contract linter own these files, and their diffs would fill a reviewer's
+# context without anything for it to judge, so no AI review receives or reads them.
+UNREVIEWED_FILE_PATTERNS = ("*.gen.*",)
+UNREVIEWED_PATHS = ("backend/api/openapi.yaml",)
 CODE_DIRS = ("backend/", "frontend/src/", "website/")
 CODE_SUFFIXES = (".go", ".ts", ".tsx")
 TASK_PATTERN = re.compile(r"^\s*[-*] \[([ xX])\]", re.MULTILINE)
@@ -189,6 +214,7 @@ class Reviewer:
     is_full: bool
     schema_path: Path
     timeout_seconds: int
+    model: str | None = None
 
 
 REVIEW_PROFILE: ReviewProfile
@@ -229,90 +255,33 @@ class Check:
     arguments: tuple[str, ...]
 
 
-class ChangeVerificationError(Exception):
+class TestPlanError(Exception):
     pass
 
 
-CHANGE_VERIFICATION_HEADING = "## Change verification"
-# Verification entries describe commands for the implementing agent, not for review to execute.
-# Each form is a whole command, so no form takes arguments.
-VERIFICATION_FORMS = (
-    ("mise", "run", "test"),
-    ("pnpm", "--dir", "frontend", "test:browser", "--project=ui"),
-    ("mise", "run", "e2e:browser"),
-)
-ALLOWED_VERIFICATION_FORMS = (
-    "Allowed forms, one command per line in one ```sh block, each with nothing after it:\n"
-    "- `mise run test`\n"
-    "- `pnpm --dir frontend test:browser --project=ui`\n"
-    "- `mise run e2e:browser`"
-)
+# The reviewed checkout's own parser decides, so the grammar matches the plan it reads.
+TEST_PLAN_SCRIPT = Path("scripts") / "test_plan.py"
+TEST_PLAN_CHECK_TIMEOUT_SECONDS = 30
 
 
-def read_change_verification_block(tasks_text: str) -> list[str] | None:
-    lines = tasks_text.splitlines()
+def check_test_plan(root: Path, change_dir: Path) -> None:
     try:
-        start = next(
-            index for index, line in enumerate(lines) if line.strip() == CHANGE_VERIFICATION_HEADING
+        completed = subprocess.run(
+            [sys.executable, str(root / TEST_PLAN_SCRIPT), "check", str(change_dir)],
+            capture_output=True,
+            text=True,
+            timeout=TEST_PLAN_CHECK_TIMEOUT_SECONDS,
+            check=False,
         )
-    except StopIteration:
-        return None
-
-    # A shell comment inside a code block looks like a heading, so only a heading outside blocks ends the section.
-    is_inside_other_block = False
-    for index in range(start + 1, len(lines)):
-        line = lines[index].strip()
-        if line == "```sh" and not is_inside_other_block:
-            return read_code_block(lines[index + 1 :])
-        if line.startswith("```"):
-            is_inside_other_block = not is_inside_other_block
-        elif not is_inside_other_block and re.match(r"#{1,2} ", line):
-            break
-    raise ChangeVerificationError("the section has no ```sh code block")
-
-
-def read_code_block(lines: list[str]) -> list[str]:
-    for index, line in enumerate(lines):
-        if line.strip() == "```":
-            return lines[:index]
-    raise ChangeVerificationError("the ```sh code block is not closed")
-
-
-def parse_verification_command(line: str) -> Check:
-    try:
-        words = shlex.split(line)
-    except ValueError as error:
-        raise ChangeVerificationError(f"`{line}` cannot be split into words: {error}") from error
-
-    for form in VERIFICATION_FORMS:
-        if tuple(words) == form:
-            return Check(".", form)
-        if tuple(words[: len(form)]) == form:
-            raise ChangeVerificationError(f"`{line}` does not match the form `{' '.join(form)}`")
-    raise ChangeVerificationError(f"`{line}` is not an allowed command")
-
-
-def parse_change_verification(change_dir: Path) -> list[Check]:
-    try:
-        tasks_text = (change_dir / "tasks.md").read_text()
-    except OSError:
-        return []
-
-    try:
-        block = read_change_verification_block(tasks_text)
-        if block is None:
-            return []
-        commands = [
-            line.strip() for line in block if line.strip() and not line.strip().startswith("#")
-        ]
-        if not commands:
-            raise ChangeVerificationError("the ```sh code block holds no command")
-        return [parse_verification_command(line) for line in commands]
-    except ChangeVerificationError as error:
-        raise ChangeVerificationError(
-            f'The "Change verification" section of `{change_dir.name}/tasks.md` is not valid: {error}.\n\n'
-            f"{ALLOWED_VERIFICATION_FORMS}"
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise TestPlanError(
+            f"The test plan check of `{change_dir.name}` could not run: {error}"
         ) from None
+    if completed.returncode != 0:
+        raise TestPlanError(
+            completed.stderr.strip()
+            or f"The test plan check of `{change_dir.name}` exited with {completed.returncode}"
+        )
 
 
 def read_payload() -> dict[str, object]:
@@ -517,7 +486,8 @@ def get_openspec_proposal_hashes(
         if change_dir.name in excluded_changes:
             continue
 
-        # tasks.md is left out: implementing the change also checks its tasks.
+        # tasks.md and tests.md are left out: implementing the change checks its tasks and keeps
+        # its test plan matching the diff.
         paths = [
             change_dir / "proposal.md",
             change_dir / "design.md",
@@ -563,16 +533,22 @@ def build_review_prompt(
     session: Session, gate: str, subject: str, candidate: str, paths: Sequence[str]
 ) -> str:
     request = session.load_request()
+    if gate == "documentation":
+        current_files = get_file_hashes(session.root, paths)
+        paths = [
+            path
+            for path in get_paths_changed_since(request.get("baseline_files") or {}, current_files)
+            if is_documentation_path(path)
+        ]
+
     instructions = "\n\n".join(
         [
             (HOOKS_DIR / "common-prompt.md").read_text(),
             (HOOKS_DIR / f"{gate}-prompt.md").read_text(),
         ]
     )
-    baseline_paths = (
-        "\n".join(f"- {path}" for path in request.get("baseline_paths") or []) or "- none"
-    )
-    changed_paths = "\n".join(f"- {path}" for path in paths) or "- none"
+    baseline_paths = format_paths(get_reviewed_paths(request.get("baseline_paths") or []))
+    changed_paths = format_paths(get_reviewed_paths(paths))
     # This builds a reviewer prompt, not an HTTP response.
     # nosemgrep: python.flask.security.audit.directly-returned-format-string.directly-returned-format-string
     return f"""{instructions}
@@ -589,6 +565,8 @@ Candidate:
 <candidate>
 {candidate}
 </candidate>
+
+{get_unreviewed_files_note()}
 
 Paths changed before this request:
 {baseline_paths}
@@ -675,7 +653,7 @@ def run_reviewer(root: Path, prompt: str, reviewer: Reviewer) -> dict[str, objec
         root=root,
         prompt=prompt,
         client=REVIEW_PROFILE.client,
-        model=REVIEW_PROFILE.model,
+        model=reviewer.model or REVIEW_PROFILE.model,
         effort=REVIEW_PROFILE.full_effort if reviewer.is_full else REVIEW_PROFILE.quick_effort,
         schema_path=reviewer.schema_path,
         timeout_seconds=reviewer.timeout_seconds,
@@ -714,9 +692,13 @@ def describe_reviewer_error(error: object) -> str:
     return f"The automatic reviewer ({REVIEW_PROFILE.client}) could not run: {message}"
 
 
-def review(root: Path, prompt: str) -> tuple[bool, str]:
+def review(root: Path, prompt: str, gate: str) -> tuple[bool, str]:
+    reviewer = QUICK_REVIEWER
+    if gate == "documentation" and REVIEW_PROFILE.client == "codex":
+        reviewer = replace(reviewer, model="gpt-6.1-sol")
+
     try:
-        result = parse_review_result(run_reviewer(root, prompt, QUICK_REVIEWER))
+        result = parse_review_result(run_reviewer(root, prompt, reviewer))
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
         return False, describe_reviewer_error(error)
 
@@ -731,7 +713,7 @@ def gate_plan_tool(session: Session, gate: str) -> None:
     plan = read_plan(get_field(session.payload, "tool_input", "toolInput") or {})
     if plan:
         prompt = build_review_prompt(session, gate, "plan", plan, get_changed_paths(session.root))
-        is_accepted, reason = review(session.root, prompt)
+        is_accepted, reason = review(session.root, prompt, gate)
     else:
         is_accepted, reason = (
             False,
@@ -773,10 +755,10 @@ def get_stop_subject(
     is_openspec_turn: bool,
     is_workspace_changed: bool,
     blocks: int,
-    is_code_changed: bool = False,
+    is_content_changed: bool = False,
 ) -> str | None:
-    if gate == "code-shape":
-        return "finished change" if is_code_changed or blocks > 0 else None
+    if gate in ("code-shape", "documentation"):
+        return "finished change" if is_content_changed or blocks > 0 else None
 
     if gate == "necessity":
         return "OpenSpec proposal" if is_openspec_turn and is_workspace_changed else None
@@ -802,7 +784,8 @@ def gate_stop(session: Session, gate: str) -> None:
         is_openspec_planning(request, session.root),
         request.get("baseline") != fingerprint,
         blocks,
-        gate == "code-shape" and is_code_changed_since_request(session.root, request),
+        gate in ("code-shape", "documentation")
+        and is_gate_content_changed_since_request(session.root, request, gate),
     )
 
     if subject is None or (state.get("accepted") == fingerprint and blocks == 0):
@@ -814,7 +797,7 @@ def gate_stop(session: Session, gate: str) -> None:
         or "(not available)"
     )
     prompt = build_review_prompt(session, gate, subject, candidate, get_changed_paths(session.root))
-    is_accepted, reason = review(session.root, prompt)
+    is_accepted, reason = review(session.root, prompt, gate)
 
     if is_accepted:
         save_state(gate_path, {"blocks": 0, "accepted": fingerprint})
@@ -924,15 +907,38 @@ def get_openspec_file_hashes(root: Path) -> dict[str, str]:
 
 
 def is_code_path(path: str) -> bool:
-    return path.startswith(CODE_DIRS) and path.endswith(CODE_SUFFIXES)
+    return is_reviewed_path(path) and path.startswith(CODE_DIRS) and path.endswith(CODE_SUFFIXES)
 
 
-# Changed code is found by file hashes, as in is_proposal_review_turn: someone else's changed
-# file that was already in the tree before the request does not start the code-shape reviewer.
-def is_code_changed_since_request(root: Path, request: HookState) -> bool:
+def is_reviewed_path(path: str) -> bool:
+    file_name = Path(path).name
+    return path not in UNREVIEWED_PATHS and not any(
+        fnmatch.fnmatch(file_name, pattern) for pattern in UNREVIEWED_FILE_PATTERNS
+    )
+
+
+def get_reviewed_paths(paths: Iterable[str]) -> list[str]:
+    return [path for path in paths if is_reviewed_path(path)]
+
+
+def get_unreviewed_files_note() -> str:
+    excluded = [f"`{pattern}`" for pattern in UNREVIEWED_FILE_PATTERNS]
+    excluded += [f"`{path}`" for path in UNREVIEWED_PATHS]
+    pathspecs = [f"':(exclude,glob)**/{pattern}'" for pattern in UNREVIEWED_FILE_PATTERNS]
+    pathspecs += [f"':(exclude){path}'" for path in UNREVIEWED_PATHS]
+    return (
+        f"Files outside this review: {', '.join(excluded)}. Do not read their diffs or report "
+        "findings in them; the path lists below leave them out. Run `git diff` with "
+        f"`-- . {' '.join(pathspecs)}`. Judge the code that uses them as usual."
+    )
+
+
+# A pre-existing edit starts no content review unless this request changes it again.
+def is_gate_content_changed_since_request(root: Path, request: HookState, gate: str) -> bool:
     current_files = get_file_hashes(root, get_changed_paths(root))
     changed_paths = get_paths_changed_since(request.get("baseline_files") or {}, current_files)
-    return any(is_code_path(path) for path in changed_paths)
+    predicate = is_documentation_path if gate == "documentation" else is_code_path
+    return any(predicate(path) for path in changed_paths)
 
 
 # The conditions go from cheap to expensive: openspec status runs last.
@@ -1042,6 +1048,7 @@ class FullReview:
     summary_categories: tuple[str, ...]
     category_notes: dict[str, str]
     first_roles: tuple[str, ...]
+    should_review_added_comments: bool
     files_title: str
     select_targets: Callable[[Session], list[ReviewTarget]]
     get_checks: Callable[[Path, Sequence[ReviewTarget]], list[Check]] | None
@@ -1093,6 +1100,8 @@ OpenSpec change: {change_dir.relative_to(session.root)}
 Role: {role}
 Repository root: {session.root}
 
+{get_unreviewed_files_note()}
+
 Latest user request:
 <user_request>
 {request.get("prompt") or "(not captured)"}
@@ -1118,24 +1127,42 @@ def build_review_jobs(
         )
         details = (
             f"Previous review findings:\n{format_findings(full_review, findings)}\n\n"
-            f"Paths changed after the previous review:\n{format_paths(changed_since_review)}"
+            f"Paths changed after the previous review:\n"
+            f"{format_paths(get_reviewed_paths(changed_since_review))}"
         )
         prompt = build_full_review_prompt(
             session, full_review, change_dir, "repeat review", details
         )
         return [ReviewJob(change_dir.name, prompt)]
 
-    details = f"{full_review.files_title}:\n{format_paths(sorted(target.files))}"
+    details = (
+        f"{full_review.files_title}:\n{format_paths(get_reviewed_paths(sorted(target.files)))}"
+    )
     spec_paths = sorted(change_dir.glob("specs/**/spec.md"))
     roles = [f"delta spec `{path.relative_to(session.root)}`" for path in spec_paths]
     roles.extend(full_review.first_roles)
-    return [
+    jobs = [
         ReviewJob(
             change_dir.name,
             build_full_review_prompt(session, full_review, change_dir, role, details),
         )
         for role in roles
     ]
+
+    if full_review.should_review_added_comments:
+        code_paths = [path for path in sorted(target.files) if is_code_path(path)]
+        comments = list_added_comments(session.root, code_paths)
+        if comments:
+            comments_details = f"Comments the change added:\n\n{format_added_comments(comments)}"
+            jobs.append(
+                ReviewJob(
+                    change_dir.name,
+                    build_full_review_prompt(
+                        session, full_review, change_dir, "comments", comments_details
+                    ),
+                )
+            )
+    return jobs
 
 
 def parse_findings(full_review: FullReview, value: dict[str, object]) -> list[Finding]:
@@ -1204,13 +1231,13 @@ def run_full_review(
     root = session.root
     try:
         for target in targets:
-            parse_change_verification(target.change_dir)
+            check_test_plan(root, target.change_dir)
         checks = full_review.get_checks(root, targets) if full_review.get_checks else []
-    except ChangeVerificationError as error:
+    except TestPlanError as error:
         return FullReviewOutcome(
             False,
             f"{error}\n\nNo check or reviewer ran.",
-            "Fix the section. " + FULL_REVIEW_REPLY_INSTRUCTION,
+            "Fix the test plan. " + FULL_REVIEW_REPLY_INSTRUCTION,
         )
 
     if checks:
@@ -1393,11 +1420,20 @@ IMPLEMENTATION_REVIEW = FullReview(
     title="Full implementation review",
     subject="change",
     reviewer=IMPLEMENTATION_REVIEWER,
-    categories=("bug", "spec_mismatch", "missing_test", "architecture", "docs", "minor"),
+    categories=(
+        "bug",
+        "spec_mismatch",
+        "missing_test",
+        "architecture",
+        "comment",
+        "docs",
+        "minor",
+    ),
     non_blocking_categories=("minor",),
     summary_categories=(),
     category_notes={"minor": " (optional)"},
     first_roles=("architecture", "documentation and tasks", "tests"),
+    should_review_added_comments=True,
     files_title="Paths changed relative to HEAD",
     select_targets=select_implementation_targets,
     get_checks=None,
@@ -1405,6 +1441,7 @@ IMPLEMENTATION_REVIEW = FullReview(
     "On a spec mismatch, pick the right side and fix the other one, including the change's delta spec. "
     "On an architecture finding, move the code to follow docs/architecture.md, "
     "or change docs/architecture.md in the same change when the rule itself is wrong. "
+    "On a comment finding, delete the comment or rename the unit until the comment is redundant. "
     "Reject a false finding. Minor findings are optional. "
     "If a reviewer could not run, find the cause of the failure. " + FULL_REVIEW_REPLY_INSTRUCTION,
     optional_findings_title="Optional findings",
@@ -1427,6 +1464,7 @@ PROPOSAL_REVIEW = FullReview(
     summary_categories=("scope",),
     category_notes={"scope": " (the user decides)", "minor": " (optional)"},
     first_roles=("necessity", "architecture", "names", "proposal and design", "tasks"),
+    should_review_added_comments=False,
     files_title="Change files",
     select_targets=select_proposal_targets,
     get_checks=get_proposal_checks,
@@ -1458,7 +1496,7 @@ MANUAL_REVIEW_CANDIDATE = (
     "(none: the user started the review by hand, so there is no agent response to check)"
 )
 # The Stop gates that review a finished change; necessity reviews only proposals.
-MANUAL_REVIEW_QUICK_GATES = ("diff", "architecture", "code-shape")
+MANUAL_REVIEW_QUICK_GATES = ("diff", "architecture", "code-shape", "documentation")
 
 
 class ManualReviewError(Exception):
@@ -1510,10 +1548,12 @@ def run_manual_quick_gate(
 ) -> tuple[str, tuple[bool, str] | None]:
     if gate == "code-shape" and not any(is_code_path(path) for path in changed_paths):
         return gate, None
+    if gate == "documentation" and not any(is_documentation_path(path) for path in changed_paths):
+        return gate, None
     prompt = build_review_prompt(
         session, gate, "finished change", MANUAL_REVIEW_CANDIDATE, changed_paths
     )
-    return gate, review(session.root, prompt)
+    return gate, review(session.root, prompt, gate)
 
 
 def report_progress(message: str) -> None:
@@ -1549,7 +1589,7 @@ def run_manual_review(change_name: str | None, deadline: float) -> int:
     is_accepted = True
     for gate, result in quick_results:
         if result is None:
-            sections.append(f"Quick check `{gate}`: skipped, no code file changed.")
+            sections.append(f"Quick check `{gate}`: skipped, no relevant file changed.")
             continue
         is_gate_accepted, reason = result
         is_accepted = is_accepted and is_gate_accepted

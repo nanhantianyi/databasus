@@ -3,14 +3,18 @@ package physical
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
+	"databasus-backend/internal/engines/postgresql/physical/walmath"
 	pgshared "databasus-backend/internal/engines/postgresql/shared"
 	"databasus-backend/internal/lib/clock"
 	"databasus-backend/internal/lib/process"
@@ -25,26 +29,74 @@ const (
 	WalReceiverRetryable
 	WalReceiverFatal
 	WalReceiverResumeMismatch
+	WalReceiverIdentityMismatch
+	// WalReceiverForkRealignment means the server refused to resume beyond the fork point at which
+	// its history left the requested timeline, as after a failover that lost the former primary's
+	// last writes. Reception restarts from the segment holding the fork point's LSN.
+	WalReceiverForkRealignment
 )
 
 type WalReceiverSpec struct {
-	ClientTools     pgshared.ClientTools
-	Version         pgshared.Version
-	ApplicationName string
-	WatchDir        string
-	SlotName        string
-	Clock           clock.Source
-	Logger          *slog.Logger
-	OnStarted       func()
+	ExpectedSystemIdentifier string
+	ClientTools              pgshared.ClientTools
+	Version                  pgshared.Version
+	ApplicationName          string
+	WatchDir                 string
+	SlotName                 string
+	Clock                    clock.Source
+	Logger                   *slog.Logger
+	OnStarted                func()
 }
 
 type WalReceiverExit struct {
 	Disposition WalReceiverDisposition
 	RanFor      time.Duration
 	FatalErr    error
+	Fork        *WalReceiverFork
+}
+
+// WalReceiverFork is where the server's history left the timeline reception asked for.
+type WalReceiverFork struct {
+	LeftTimelineID int
+	ForkLSN        walmath.LSN
 }
 
 func (s *Source) ReceiveWal(ctx context.Context, spec WalReceiverSpec) WalReceiverExit {
+	attemptCtx, cancelAttempt := context.WithCancelCause(ctx)
+	defer cancelAttempt(nil)
+	setupCtx, cancelSetup := context.WithTimeout(ctx, 30*time.Second)
+	defer cancelSetup()
+	var isSetupPending atomic.Bool
+	isSetupPending.Store(true)
+	stopSetup := context.AfterFunc(setupCtx, func() {
+		if errors.Is(setupCtx.Err(), context.DeadlineExceeded) && isSetupPending.Swap(false) {
+			cancelAttempt(context.DeadlineExceeded)
+		}
+	})
+	defer stopSetup()
+
+	onStarted := spec.OnStarted
+	spec.OnStarted = func() {
+		if !isSetupPending.Swap(false) {
+			return
+		}
+
+		cancelSetup()
+		if onStarted != nil {
+			onStarted()
+		}
+	}
+
+	exit := s.receiveVerifiedWal(attemptCtx, spec)
+	if exit.Disposition == WalReceiverStopped && ctx.Err() == nil {
+		spec.Logger.WarnContext(ctx, "wal receiver setup timed out")
+		exit.Disposition = WalReceiverRetryable
+	}
+
+	return exit
+}
+
+func (s *Source) receiveVerifiedWal(ctx context.Context, spec WalReceiverSpec) WalReceiverExit {
 	toolPath := spec.ClientTools.GetExecutable(spec.Version, pgshared.ExecutablePgReceivewal)
 	if _, err := exec.LookPath(toolPath); err != nil {
 		spec.Logger.ErrorContext(
@@ -56,16 +108,46 @@ func (s *Source) ReceiveWal(ctx context.Context, spec WalReceiverSpec) WalReceiv
 		return WalReceiverExit{Disposition: WalReceiverRetryable}
 	}
 
-	creds, err := pgshared.WriteCredentialFilesToTempDir(s.settings.GetCredentialSpec(), s.settings.Password)
+	session, err := s.openWalSession(ctx, spec)
 	if err != nil {
-		spec.Logger.ErrorContext(ctx, "write pg_receivewal credentials", slog.Any("error", err))
+		if _, isMismatch := errors.AsType[*SourceIdentityError](err); isMismatch {
+			return WalReceiverExit{Disposition: WalReceiverIdentityMismatch, FatalErr: err}
+		}
+		if errors.Is(err, ErrSourceIdentityMissing) {
+			return WalReceiverExit{Disposition: WalReceiverFatal, FatalErr: err}
+		}
+		if ctx.Err() != nil {
+			return WalReceiverExit{Disposition: WalReceiverStopped}
+		}
+		switch classifyServerError(err) {
+		case serverErrorBadPassword,
+			serverErrorNoHbaEntry,
+			serverErrorNoReplicationPrivilege,
+			serverErrorPermissionDenied:
+			return WalReceiverExit{Disposition: WalReceiverFatal, FatalErr: err}
+		case serverErrorOther, serverErrorNameTaken, serverErrorObjectMissing:
+		}
+		spec.Logger.WarnContext(ctx, "open verified WAL session", slog.Any("error", err))
 		return WalReceiverExit{Disposition: WalReceiverRetryable}
 	}
+	defer session.Close(ctx)
+	return s.runWalReceiver(
+		ctx,
+		walReceiverProcessSpec{Receiver: spec, ToolPath: toolPath, SocketDirectory: session.directory},
+	)
+}
 
-	defer creds.Remove()
+type walReceiverProcessSpec struct {
+	Receiver        WalReceiverSpec
+	ToolPath        string
+	SocketDirectory string
+}
+
+func (s *Source) runWalReceiver(ctx context.Context, processSpec walReceiverProcessSpec) WalReceiverExit {
+	spec := processSpec.Receiver
 	var stderr bytes.Buffer
 	running, err := process.Start(ctx, process.Spec{
-		Path: toolPath,
+		Path: processSpec.ToolPath,
 		Args: []string{
 			"--directory=" + spec.WatchDir,
 			"--slot=" + spec.SlotName,
@@ -74,13 +156,20 @@ func (s *Source) ReceiveWal(ctx context.Context, spec WalReceiverSpec) WalReceiv
 			"--verbose",
 			"--no-password",
 			"-h",
-			s.settings.Host,
+			processSpec.SocketDirectory,
 			"-p",
-			strconv.Itoa(s.settings.Port),
+			"5432",
 			"-U",
 			s.settings.Username,
 		},
-		Env:        append(s.getClientEnvironment(creds), "PGAPPNAME="+spec.ApplicationName),
+		UnsetEnv: []string{"PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE", "PGPASSWORD"},
+		Env: []string{
+			"PGAPPNAME=" + spec.ApplicationName,
+			"PGSSLMODE=disable",
+			"PGCONNECT_TIMEOUT=30",
+			"LC_ALL=C",
+			"PGPASSFILE=" + processSpec.SocketDirectory + "/.pgpass",
+		},
 		Stderr:     &stderr,
 		StopSignal: syscall.SIGINT,
 		KillAfter:  clientToolKillAfter,
@@ -94,9 +183,6 @@ func (s *Source) ReceiveWal(ctx context.Context, spec WalReceiverSpec) WalReceiv
 	}
 
 	startedAt := spec.Clock.Now()
-	if spec.OnStarted != nil {
-		spec.OnStarted()
-	}
 
 	spec.Logger.InfoContext(ctx, "pg_receivewal started", slog.String("watch_dir", spec.WatchDir))
 
@@ -112,6 +198,10 @@ func (s *Source) ReceiveWal(ctx context.Context, spec WalReceiverSpec) WalReceiv
 
 	exitErr := getClientExitError(waitErr)
 	stderrBytes := stderr.Bytes()
+	if leftTimelineID, isForkRefusal := getForkRefusalTimeline(stderrBytes); isForkRefusal {
+		return s.getForkRealignmentExit(ctx, spec, leftTimelineID, ranFor)
+	}
+
 	if isResumeMismatchError(stderrBytes) {
 		spec.Logger.WarnContext(
 			ctx,
@@ -139,6 +229,38 @@ func (s *Source) ReceiveWal(ctx context.Context, spec WalReceiverSpec) WalReceiv
 	)
 
 	return WalReceiverExit{Disposition: WalReceiverRetryable, RanFor: ranFor}
+}
+
+func (s *Source) getForkRealignmentExit(
+	ctx context.Context,
+	spec WalReceiverSpec,
+	leftTimelineID int,
+	ranFor time.Duration,
+) WalReceiverExit {
+	forkLSN, err := s.getLiveForkLSN(ctx, spec.ExpectedSystemIdentifier, leftTimelineID)
+	if err != nil {
+		spec.Logger.WarnContext(
+			ctx,
+			"pg_receivewal resumed beyond the server's history and its fork point could not be read",
+			slog.Int("timeline_id", leftTimelineID),
+			slog.Any("error", err),
+		)
+
+		return WalReceiverExit{Disposition: WalReceiverRetryable, RanFor: ranFor}
+	}
+
+	spec.Logger.WarnContext(
+		ctx,
+		"pg_receivewal resumed beyond the fork point of the server's history; realigning to the fork point",
+		slog.Int("timeline_id", leftTimelineID),
+		slog.String("fork_lsn", forkLSN.String()),
+	)
+
+	return WalReceiverExit{
+		Disposition: WalReceiverForkRealignment,
+		RanFor:      ranFor,
+		Fork:        &WalReceiverFork{LeftTimelineID: leftTimelineID, ForkLSN: forkLSN},
+	}
 }
 
 // A full / unwritable local disk, rejected credentials or a slot held by another
@@ -170,4 +292,27 @@ func isFatalReceivewalError(stderr []byte) bool {
 // own disposition: the supervision loop realigns the queue and tries again.
 func isResumeMismatchError(stderr []byte) bool {
 	return strings.Contains(strings.ToLower(string(stderr)), "has already been removed")
+}
+
+// The verbatim refusal from PostgreSQL's walsender.c when the requested start lies on a timeline the
+// server left at a fork point before that position, as after a failover that lost the former
+// primary's last writes.
+var forkRefusalPattern = regexp.MustCompile(
+	`requested starting point [0-9A-F]+/[0-9A-F]+ on timeline (\d+) is not in this server's history`,
+)
+
+// getForkRefusalTimeline returns the timeline pg_receivewal asked for when the server refused the
+// start position as outside its history.
+func getForkRefusalTimeline(stderr []byte) (int, bool) {
+	match := forkRefusalPattern.FindSubmatch(stderr)
+	if match == nil {
+		return 0, false
+	}
+
+	timelineID, err := strconv.Atoi(string(match[1]))
+	if err != nil {
+		return 0, false
+	}
+
+	return timelineID, true
 }

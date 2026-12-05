@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"databasus-backend/internal/app/apptest"
 	apiclient "databasus-backend/internal/lib/apiclient"
 	containers "databasus-backend/internal/lib/testcontainers"
 	"databasus-backend/internal/lib/testwait"
@@ -27,7 +28,7 @@ func (team *walTeam) useUnavailableStorage(t *testing.T) {
 				Type:        apiclient.S3StorageSettingsTypeS3,
 				S3Bucket:    "backups",
 				S3Region:    new(containers.MinioRegion),
-				S3Endpoint:  new("http://127.0.0.1:1"),
+				S3Endpoint:  new(apptest.StartDenyingS3(t)),
 				S3AccessKey: new(containers.MinioRootUser),
 				S3SecretKey: new(containers.MinioRootPassword),
 			},
@@ -113,7 +114,7 @@ func TestRecoverQueuedPhysicalWal(t *testing.T) {
 			team.App.QuerySQL(
 				t,
 				&committed,
-				"SELECT count(*) FROM backups_physical_wal_segments WHERE database_id=? AND file_name IS NOT NULL",
+				"SELECT count(*) FROM backups_physical_wal_segments WHERE database_id=? AND committed_at IS NOT NULL",
 				team.Database.Id,
 			)
 			if committed != 0 {
@@ -122,7 +123,7 @@ func TestRecoverQueuedPhysicalWal(t *testing.T) {
 			team.App.QuerySQL(
 				t,
 				&claimedSegments,
-				"SELECT id, wal_filename FROM backups_physical_wal_segments WHERE database_id=? AND file_name IS NULL LIMIT 1",
+				"SELECT id, wal_filename FROM backups_physical_wal_segments WHERE database_id=? AND committed_at IS NULL LIMIT 1",
 				team.Database.Id,
 			)
 			if len(claimedSegments) == 0 {
@@ -158,7 +159,9 @@ func TestRecoverQueuedPhysicalWal(t *testing.T) {
 		team.App.QuerySQL(
 			t,
 			&files,
-			"SELECT file_name FROM backups_physical_wal_segments WHERE database_id=? AND file_name IS NOT NULL",
+			`SELECT segment_copy.file_name FROM backups_physical_wal_segments segment
+			JOIN backups_physical_wal_segment_copies segment_copy ON segment_copy.wal_segment_id=segment.id
+			WHERE segment.database_id=? AND segment_copy.status='STORED'`,
 			team.Database.Id,
 		)
 		require.NotEmpty(t, files)
@@ -166,9 +169,15 @@ func TestRecoverQueuedPhysicalWal(t *testing.T) {
 			object, err := client.StatObject(t.Context(), "backups", file, minio.StatObjectOptions{})
 			require.NoError(t, err)
 			assert.Positive(t, object.Size)
-			sidecar, err := client.StatObject(t.Context(), "backups", file+".metadata", minio.StatObjectOptions{})
-			require.NoError(t, err)
-			assert.Positive(t, sidecar.Size)
+
+			storedNames := []string{}
+			for storedObject := range client.ListObjects(
+				t.Context(), "backups", minio.ListObjectsOptions{Prefix: file, Recursive: true},
+			) {
+				require.NoError(t, storedObject.Err)
+				storedNames = append(storedNames, storedObject.Key)
+			}
+			assert.Equal(t, []string{file}, storedNames)
 		}
 
 		testwait.Until(t, "successful uploads drain the staging queue", func(context.Context) error {

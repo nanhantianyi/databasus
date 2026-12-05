@@ -5,6 +5,7 @@ export const zh: typeof en = {
     nativeName: '中文',
   },
   common: {
+    dateTimeWithRelativeTime: '{{time}}（{{relativeTime}}）',
     calendar: {
       monthLevelControl: '选择月份',
       yearLevelControl: '选择年份',
@@ -59,6 +60,7 @@ export const zh: typeof en = {
     websiteLink: 'Databasus 网站',
     confirmation: {
       title: '确认',
+      actionCountdown: '{{action}}（{{seconds}}）',
     },
   },
   app: {
@@ -84,6 +86,8 @@ export const zh: typeof en = {
       docs: '文档',
       documentation: '文档',
       community: '社区',
+      discord: 'Discord',
+      telegram: 'Telegram',
       newVersionAvailable: '有新版本可用',
     },
     diskUsage: {
@@ -128,6 +132,15 @@ export const zh: typeof en = {
     noRestorableBackup: '没有可用于恢复的已完成备份。',
     targetTimeUnreachable: '现有备份和 WAL 无法恢复到指定时间。',
     notRunning: '该操作已不在进行中，无需取消。',
+    databasusBackupInUse:
+      '这是 Databasus 保存自身备份的最后一个存储，因此无法删除。请让服务器管理员添加其他存储，或停止向此存储备份 Databasus。',
+    storageUnavailable: '存储无法提供此文件。',
+    recoveryIncompatible: '此 Databasus 版本无法恢复该 Databasus 备份文件。',
+    recoveryNotReady: '此恢复在当前状态下不能执行该操作。',
+    identityProofInvalid: '确认码错误、已过期或已被使用。',
+    identityProofUnavailable: '无法发送确认码：没有可以接收它的邮件服务器或邮箱地址。',
+    archiveTooLarge: '文件超过了配置的上传大小限制。',
+    onboardingStepOutOfOrder: '请先完成上一个引导步骤。刷新页面后继续。',
     instanceUnhealthy: '实例运行异常。',
     insufficientDiskSpace: 'Databasus 服务器的可用磁盘空间不足：{{detail}}',
     unknown: '出了点问题，请重试。',
@@ -135,6 +148,11 @@ export const zh: typeof en = {
     requestFailed: '服务器未能完成请求（HTTP {{status}}）。请稍后重试。',
     signInCodeIncorrect: '验证码不正确。',
     pendingSignInNotUsable: '这次登录无法继续，请重新登录。',
+    pendingSignInNotResendable: '此登录步骤不发送验证码。',
+    secondFactorInvalid: '验证码错误或已被使用。',
+    tooManyWrongCodes: '该账户输入错误验证码的次数过多。请稍后重试，最多等待一小时。',
+    authenticatorAppRequired: '此实例要求使用身份验证器应用，因此无法断开，但可以更换。',
+    authenticatorSetupNotUsable: '此次设置已过期，或输入错误验证码的次数过多。请重新开始连接应用。',
     signInCodeNotSent: '实例无法发送登录验证码，请稍后重试或联系管理员。',
     tooManySignInCodes: '该账户在过去一小时内请求的登录验证码过多，请稍后重试。',
     signInCodeResentTooSoon: '验证码发送不到一分钟，请稍等一分钟后再请求新的验证码。',
@@ -240,6 +258,7 @@ export const zh: typeof en = {
   },
   auditLogs: {
     title: '审计日志',
+    open: '打开',
     columns: {
       user: '用户',
       message: '事件',
@@ -267,10 +286,16 @@ export const zh: typeof en = {
         '开启后，成员（非管理员用户）可以创建新的工作区。关闭后，只有管理员能创建工作区。',
     },
     twoFactorAuth: {
-      title: '启用双因素登录',
-      description:
-        '启用后，输入密码之后还需要填写发送到账号邮箱的六位验证码。通过 Google 或 GitHub 登录不受此设置影响。',
-      mailServerRequired: '这需要邮件服务器，请先<docsLink>配置 SMTP</docsLink>。',
+      title: '要求 2FA',
+      description: '启用后，每次使用密码登录（包括管理员）都还需要通过 2FA。',
+      method: '第二因素',
+      methods: {
+        email: '邮件验证码',
+        authenticatorApp: '身份验证器应用',
+      },
+      authenticatorAppExamples: '例如 Google Authenticator、Microsoft Authenticator 等。',
+      mailServerRequired:
+        '邮件验证码需要邮件服务器，请先<mailServerLink>配置 SMTP</mailServerLink>。',
     },
     saving: '正在保存…',
     saveChanges: '保存更改',
@@ -300,6 +325,7 @@ export const zh: typeof en = {
       mysql: 'MySQL',
       mariadb: 'MariaDB',
       mongodb: 'MongoDB',
+      sqlite: 'SQLite',
     },
     sslModes: {
       disable: '禁用',
@@ -321,6 +347,7 @@ export const zh: typeof en = {
     },
     card: {
       storage: '存储：<storageName/>',
+      storageWithOthers: '存储：<storageName/> 及另外 {{count}} 个',
       lastBackup: '上次备份：{{relativeTime}}',
       hasBackupError: '备份出错',
     },
@@ -390,6 +417,7 @@ export const zh: typeof en = {
       clientKey: '客户端私钥',
       serverCaCertificate: '服务器 CA 证书',
       includeSchemas: '包含的模式',
+      includeTables: '包含的表',
       excludeTables: '排除的表',
       excludeWholeTables: '整表排除',
       excludeTableData: '排除表数据',
@@ -410,6 +438,12 @@ export const zh: typeof en = {
       clipboardReadFailed: '无法读取剪贴板。请检查浏览器权限。',
       connectionStringParsed: '已解析连接字符串',
       connectionStringParsedWithoutPassword: '已解析连接字符串，请手动输入密码。',
+      connectionStringPaste: {
+        title: '粘贴 {{provider}} 的连接字符串',
+        pasteFromClipboard: '从剪贴板粘贴',
+        orEnterManually: '或手动填写连接信息',
+        neonHint: '在 Neon 控制台中点击 Connect 并复制连接字符串。',
+      },
       connectionTestFailed: '无法连接到数据库：{{error}}',
       connectionTestPassed: {
         title: '连接测试通过',
@@ -428,6 +462,9 @@ export const zh: typeof en = {
       },
       cpuCountTooltip:
         '备份和恢复时使用的 CPU 核心数。数值越大，速度可能越快，但占用的资源也越多。',
+      includeTablesPlaceholder: '所有表（默认）',
+      includeTablesTooltip:
+        '仅备份这些表和视图。留空则备份整个数据库。名称必须完全匹配（区分大小写），不支持通配模式。“排除的表”中列出的表不会备份。存储过程、函数和事件仍按整个数据库备份。只有当视图的基表也在列表中时，视图才能恢复。可以粘贴以逗号或换行分隔的列表。',
       excludeTablesPlaceholder: '未排除任何表',
       excludeTablesTooltip: '不纳入备份的表名。可以粘贴以逗号或换行分隔的列表。',
       serverCaCertificateTooltip:
@@ -478,6 +515,13 @@ export const zh: typeof en = {
     },
     show: {
       galeraDisableSkipped: '恢复时不禁用',
+    },
+    sqlite: {
+      filePath: '数据库文件',
+      filePathTooltip:
+        '服务器上 SQLite 数据库文件的绝对路径。SSH 用户需要能读取这个文件；在 WAL 模式下还需要能读取它的 -wal 和 -shm 文件。',
+      hostTooltip:
+        '存放数据库文件的服务器。Databasus 通过 SSH 登录，并用自己的程序复制文件，所以服务器上不需要 sqlite3。支持 amd64 和 arm64 架构的 Linux 服务器。',
     },
     sshTunnel: {
       authTypes: {
@@ -566,7 +610,7 @@ export const zh: typeof en = {
         title: '存储',
         transferExisting: '连同现有存储一起转移',
         selectFromTarget: '从目标工作区选择存储',
-        blocked: '其他数据库也备份到此存储，因此无法随此数据库一起转移。',
+        blocked: '其他数据库也备份到其中某个存储，因此这些存储无法随此数据库一起转移。',
         canTransfer: '存储可以转移',
         selectPlaceholder: '选择存储',
         createNew: '新建存储',
@@ -616,6 +660,47 @@ export const zh: typeof en = {
           databaseMissing: '连接字符串中缺少数据库名。请使用 dbname=database',
           parseFailed: '无法解析 libpq 连接字符串',
         },
+      },
+    },
+    sqliteConnectionErrors: {
+      connectionFailed: {
+        step: '无法连接到 SSH 服务器',
+        hint: '请检查 SSH 主机和端口，并确认服务器接受来自 Databasus 的连接。',
+      },
+      badCredentials: {
+        step: 'SSH 服务器拒绝了登录',
+        hint: '请检查 SSH 用户名及其密码或私钥。',
+      },
+      hostPlatformUnsupported: {
+        step: '不支持该服务器平台',
+        hint: 'Databasus 只能备份运行在 amd64 或 arm64 处理器 Linux 服务器上的 SQLite。',
+      },
+      readerNotStarted: {
+        step: 'Databasus 无法在服务器上运行读取程序',
+        hint: 'Databasus 会把一个小程序放到 SSH 用户的主目录并从那里运行。请确认主目录可写，并且没有以 noexec 方式挂载。',
+      },
+      fileNotFound: {
+        step: '找不到数据库文件',
+        hint: '请检查路径。它必须是绝对路径，并指向数据库文件本身。',
+      },
+      fileNotReadable: {
+        step: 'SSH 用户无法读取数据库文件',
+        hint: '请给 SSH 用户这个文件的读取权限，或者用拥有该文件的应用用户登录。',
+      },
+      walShmNotAccessible: {
+        step: 'SSH 用户无法读取 -wal 或 -shm 文件',
+        hint: '数据库处于 WAL 模式，读取它还需要它的 -wal 和 -shm 文件的读取权限。请用应用用户登录，或者在数据库目录上设置 setgid 位，让这些文件继承目录的用户组。',
+      },
+      notSqliteDatabase: {
+        step: '该文件不是 SQLite 数据库',
+        hint: '请确认路径指向 SQLite 3 数据库文件，而不是备份、日志或其他文件。',
+      },
+    },
+    logicalConnectionErrors: {
+      documentdbCollections: {
+        title: '请将这个数据库作为 MongoDB 添加',
+        summary:
+          '这个数据库使用了 DocumentDB，它把 MongoDB 集合存放在 PostgreSQL 里。PostgreSQL 备份无法恢复这些集合，所以请把这个数据库作为 MongoDB 添加到 Databasus，并填写它前面那个兼容 MongoDB 的网关地址。',
       },
     },
     physicalConnectionErrors: {
@@ -677,6 +762,11 @@ export const zh: typeof en = {
         title: '不支持自定义表空间',
         summary:
           '该集群有 pg_default / pg_global 之外的表空间，物理备份无法传输它们。请删除自定义表空间，或把这个数据库改为逻辑备份。',
+      },
+      physicalReplicationUnsupported: {
+        title: 'Neon 只支持逻辑备份',
+        summary:
+          'Neon 不接受物理复制连接，因此无法对这个数据库做物理备份。请重新添加它，并选择“逻辑备份”类型。',
       },
       systemIdentifierMismatch: {
         title: '这是另一个集群',
@@ -749,6 +839,8 @@ export const zh: typeof en = {
         attemptsBeforeDown: '失败多少次后将数据库标记为不可用',
         attemptRetentionDays: '可用性检查记录保留多少天',
       },
+      neonConfirmationDescription:
+        '此数据库运行在 Neon 上。没有连接时，Neon 会让计算资源休眠，休眠期间不收取计算费用。每分钟一次的检查会让数据库一直保持唤醒，计算资源将全天计费，你的 Neon 账单可能因此增加。',
     },
   },
   workspaces: {
@@ -776,6 +868,8 @@ export const zh: typeof en = {
       },
     },
     settings: {
+      databasusBackupInUse:
+        '此工作区的存储接收了全部 Databasus 备份。请先请服务器管理员停止向这些存储备份 Databasus，或在此工作区之外添加存储。',
       title: '工作区设置',
       readOnly: '你没有修改这些设置的权限',
       nameRequired: '工作区名称不能为空',
@@ -901,6 +995,19 @@ export const zh: typeof en = {
       invalidCode: '验证码为 6 位数字',
       codeResent: '新的验证码已发送，之前的验证码已失效。',
     },
+    signInAuthenticatorCode: {
+      title: '输入应用验证码',
+      description: '打开你的身份验证器应用，输入 Databasus 的六位验证码。',
+      recoveryDescription: '输入你在连接应用时保存的任意一个备用码。',
+      submit: '登录',
+      backToSignIn: '返回登录',
+    },
+    signInAuthenticatorSetup: {
+      title: '连接身份验证器应用',
+      description: '此实例要求使用身份验证器应用登录。请先连接一个应用再继续。',
+      submit: '确认',
+      backToSignIn: '返回登录',
+    },
     signUp: {
       title: '注册',
       namePlaceholder: '张三',
@@ -947,6 +1054,30 @@ export const zh: typeof en = {
         submit: '修改密码',
         signInRequired: '密码已更改。请使用新密码重新登录。',
       },
+      authenticatorApp: {
+        title: '双重身份验证（2FA）',
+        description: '连接应用后，使用密码登录时需要输入应用中的验证码，而不是邮件验证码。',
+        notConnected: '尚未连接身份验证器应用。',
+        connectedAt: '连接时间：{{time}}。',
+        recoveryCodesLeft: '未使用的备用码：{{count}}。',
+        connect: '连接应用',
+        replace: '更换应用',
+        regenerate: '获取新的备用码',
+        disconnect: '断开应用',
+        requiredByInstance: '此实例要求使用身份验证器应用，因此你可以更换应用，但不能断开。',
+        currentCode: '如需继续，请输入应用中的当前验证码或一个未使用的备用码。',
+        connectTitle: '连接身份验证器应用',
+        replaceTitle: '更换身份验证器应用',
+        replaceDescription: '确认后，旧应用和旧备用码将失效。',
+        regenerateTitle: '新的备用码',
+        regenerateDescription: '之前的备用码将失效。',
+        disconnectTitle: '断开身份验证器应用',
+        disconnectDescription: '使用密码登录时将不再要求输入应用验证码，备用码也将失效。',
+        confirm: '确认',
+        done: '完成',
+        connected: '身份验证器应用已连接',
+        disconnected: '身份验证器应用已断开',
+      },
     },
     list: {
       title: 'Databasus 用户',
@@ -959,7 +1090,14 @@ export const zh: typeof en = {
         systemRole: '系统角色',
         isActive: '激活状态',
         created: '创建时间',
+        authenticatorApp: '身份验证器应用',
       },
+      authenticatorAppConnected: '已连接',
+      authenticatorAppNotConnected: '未连接',
+      resetAuthenticatorApp: '重置应用',
+      resetAuthenticatorAppConfirmation:
+        '要重置 {{email}} 的身份验证器应用吗？其备用码将失效。如果实例要求使用应用，该用户将在下次登录时连接新的应用。',
+      authenticatorAppReset: '身份验证器应用已重置',
       roleLabel: '角色：',
       activeLabel: '激活：',
       viewAuditLogs: '查看审计日志',
@@ -990,6 +1128,8 @@ export const zh: typeof en = {
       afterBackup: '备份后',
       afterBackupHint:
         '每次备份成功后自动运行。如果队列中还有待处理的验证，会将其取消，以免备份快于验证时队列无限增长。',
+      afterBackupKinds: '备份类型',
+      afterBackupKindsRequired: '请至少选择一种备份类型',
       notifications: '通知',
       noNotifications: '无',
     },
@@ -1003,10 +1143,18 @@ export const zh: typeof en = {
       attempt: '第 {{attempt}} 次尝试',
       restoreDuration: '恢复耗时 {{duration}}',
       durationTooltip: '代理报告的恢复与验证总时长。',
+      walRange: 'WAL 范围',
+      restoredTo: '已恢复到 {{time}}',
+      databaseCount: '数据库数：{{count}}',
+      checksums: {
+        verified: '数据校验和已验证',
+        disabledOnSource: '源端未启用数据校验和，因此未检查',
+      },
       fields: {
         createdAt: '创建时间',
         trigger: '触发方式',
         duration: '耗时',
+        restoredCluster: '恢复的集群',
         actions: '操作',
       },
       actions: {
@@ -1039,6 +1187,9 @@ export const zh: typeof en = {
           schemas: '模式',
           tables: '表',
           pgRestoreExitCode: 'pg_restore 退出码',
+          restoredToAt: '恢复到',
+          databases: '数据库数',
+          checksums: '数据校验和',
         },
         tableStats: {
           title: '各表行数',
@@ -1346,7 +1497,19 @@ export const zh: typeof en = {
     storageSwitch: {
       warning:
         '切换存储会立即移除旧备份历史并启用新存储。旧文件将在后台删除。存储不可访问会延迟清理。明确删除旧存储将停止自动清理，剩余文件需要手动删除。新的物理备份从 FULL 开始。',
-      confirm: '切换存储并移除历史记录',
+    },
+    storageRemoval: {
+      backupsDeleted:
+        '已移除存储中的备份副本将被删除。同步尚未完成，仅存在于这些存储中的备份将被彻底删除。将删除的备份：{{count}}。',
+      copiesDeleted: '已移除存储中的备份副本将被删除。所有备份仍保留在其余存储中。',
+      physicalLosses:
+        '已移除存储中的备份和 WAL 副本将被删除。同步尚未完成，仅存在于这些存储中的内容将被彻底删除。',
+      fullBackupsDeleted: '将删除的全量备份：{{count}}。',
+      incrementalBackupsDeleted: '将删除的增量备份：{{count}}。',
+      walSegmentsDeleted: '将删除的 WAL 段：{{count}}。',
+      lostWalPeriods: '丢失 WAL 的时间段（从最新开始）：',
+      walPeriod: '{{from}} - {{to}}',
+      confirm: '移除存储并保存',
     },
     encryption: {
       none: '无',
@@ -1357,6 +1520,11 @@ export const zh: typeof en = {
       encrypted: '加密备份文件',
     },
     list: {
+      copies: {
+        stored: '已保存到 {{storage}}',
+        pending: '等待复制到 {{storage}}',
+        failing: '复制到 {{storage}} 失败，正在重试',
+      },
       totalUsage: '总占用：{{size}}',
       title: '备份',
       scheduledBackupsDisabled: '定时备份已禁用（可以在备份配置中重新启用）',
@@ -1386,12 +1554,23 @@ export const zh: typeof en = {
     config: {
       backupsEnabled: '启用备份',
       storage: '存储',
-      selectStorage: '选择存储',
       createNewStorage: '新建存储',
       addStorageTitle: '添加存储',
+      storageList: '存储列表',
+      addStorage: '添加存储',
+      primaryStorage: '主存储',
+      moveStorageUp: '上移 {{storage}}',
+      moveStorageDown: '下移 {{storage}}',
+      removeStorage: '移除 {{storage}}',
+      unknownStorage: '未知存储',
+      noStorages: '未选择存储',
+      syncSummary: '已复制 {{stored}} / {{total}}',
+      syncFailing: '复制失败：{{count}}',
+      retrySyncStatus: '刷新状态',
       storageDescription: '存储是存放备份的位置（本地磁盘、S3 等）',
       encryption: '加密',
       notifications: '通知',
+      backupFailedHint: '包括写入列表中存储失败的情况。',
       noNotifications: '无',
       gfs: {
         hourly: '每小时：{{count}}',
@@ -1441,6 +1620,7 @@ export const zh: typeof en = {
             mysql: '下载备份文件。可以用 mysql 客户端手动恢复（SQL 转储）',
             mariadb: '下载备份文件。可以用 mariadb 客户端手动恢复（SQL 转储）',
             mongodb: '下载备份文件。可以用 mongorestore 手动恢复（归档格式）',
+            sqlite: '下载数据库文件。恢复时，先停止应用，再用下载的文件替换它的数据库文件',
             other: '下载备份文件',
           },
         },
@@ -1529,6 +1709,18 @@ export const zh: typeof en = {
           '删除这个全量备份会移除它的整条备份链（所有依赖它的增量备份）。此操作无法撤销。确定继续吗？',
         deleteIncrementalConfirmation:
           '删除这个增量备份会移除所有依赖它的后续增量备份。此操作无法撤销。确定继续吗？',
+        actions: {
+          verifyRestore: '验证恢复：安排代理把这个备份恢复到临时集群并进行检查',
+        },
+        verifyRestore: {
+          title: '验证恢复？',
+          description:
+            '代理会把这个备份连同其链恢复到临时集群，检查数据校验和以及每个数据库能否打开。视备份大小，这可能需要一些时间。<docsLink>了解工作原理</docsLink>',
+          walDescription:
+            '代理会在临时集群中把集群恢复到这个 WAL 范围最后一个可恢复的时刻，检查数据校验和以及每个数据库能否打开。该范围的最后一个事务不包含在这个时刻内。<docsLink>了解工作原理</docsLink>',
+          queue: '加入队列',
+          queued: '恢复验证已加入队列',
+        },
       },
       config: {
         fullBackupCadence: '全量备份频率',
@@ -1710,6 +1902,13 @@ export const zh: typeof en = {
             '按这个速度，大约 {{duration}}后数据库将删除 Databasus 尚未接收的变更。',
         },
         reasons: {
+          systemIdentifierMismatch: {
+            title: '地址指向了其他集群',
+            whatHappened:
+              'Databasus 已停止接收更改，因为该地址指向了其他 PostgreSQL 集群。现有备份会保留。',
+            whatToDo:
+              '请将路由恢复为原始集群。Databasus 会自动重试，并在经过验证的流恢复后清除此错误。',
+          },
           streamingStopped: {
             title: '保存已停止',
             whatHappened: 'Databasus 在 {{duration}}前停止接收变更。',
@@ -1899,6 +2098,12 @@ export const zh: typeof en = {
             slotMissing: '可访问，但复制槽不存在',
           },
         },
+        storageRestorability: {
+          title: '仅从每个存储可恢复到的时间',
+          upToBehind: '可恢复到 {{moment}}，落后 {{duration}}',
+          upTo: '可恢复到 {{moment}}',
+          notRestorable: '目前还无法仅从此存储恢复数据库',
+        },
         durations: {
           seconds: '{{seconds}} 秒',
           minutes: '{{minutes}} 分钟',
@@ -1907,6 +2112,285 @@ export const zh: typeof en = {
         },
       },
     },
+  },
+  instanceBackups: {
+    title: 'Databasus 备份',
+    description:
+      '保存 Databasus 本身：用户、设置、数据库连接和备份列表。如果这台服务器出现故障，你可以在另一台服务器上用这些备份恢复 Databasus。',
+    retainSeparately:
+      '恢复时需要一个 Databasus 备份文件，以及加密它的主密钥。请把密钥和至少一个目标存储的访问权限保存在这台服务器之外。',
+    health: {
+      notConfigured: '未配置',
+      initializing: '等待第一份副本',
+      healthy: '已保护',
+      partial: '部分保护',
+      failed: '失败',
+      overdue: '已逾期',
+      stopped: '已停止',
+      resuming: '正在恢复运行',
+    },
+    status: {
+      titles: {
+        notConfigured: 'Databasus 尚未备份',
+        initializing: '正在等待第一份 Databasus 备份',
+        healthy: 'Databasus 已备份',
+        partial: '部分存储没有最新的 Databasus 备份',
+        failed: 'Databasus 备份失败',
+        overdue: 'Databasus 备份已逾期',
+        stopped: 'Databasus 备份已停止',
+        resuming: 'Databasus 备份正在恢复运行',
+      },
+      lastBackup: '最近一次备份：<time/>',
+      noSuccessfulBackup: '还没有成功的备份。',
+      storageError: '{{storage}}：{{error}}',
+      refreshFailed: '无法刷新状态，显示的状态可能已过时：{{reason}}',
+    },
+    incidents: {
+      failed: 'Databasus 备份持续失败',
+      partial: '部分 Databasus 备份目标没有最新副本',
+      overdue: 'Databasus 备份已逾期',
+      stopped: '没有存储接收 Databasus 备份，Databasus 备份已停止',
+      since: '开始于 {{time}}',
+      mailFailed: '无法发送有关此问题的邮件：{{error}}',
+    },
+    setup: {
+      description: '选择一个存储，开始备份 Databasus。',
+      start: '设置备份',
+    },
+    smtp: {
+      missingTitle: '未配置邮件服务器',
+      missingDescription: '发送 Databasus 备份失败和逾期的邮件需要系统邮件服务器。',
+      configure: '配置 SMTP',
+      addressMissing: '你的账户没有可接收警报的邮箱地址，请在个人资料中添加。',
+    },
+    destinations: {
+      everyStorage: '备份到所有存储',
+      everyStorageDescription: '包括工作区成员以后添加的存储。这是安全的：备份已用主密钥加密。',
+      excludedPicker: '排除这些存储',
+      excludedPickerPlaceholder: '选择不备份的存储',
+      picker: '目标存储',
+      pickerPlaceholder: '选择存储',
+      choice: '{{storage}}（{{workspace}}，{{provider}}）',
+      none: '没有存储接收 Databasus 备份，因此 Databasus 没有备份。',
+      unknownStorage: '未知存储',
+      storageInWorkspace: '<storage/> <details>（工作区：<workspace/>）</details>',
+      lastSuccess: '最近一次成功复制：{{time}}',
+      remove: '移除 {{storage}}',
+      create: '创建存储',
+      localWarning: '本地存储位于同一台服务器上，这台服务器丢失时它无法提供保护。',
+    },
+    createDestination: {
+      title: '创建目标存储',
+      workspace: '新存储所属的工作区',
+      newWorkspace: '创建新工作区',
+      createWorkspace: '创建工作区',
+      continue: '继续',
+      storageStep: '存储会创建在 {{workspace}} 工作区中，并被选为目标。',
+    },
+    settings: {
+      title: '设置',
+      storages: '存储',
+      schedule: '备份计划',
+      retentionDays: '副本保留天数',
+      save: '保存',
+      saved: 'Databasus 备份设置已保存',
+      firstBackupRequested: '设置已保存，第一次 Databasus 备份已开始。',
+      stopped: '设置已保存。没有存储接收 Databasus 备份，Databasus 备份已停止。',
+    },
+    history: {
+      copies: '各存储中的副本',
+      copyWithError: '{{storage}}（{{workspace}}）：{{status}} - {{error}}',
+      copyUnavailable: '{{storage}}（{{workspace}}）：存储已删除，副本不可用',
+      title: '最近的备份',
+      start: '立即备份',
+      started: 'Databasus 备份已开始',
+      startNeedsDestination: '开始备份前，请先选择并保存一个目标。',
+      empty: '还没有 Databasus 备份。',
+      copy: '{{storage}}（{{workspace}}）：{{status}}',
+      showAll: '显示全部',
+      downloadBackup: '下载 {{time}} 的备份',
+      showMore: '显示更多',
+    },
+    backupStatuses: {
+      inProgress: '进行中',
+      completed: '成功',
+      partial: '部分成功',
+      failed: '失败',
+      interrupted: '已中断',
+    },
+    copyStatuses: {
+      pending: '等待中',
+      uploading: '上传中',
+      retrying: '重试中',
+      stored: '已存储',
+      failed: '失败',
+      interrupted: '已中断',
+      deleted: '已删除',
+    },
+  },
+  instanceRecovery: {
+    open: '从备份恢复',
+    form: {
+      title: '从 Databasus 备份文件恢复',
+      description: '用 Databasus 备份中保存的状态替换当前安装。',
+      archive: 'Databasus 备份文件',
+      archivePlaceholder: '选择或拖入文件',
+      archiveHint: '可从最近的备份中下载，或从存储中获取。',
+      archiveClear: '移除文件',
+      archiveMissing: '请选择一个 Databasus 备份文件。',
+      masterKey: '源安装的主密钥',
+      masterKeyDescription: '请按保存时的原样粘贴密钥。当前安装的密钥只能打开它自己的备份。',
+      masterKeyMissing: '请输入主密钥。',
+      upload: '上传并检查',
+      uploading: '正在上传文件…',
+      preparing: '正在检查并准备 Databasus 备份…',
+      ready: 'Databasus 备份已准备好替换当前安装。',
+      snapshot: '快照时间 {{time}}，由 Databasus {{version}} 生成。',
+      releaseMismatch:
+        '此文件由 Databasus {{sourceRelease}} 生成，而当前安装运行的是 {{runningRelease}}。请使用 Databasus {{sourceRelease}} 恢复它。',
+      correctAndRetry: '当前安装未被更改。请选择其他文件，或更正密钥后重试。',
+      applying: 'Databasus 正在还原备份，可能会短暂不可用。此页面并不表示恢复已经完成。',
+      signInWithRestored: '登录页面出现后，请使用 Databasus 备份中的账户和密码登录。',
+    },
+    apply: {
+      title: '替换当前安装',
+      description:
+        '当前的账户、设置和备份历史将被快照替换。你当前的会话会结束，之后需要用 Databasus 备份中的账户登录。',
+      confirmReplacement: '我了解当前安装的状态将被替换',
+      submit: '替换',
+    },
+    discardedCleanup:
+      '旧实例未完成的文件写入和删除已被丢弃，没有重做：{{count}}。这些文件可能需要手动清理。',
+    restoredSignIn: 'Databasus 已从备份恢复。请使用该备份中的账户和密码登录。',
+    failures: {
+      archiveInvalid: '该文件不是有效的 Databasus 备份，或者主密钥与它不匹配。',
+      archiveIncomplete: 'Databasus 备份文件不完整。',
+      masterKeyInvalid: '主密钥无法解密此 Databasus 备份文件。',
+      releaseMismatch: '该 Databasus 备份由其他 Databasus 版本生成。',
+      schemaIncompatible: '该 Databasus 备份与此版本的数据库架构不匹配。',
+      insufficientDiskSpace: '服务器没有足够的可用磁盘空间来准备恢复。',
+      importFailed: '无法导入 Databasus 备份。',
+      expired: '准备好的恢复在应用前已过期。',
+      quiescenceFailed: 'Databasus 无法暂停其工作以应用恢复。',
+      interrupted: '恢复已中断。',
+    },
+  },
+  authenticatorApp: {
+    setup: {
+      qrCodeAlt: '供身份验证器应用扫描的二维码',
+      scan: '请用身份验证器应用扫描二维码，例如 Google Authenticator、Microsoft Authenticator 或 1Password。如果页面已重新加载，请扫描最新的二维码。',
+      secret: '或在应用中手动输入此密钥',
+      copySecret: '复制密钥',
+      secretCopied: '密钥已复制',
+      copyFailed: '浏览器不允许复制，请手动输入密钥。',
+    },
+    code: {
+      appCode: '应用验证码',
+      recoveryCode: '备用码',
+      useRecoveryCode: '改用备用码',
+      useAppCode: '改用应用验证码',
+      invalidAppCode: '验证码为 6 位数字',
+    },
+    recoveryCodes: {
+      title: '保存你的备用码',
+      description:
+        '每个备用码可代替一次应用验证码，例如在你丢失手机时使用。备用码只在此时显示，请将它们保存在安全的地方，例如密码管理器中。',
+      copy: '复制备用码',
+      copied: '备用码已复制',
+      copyFailed: '浏览器不允许复制，请改为下载备用码。',
+      download: '下载',
+      saved: '我已保存备用码',
+    },
+  },
+  masterKey: {
+    title: '主密钥',
+    open: '下载主密钥',
+    description:
+      'Databasus 使用此密钥加密备份。如果这台服务器丢失，你需要用它来解密备份，包括 Databasus 自身的备份',
+    loading: '正在获取密钥…',
+    copy: '复制',
+    copied: '已复制',
+    copyFailed: '浏览器不允许复制。请改为下载密钥。',
+    download: '下载',
+    downloaded: '已下载',
+    codeRequired: '此实例要求双因素登录，因此请使用发送到你邮箱的验证码确认访问密钥。',
+    codeFailed: '如果验证码一直收不到，请手动从服务器复制密钥。',
+    appCodeRequired:
+      '此实例要求双因素登录，因此请使用身份验证器应用中的验证码或一个未使用的备用码确认访问。',
+    proof: {
+      sendCode: '通过邮件发送验证码',
+      resendCode: '发送新验证码',
+      code: '验证码',
+      confirm: '继续',
+      wrongCode: '验证码错误或已过期。请发送新的验证码。',
+    },
+    host: {
+      toggle: '改为从服务器复制密钥',
+      location:
+        '你也可以直接从服务器复制密钥文件：它是你安装 Databasus 的目录中的 <code>databasus-data/secret.key</code>。',
+    },
+    onboarding: {
+      title: '保存主密钥',
+      close: '我已将它保存在安全的地方',
+      closeIn: '我已将它保存在安全的地方（{{seconds}}）',
+      stepOf: '第 {{step}} 步，共 {{total}} 步',
+      next: '下一步',
+      nextIn: '下一步（{{seconds}}）',
+      open: '打开 Databasus',
+      openIn: '打开 Databasus（{{seconds}}）',
+      stagesLabel: '恢复过程',
+      language: {
+        title: '选择界面语言',
+        label: '界面语言',
+      },
+      legend: {
+        databaseBackups: '数据库备份',
+        databasusBackups: 'Databasus 备份',
+      },
+      scene: {
+        storages: 'S3 / FTP / 其他存储',
+        server: '服务器',
+        newServer: '新服务器',
+        masterKey: '你的主密钥',
+        serverLost: '已丢失',
+        serverRestored: '已恢复',
+        databaseRunning: '运行中',
+        databaseRestored: '已恢复',
+        cloudLost: '不可用',
+        cloud: '云 #{{number}}',
+        regions: { america: '美洲', europe: '欧洲' },
+        providerExample: '例如 {{provider}}',
+      },
+      serverLoss: {
+        title: 'Databasus 会备份自身，因此你可以在另一台服务器上恢复它',
+        stages: {
+          backups: 'Databasus 将数据库和自身备份到存储',
+          serverLost: 'Databasus 服务器宕机，数据库照常运行',
+          newServer: '你启动一台新服务器',
+          restore: 'Databasus 用你的主密钥从备份恢复自身',
+          backupsContinue: '数据库备份继续进行',
+        },
+      },
+      cloudLoss: {
+        title: '你可以同时备份到 2 个或更多存储，这样就不必依赖单一云或区域',
+        stages: {
+          backups: 'Databasus 同时备份到两个云',
+          cloudLost: '云 #{{number}} 连同其中的服务器一起宕机',
+          newServer: '你在云 #{{number}} 中启动一台新服务器',
+          databasusRestore: 'Databasus 用你的主密钥从备份恢复自身',
+          databaseRestore: 'Databasus 恢复数据库',
+        },
+      },
+    },
+  },
+  instanceBackupNotices: {
+    label: 'Databasus 备份通知',
+    resuming: 'Databasus 正在重新备份自身。新副本完成之前，它没有保护。',
+    setup: 'Databasus 没有备份自身',
+    setupDescription: '请为 Databasus 备份选择一个存储，这样即使丢失这台服务器，你也能恢复它',
+    configure: '配置',
+    open: '打开 Databasus 备份',
+    stale: '无法刷新状态。',
   },
   storages: {
     usageUnavailable: '无法更新备份占用空间。',
@@ -1965,7 +2449,8 @@ export const zh: typeof en = {
       settingsTitle: '存储设置',
       removeConfirmation: '确定要删除这个存储吗？此操作无法撤销。',
       removeBlockedByBackups:
-        '有备份配置正在使用这个存储，或其中仍有备份。请先将这些备份配置改为其他存储，并删除其中的备份。',
+        '有数据库正在备份到这个存储，或其中仍保存着备份。请先从该数据库的备份设置中移除这个存储。',
+      openDatabasusBackups: '打开 Databasus 备份',
     },
     actions: {
       testConnection: '测试连接',
@@ -2020,10 +2505,24 @@ export const zh: typeof en = {
       passwordPlaceholder: '密码',
       remotePathTooltip: '存放备份的远程目录路径（可选）',
       local: {
-        diskSpaceWarning: '注意：使用本地存储可能会耗尽磁盘空间。建议使用 S3 或不限容量的存储',
+        sameMachineWarning:
+          '本地存储会把备份放在运行 Databasus 的同一台机器上。这台机器一旦损坏，备份也会随之丢失，而且备份还可能占满它的磁盘。建议改用 S3 等云存储',
       },
       s3: {
         cloudflareR2Guide: '如何配合 Cloudflare R2 使用？',
+        neonPaste: {
+          title: '粘贴 {{service}} 的凭据',
+          hint: '在 Neon Console 中点击 Connect，选择 Storage 并复制 .env 块。请先生成凭据，块中才会包含密钥。',
+          pasteFromClipboard: '从剪贴板粘贴',
+          orEnterManually: '或手动填写信息',
+          clipboardEmpty: '剪贴板为空',
+          clipboardReadFailed: '无法读取剪贴板。请检查浏览器权限。',
+          parsed: '已根据 Neon 凭据填写字段',
+          parsedWithoutKeys:
+            '已填写字段，但块中没有密钥。请在 Neon Console 中生成凭据，然后重新粘贴。',
+          notNeonCredentials: '该文本不是 Neon Object Storage 的凭据块',
+          guide: '如何配合 Neon Object Storage 使用？',
+        },
         endpointTooltip: '自定义 S3 兼容端点的 URL（可选，使用 AWS S3 时留空）',
         prefixTooltip:
           "所有对象键的可选前缀（例如 'backups/' 或 'my_team/'）。部分 S3 兼容存储可能不支持。创建后无法修改（否则会丢失备份）。",

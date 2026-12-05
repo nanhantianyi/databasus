@@ -7,6 +7,7 @@ from collections.abc import Iterator
 
 import pytest
 from lifecycle.run_cleanup import register_run_cleanup as register_run_cleanup
+from lifecycle_suite import CRASHED_RUN_MARKER
 from public_command import REPOSITORY_ROOT, stop_live_runs
 from supervisor_file import (
     SupervisorRecord,
@@ -18,7 +19,7 @@ from supervisor_file import (
 
 IMAGE_VARIABLE = "DATABASUS_IMAGE"
 UNRELATED_IMAGE = (
-    "postgres:18@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81"
+    "postgres:18@sha256:b9f6b8ff03b62f3cfd9d9ba3fe56226a9991c79d3fb46fd46536263bf02be553"
 )
 # A killed lifecycle command cannot remove this container, so it ends by itself.
 UNRELATED_LIFETIME_SECONDS = "7200"
@@ -26,9 +27,22 @@ UNRELATED_READY_LIMIT_SECONDS = 60
 UNRELATED_POLL_SECONDS = 0.5
 
 
-def pytest_configure() -> None:
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        f"{CRASHED_RUN_MARKER}: leaves a crashed run behind, so it runs while its caller starts no other run",
+    )
     if os.environ.get("CI") and not os.environ.get(IMAGE_VARIABLE):
         pytest.exit(f"E2E lifecycle refuses to run in CI without {IMAGE_VARIABLE}", returncode=1)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    """Runs before marker selection, so a probe that requests the run teardown fixture is selected
+    as a crashed-run probe."""
+    for item in items:
+        if "register_run_cleanup" in getattr(item, "fixturenames", ()):
+            item.add_marker(CRASHED_RUN_MARKER)
 
 
 def _raise_interrupt(_signal_number: int, _frame: object) -> None:

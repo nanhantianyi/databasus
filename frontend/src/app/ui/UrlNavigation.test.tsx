@@ -48,13 +48,16 @@ const prepareNavigation = (databases: Database[] = [database]) => {
       email: 'owner@example.com',
       role: 'MEMBER',
       status: 'ACTIVE',
+      isRootAdmin: false,
       createdAt: workspace.createdAt,
+      authenticatorAppConnectedAt: null,
+      unusedRecoveryCodeCount: null,
     }),
     mockApi.get('/instance-settings', 200, {
       isAllowExternalRegistrations: false,
       isAllowMemberInvitations: false,
       isMemberAllowedToCreateWorkspaces: false,
-      isTwoFactorAuthRequired: false,
+      twoFactorRequirement: 'OFF',
       isEmailConfigured: false,
     }),
     mockApi.get('/workspaces', 200, { items: [workspace] }),
@@ -110,7 +113,13 @@ describe('Application URL navigation', () => {
       const savedConfig: BackupConfig = {
         databaseId: createdDatabase.id,
         isBackupsEnabled: true,
-        storageId: archiveStorage.id,
+        storages: [
+          {
+            storageId: archiveStorage.id,
+            sync: { storedBackupCount: 0, pendingBackupCount: 0, failingBackupCount: 0 },
+          },
+        ],
+        completedBackupCount: 0,
         encryption: 'NONE',
         cleanup: { pendingFileCount: 0, failedFileCount: 0 },
         settings: {
@@ -147,7 +156,7 @@ describe('Application URL navigation', () => {
         mockApi.post('/logical-backups', 202, {
           id: 'backup-id',
           databaseId: createdDatabase.id,
-          storageId: archiveStorage.id,
+          copies: [{ storageId: archiveStorage.id, status: 'STORED' }],
           status: 'IN_PROGRESS',
           sizeMb: 0,
           rawDatabaseSizeMb: 0,
@@ -312,6 +321,36 @@ describe('Application URL navigation', () => {
     );
     expect(pushHistory).not.toHaveBeenCalled();
     expect(replaceHistory).toHaveBeenCalledWith(expect.anything(), '', `${databasePath}/backups`);
+  });
+
+  it('keeps a sidebar navigation when the database list answers before the new section renders', async () => {
+    prepareNavigation();
+    const databaseReads = vi.spyOn(databaseApi, 'listAllDatabases');
+    const heldCollection = createPendingApiResponse();
+    server.use(http.get('*/api/v1/databases', () => heldCollection.response));
+    window.history.replaceState(null, '', `/workspaces/${workspace.id}/databases`);
+    const application = renderApp();
+    const actEnvironment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const isActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
+    try {
+      const profileLink = await screen.findByRole('link', { name: 'Profile' });
+      await waitFor(() => expect(databaseReads).toHaveBeenCalledOnce());
+      const listedDatabases = databaseReads.mock.results[0].value as Promise<Database[]>;
+
+      // Outside act the router commits the new address in a scheduler task, while the released
+      // list reaches the screen in microtasks, as in a browser that is slow to render the section.
+      actEnvironment.IS_REACT_ACT_ENVIRONMENT = false;
+      heldCollection.respond(HttpResponse.json({ items: [database] }));
+      await listedDatabases;
+      profileLink.click();
+
+      expect(await screen.findByRole('textbox', { name: 'Email' })).toBeTruthy();
+      expect(window.location.pathname).toBe('/profile');
+    } finally {
+      actEnvironment.IS_REACT_ACT_ENVIRONMENT = isActEnvironment;
+      application.unmount();
+      heldCollection.cancel();
+    }
   });
 
   it('preserves the addressed database and tab when the viewport crosses the mobile boundary', async () => {

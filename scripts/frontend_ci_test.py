@@ -123,6 +123,23 @@ class FrontendCiTest(unittest.TestCase):
             },
         )
 
+    def test_every_browser_shard_runs_one_local_command_that_selects_its_self_checks(self) -> None:
+        job = get_jobs(self.workflow)["test-frontend-browser-ui"]
+        shards = re.findall(r"- arch: (\S+)\n\s+shard: (\d+)\n", job)
+        verify_step = job.split("- name: Verify production browser UI\n", 1)[1].split(
+            "\n      - name:", 1
+        )[0]
+
+        self.assertCountEqual(
+            shards,
+            [(arch, shard) for arch in ("amd64", "arm64") for shard in ("1", "2", "3")],
+        )
+        self.assertEqual(
+            verify_step.strip(),
+            "run: pnpm --dir frontend test:browser --project=ui --shard=${{ matrix.shard }}/3",
+        )
+        self.assertNotIn("BROWSER_SELF_CHECKS", job)
+
     def test_browser_job_uses_the_local_command_and_keeps_failure_artifacts(self) -> None:
         job = get_jobs(self.workflow)["test-frontend-browser-ui"]
         self.assertIn(
@@ -207,7 +224,7 @@ class FrontendCiTest(unittest.TestCase):
         self.assertNotIn("continue-on-error", release)
 
         self.assertNotIn("test-frontend-browser-e2e", self.workflow)
-        self.assertNotIn("mise run test-full", self.workflow)
+        self.assertNotRegex(self.workflow, r"mise run test(-full)?(\s|$)")
         self.assertEqual(self.workflow.count("mise run e2e:browser"), 1)
 
     def test_browser_end_to_end_suite_installs_only_through_the_pinned_uv_and_its_lockfile(
@@ -230,8 +247,9 @@ class FrontendCiTest(unittest.TestCase):
 
         self.assertNotIn("e2e", tasks)
         self.assertTrue(tasks["e2e:browser"]["hide"])
-        self.assertEqual(tasks["test-full"]["run"], "scripts/test.sh --full")
+        self.assertNotIn("test-full", tasks)
         self.assertEqual(tasks["test"]["run"], "scripts/test.sh")
+        self.assertEqual(tasks["test-change"]["run"], 'scripts/test.sh --change "$usage_change"')
 
     def test_detects_runtime_drift_and_mutable_dependency_installs(self) -> None:
         for mutation_index, changed in enumerate(

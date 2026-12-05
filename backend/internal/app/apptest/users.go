@@ -20,6 +20,10 @@ type Session struct {
 	UserID uuid.UUID
 	Email  string
 	Token  string
+
+	// app is the application the user signed up in, so a helper given the session can read the
+	// application's own state, such as the writes a storage endpoint change has to wait for.
+	app *App
 }
 
 // CreateAdmin signs up the first user of the fresh test database, which claims the instance and
@@ -54,6 +58,7 @@ func (a *App) SignUp(tb testing.TB, email string) Session {
 		UserID: response.JSON201.UserId,
 		Email:  response.JSON201.Email,
 		Token:  response.JSON201.Token,
+		app:    a,
 	}
 }
 
@@ -78,7 +83,7 @@ func (a *App) CreateNonAdminUser(tb testing.TB, admin Session) Session {
 			IsAllowExternalRegistrations:      true,
 			IsAllowMemberInvitations:          currentSettings.JSON200.IsAllowMemberInvitations,
 			IsMemberAllowedToCreateWorkspaces: currentSettings.JSON200.IsMemberAllowedToCreateWorkspaces,
-			IsTwoFactorAuthRequired:           currentSettings.JSON200.IsTwoFactorAuthRequired,
+			TwoFactorRequirement:              currentSettings.JSON200.TwoFactorRequirement,
 		},
 	)
 	if err != nil || updatedSettings.StatusCode() != http.StatusOK {

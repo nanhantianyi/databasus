@@ -2,7 +2,7 @@
 
 A backup is worth something only if it restores. Proving that takes real database servers. Databasus tests therefore run the real application against servers in containers and check what a caller observes. Most tests create their data through the HTTP API, the same way a user does.
 
-Choose checks for the scope of the change as [the project rules](../AGENTS.md#tests) require. [Checking work](#checking-work) describes the selection. To repeat one failing test while fixing it, call its runner directly with a command from [Commands](#commands).
+An agent checks a change with the tests its [test plan](#test-plans) selects, as [the project rules](../AGENTS.md#tests) require. [Checking work](#checking-work) describes the selection. To repeat one failing test while fixing it, call its runner directly with a command from [Commands](#commands).
 
 This document describes the kinds of tests, what they share and how runs are organized, in that order. The [testing skill](../.agents/skills/testing/SKILL.md) explains how to write one test, and [architecture.md](architecture.md) describes the code the tests rely on.
 
@@ -10,9 +10,12 @@ This document describes the kinds of tests, what they share and how runs are org
 
 - A test checks what a caller observes: the backend's HTTP API, an engine's behavior against a real database server or a frontend screen.
 - Our own database, modules and services are never mocked. Fakes replace only systems we cannot run locally and failures that are unsafe to cause for real.
-- Independent tests run in parallel within and across packages, and alongside runs from other worktrees on the same machine. Tests that change process environment settings or share a bounded engine-version fixture stay sequential.
+- Independent tests run in parallel within and across packages. They also run alongside runs from other worktrees on the same machine.
+- Tests that change process environment settings or share a bounded engine-version fixture stay sequential.
+- Independent suites of one run start together. Runs aim to saturate the machine, as [Resource usage and parallelism](#resource-usage-and-parallelism) describes.
+- A test that passes alone but fails beside other suites has a defect in the test. Such a test waits for the condition it depends on or gets a time limit that matches the operation. It is not moved out of the concurrent run or retried.
 - A test never takes a shared resource under a fixed name.
-- Every check runs locally. CI repeats every suite except the review hook tests and the interruption test of the browser end-to-end suite on a clean machine; `mise run test-full` includes both locally.
+- Every check runs locally. CI repeats every suite on a clean machine, except the review hook tests and the interruption test of the browser end-to-end suite. `mise run test` includes both locally.
 
 ## Layers
 
@@ -22,207 +25,435 @@ Paths under `internal/` are inside `backend/`. The table distinguishes the test 
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Module API tests          | the behavior of each module through its HTTP operations, and that every response matches the contract               | `internal/modules/<name>/*_test.go`, package `<name>_test` | the application, the internal database, HTTP; external systems are fakes                                 |
 | Engine tests              | connecting, privileges, dumping and restoring against every supported server version                                | `internal/engines/<engine>/*_test.go`                      | the database servers in containers                                                                       |
-| Backup and restore tests  | a full backup → restore cycle per engine and version, logical and physical, including SSH tunnels, TLS and failover | `internal/modules/backups/e2e/`                            | the application, source and target servers, storages in containers, the recovery script                  |
+| Backup and restore tests  | a full backup → restore cycle per engine and version, logical and physical, including SSH tunnels, TLS and failover | `internal/modules/backups/e2e/`                            | the application, source and target servers, storages in containers, the recovery script; a Neon project for the [Neon tests](#neon-tests) |
+| Databasus recovery-cycle tests | a Databasus backup recovered on a fresh server, then user-database restores from it | `internal/modules/instancebackups/e2e/` | the candidate image with its internal database, remote storage, source and target servers in containers |
 | Agent tests               | the verification agent's verification pipeline, and the agent against a real backend                                | `internal/agent/**`, `internal/agent/e2e/`                 | the backend from the test harness, Docker or Podman                                                      |
 | Migration tests           | a migration keeps and converts existing rows, on upgrade and on rollback                                            | `backend/migrations/*_test.go`                             | the internal database, empty or fully migrated as the test asks                                          |
 | Architecture linter tests | each rule of the linter fails on a violation and passes on clean code                                               | `backend/tools/archlint/*_test.go`                         | the linter on fixture modules; no database                                                               |
 | Upgrade tests             | an instance of the previous release keeps its data after an upgrade to the current code, and its backups restore    | `backend/e2e/upgrade/`                                     | both images, real data written through the API                                                           |
 | Filesystem tests          | the image on the host filesystems and permission setups that users run                                              | `e2e/docker-storage/`                                      | Docker on the host                                                                                       |
-| Browser end-to-end suite  | the critical path, sign-in and workspace resources through the screens of the application image                     | `e2e/browser/`                                             | the image, its internal database, PostgreSQL 18, Chromium, an isolated recovery runner and Docker daemon |
+| Browser end-to-end suite  | the critical path, sign-in with two-factor sign-in and workspace resources through the screens of the application image | `e2e/browser/` | the image, its internal database, PostgreSQL 18, Chromium, a Mailpit mail server, an isolated recovery runner and Docker daemon |
 | Frontend tests            | screens for every answer the contract allows                                                                        | `frontend/src/**/*.test.tsx`                               | the components; the network is mocked through `mockApi`, typed by the contract                           |
 
-- Module API tests cover most behavior. A module whose API tests outlast one package may split them into test-only packages under its directory, such as `internal/modules/backups/physicalapitests/`.
+- Module API tests cover most behavior. A module whose API tests outgrow one package may split them into test-only packages under its directory, such as `internal/modules/backups/physicalapitests/`.
 - A unit test without the application is only for pure logic that has no HTTP entry point or is too slow to enumerate through HTTP. Examples are the scheduler's decision function, retention arithmetic, WAL position math, manifest reconstruction and parsers.
 
 ## The test application
 
-Backend tests share one idea: `apptest.New(t)` builds the whole backend with `app.New`, the same function the server uses. A test therefore sees the real routing, middleware, modules and wiring, and it owns everything the instance uses:
+Backend tests build the same application composition as the server. They therefore exercise real routing, middleware, modules and wiring. Each instance owns an isolated internal database, directories, encryption key, service state and lifecycle. External systems use the substitutes that the [testing skill](../.agents/skills/testing/SKILL.md#unit-tests-and-fakes) permits.
 
-- its own internal database from `testdb.Open(t)`;
-- a clock that the test moves forward, so schedules and deadlines need no real waiting;
-- fakes for external systems: an email recorder, an HTTP server for webhook and chat notifiers and a local directory or a MinIO bucket for storages;
-- background jobs that stay stopped by default, so the test runs each pass explicitly with `RunJobPass`. Scheduling tests can start selected jobs with `StartJobRunner`, which the harness stops before closing the application. `WithStorageFileTimings` lets a cleanup latency test retain the production interval, so a short test interval cannot hide a missing wake signal.
+A movable clock makes schedules deterministic. Background jobs stay stopped by default. Tests advance time and run individual passes explicitly; a pass is one round of a job's work.
 
-Each application owns its directories, encryption key, service state and lifecycle. Several can stay alive in one test process, and shutting down one leaves the others usable.
+Tests of live scheduling can start selected jobs. They do so without replacing the production mechanism and without shortening an interval whose latency is under test. The [test application](../backend/internal/app/apptest) owns these setup and lifecycle options.
 
 ### Talking to the application
 
-- The test talks to the instance over real HTTP through `apiclient.New(t, url)` and creates its data through the API. The testing skill lists the few cases where direct SQL is allowed.
-- `contracttest` fails the test when a response differs from `openapi.yaml` in status, content type, body or field formats. The frontend tests mock responses by the contract, so they rely on this check.
-- A response with `format: binary` keeps its body unread, so the caller can stream it.
-- Tests of agent operations use `agentclienttest`. It checks responses against `agent.yaml` in the same way.
+Tests create data and observe outcomes through real HTTP. Contract-checking clients validate status, content type, bodies and field formats for both the user and agent APIs. Binary responses remain streams rather than being read eagerly. The testing skill defines the few cases where direct SQL is allowed.
 
 ### Live jobs and real time
 
-Live physical backup jobs and tests serving a real agent use the system clock rather than the movable test clock. The agent's heartbeats and rate limits must advance with its process. Physical backup duration, progress and stall detection also follow real time, even when the schedule clock is fixed. The [test application options](../backend/internal/app/apptest/options.go) select these modes.
+Live physical backup jobs and tests serving a real agent use system time for execution, heartbeats and rate limits. Physical duration, progress and stall detection follow real time even when the schedule clock is fixed.
 
-- A scheduler pass returns after dispatching backups; wait for their outcome through the API.
-- The physical cleaner runs only through an explicit pass. Streamer-management passes require live-job mode, because they start long-lived streamers.
-- Tests with live jobs seed timestamps with margins of minutes. Negative checks use explicit passes, and live-job checks wait for positive outcomes.
+A scheduler pass dispatches work, and tests wait for its completion through the API.
+
+- Physical cleanup still requires explicit passes.
+- Streamer management needs live-job mode.
+- Seed timestamps with enough margin for live processing.
+- Use explicit passes for negative checks, and wait for positive outcomes from live jobs.
 
 ### Restarting and cleanup
 
-- `RestartModules` stops the live jobs, cancels the module runs and waits for them, then runs startup recovery and restarts the live jobs.
-- Cleanup stops jobs and module runs before closing the internal database. Work that outlives the cleanup fails the test.
+A restart drains jobs and module work before startup recovery and resumption.
+
+Cleanup stops all instance-owned work before it closes the instance's dependencies. Work that outlives cleanup fails the test.
+
+Several test applications can coexist, and stopping one must leave the others usable.
 
 ## Isolation
 
-Tests from every worktree on a machine share one Docker daemon, so nothing a test creates may collide with another test's resources.
+Tests from every worktree on a machine share one Docker daemon. Nothing a test creates may therefore collide with another test's resources.
 
 - **Internal database.** All worktrees share one test PostgreSQL server. A test run never stops it.
-  - `testdb.Open(t)` creates a fresh database with a unique name from a template with every migration applied. The template is keyed by a hash of the migrations and built once, under an advisory lock.
-  - A passing test drops its database. A failing test keeps it and prints its address. Each test process removes databases older than an hour with no connections.
+  - Each test gets a uniquely named database from a template matching its migrations. Template creation is coordinated across concurrent runs.
+  - Passing tests drop their databases. Failing tests retain them and print their addresses. Stale, unused databases are collected automatically.
   - The server runs without durability, so a crash of the server or the host can corrupt it. A plain recreation does not help, because it keeps the data volume and reuses the existing template.
   - After such a crash, and only while no test run is active, discard the volume: `docker compose up -d --force-recreate --renew-anon-volumes backend-db-test`. The next test then builds a new template.
-- **Database servers for engines.** Tests reuse a source inside its engine-version scope, and each scope stops its container before starting the next version.
+- **Database servers for engines.** Tests reuse a source server inside its engine-version scope, the group of tests that share one server version. Each scope stops its container before starting the next version.
   - Booting a server for every scenario is too slow, and keeping every version at once uses too much memory. Independent top-level scopes can overlap.
   - The servers keep data in memory with durability off.
   - Tests sharing a server give a unique name to every database, role, schema and replication slot.
 - **Storages.** Each test uses its own bucket, container or directory.
-- **Docker networks.** A network a test creates takes a subnet outside Docker's default address pools, through `WithFreeSubnet` in `internal/lib/testcontainers`. The verification agent creates its own networks from those pools.
+- **Docker networks.** Every network a test creates itself takes a random `/24` subnet from the test network range `10.160.0.0/11`. That range lies outside Docker's default address pools, which stay free for networks that cannot choose a range, such as those of the earlier agent release in the upgrade test. On an overlap, the test retries.
+  - This holds for backend tests, the upgrade test and browser end-to-end runs.
+  - The backend [container fixtures](../backend/internal/lib/testcontainers) and the browser suite's [supervisor](../e2e/browser) each follow the convention separately, because the browser suite imports no backend code.
+  - Stale networks are collected automatically. A killed run or a Docker restart can leave networks behind. Each backend test process removes them once: the networks in the test range that are older than an hour and have no running container.
+  - With Docker on firewalld, every network is an interface in the firewall zone, and each one slows network creation further.
+- **Images.** An image a run builds has a tag no concurrent run uses, and the run removes it when it ends.
+  - `mise run test` and `mise run test-change` build `databasus-test-run:local`. These runs take turns through their lock, so the tag cannot collide. The next run replaces an image that a killed run left.
+  - The direct upgrade command builds `databasus-upgrade-test:<run ID>`.
+  - An image named through `DATABASUS_IMAGE` is used as given and never removed.
 - **Everything else.** Ports come from `127.0.0.1:0` or `httptest`, and files from `t.TempDir()`. Containers and processes get unique names and labels, and `t.Cleanup` removes them.
 - **Shared sources.** Local and CI preparation never reset shared source servers. Seed tests own their logical and physical source containers. Development compose sources stay available to `mise run run`, and test cleanup never removes their databases, roles or replication slots.
 
+## Resource usage and parallelism
+
+Tests should keep the machine busy. A run that waits while CPU, memory and disk sit idle has a defect to fix.
+
+### Reference machine
+
+Local runs assume a [development VM](how-to-setup-vm.md) with:
+
+- about 32 GB of memory for the entire run, whether it runs selected packages, `mise run test-change` or `mise run test`;
+- 16 logical CPUs (vCPUs), which set Go's default parallel test limit;
+- free disk space that grows with concurrency, both on Docker's storage and in the temporary directory.
+
+More memory and CPUs are welcome and shorten the runs. Fewer CPUs, down to the [minimum of the VM setup guide](how-to-setup-vm.md#cpu), only make them slower.
+
+Disk space needs a wide margin rather than an exact figure. Durable fixtures write data and WAL, and tests keep backups in temporary directories.
+
+When Docker keeps its data in an image file on the root filesystem, that file grows into the root filesystem's free space. If that space runs out, the run fails and the host can stall or restart.
+
+### What bounds a run
+
+- **CPU** does not. Load above the core count is acceptable. Most tests wait on containers and the network, so the cores stay busy only when many tests run at once.
+- **Free memory and disk space** do.
+- **No test or package caps its own concurrency with a constant.** The runner's limits decide. When a resource requires a limit, the runner sets it from a measurement and states the reason beside it.
+
+### Time targets
+
+| On the reference machine | Time |
+|---|---|
+| Target for one package, or a few packages run together | about 5 minutes |
+| Limit | 10 minutes |
+| Runner timeout per package | 15 minutes, so an overrun fails instead of hiding; 60 minutes for the slow packages and 30 for the upgrade test, which share the Docker daemon with every other suite of the run |
+| `mise run test`, with test images present and a warm build cache | about 10 minutes; limit 20 minutes |
+
+A test that exists to observe real time may take longer. It runs beside the others, so it does not stretch the critical path.
+
+### Parallelism in local runs
+
+Go runs tests marked with `t.Parallel()` concurrently inside one test binary, up to `-parallel` at once. By default that is the number of logical CPUs.
+
+Every test owns its internal database, containers, ports and files, as [Isolation](#isolation) describes. Tests therefore need no coordination beyond the shared engine-version scopes.
+
+Each command adds its own layer on top:
+
+- **`mise run test`** runs every suite. Backend packages run in two groups at once: the slow packages and all the others.
+  - Slow packages mostly wait on containers and get a lower package limit. The group already lasts as long as its longest package, so a higher limit only adds memory.
+  - Slow packages also get a parallel test limit. Their tests start containers, and the Docker daemon they share is the bottleneck. With one test per logical processor, dozens of Patroni clusters start at once. Container stops and network removals then outlast their deadlines, and the group fails and leaks containers.
+  - Other packages mostly compute and get a higher limit.
+  - The [test runner](../scripts/test.sh) owns the numbers.
+
+  Every other suite starts beside the backend groups, each as soon as what it needs is ready:
+  - The frontend tests, the [crashed-run probes](#browser-end-to-end-suite), script tests, review hook tests, the browser suite's unit tests and browser UI start at once.
+  - The application image builds once at the start, and then the upgrade test runs against it.
+  - The crashed-run probes and then the lifecycle interruption checks run while no other browser run of the command is active. They run one probe after another, and no other browser run may overlap them. They therefore go first, beside the backend packages and the suites that start no browser run.
+  - After them, the browser end-to-end scenarios and the other lifecycle probes run together. The probes are split into parts that several processes run, because one process runs its probes one after another.
+
+  A failed suite stops no other suite. Only a failed image build keeps the suites that run the image from starting.
+
+  The run ends with a summary of each suite's outcome and duration, the build's duration and the total. It also copies its output to a new `temp/test-<time>.txt` file in the checkout.
+- **`mise run test-change <change>`** runs a [test plan](#test-plans)'s selection on the same schedule, with the same limits and timeouts, starting only what the plan selects. Its output goes to `temp/test-change-<change>-<time>.txt`.
+- **Browser UI** takes its worker count from its runner. Locally that is half the host's logical processors rounded up, and at least two. In CI it is two per shard.
+- **A direct package run** uses Go's defaults and gets the whole machine.
+
+### Parallelism in CI
+
+CI combines parallel jobs with parallel tests:
+
+- Each group or shard runs on its own runner. The longest check decides the wait, not the sum of all checks, and a slow runner holds back only its own shard.
+- Runners are available with up to 16 vCPUs and 32 GB RAM. Substantial aggregate concurrency is available, so use a 16-vCPU runner when a suite benefits from it.
+- Small jobs use small runners, so they consume less of the paid runners' shared vCPU concurrency quota.
+- Larger runners and higher test parallelism are chosen from measured runtime and peak memory, within the runner's 32 GB budget. Two concurrent tests is not a general limit.
+- A long package is split into several top-level tests. Their [recorded weights](../backend/test-shard-weights.txt) let the shards balance it. The weights are arm64 durations from one CI run: every backend check keeps its test durations as an artifact, and `mise run backend:refresh-shard-weights <run id>` rewrites the file from them.
+
+[CI](#ci) describes groups and shards.
+
+### Storage speed
+
+Container creation and small synchronous writes also limit speed. [Where the VM disk lives](how-to-setup-vm.md#step-3-choose-where-the-vm-disk-lives) describes the storage considerations.
+
 ## Waiting
 
-The [testing skill](../.agents/skills/testing/SKILL.md#waiting) defines condition-wait limits and their exceptions; fixed sleeps and `Eventually` are rejected by lint. Move the injected clock when time drives behavior. Go's timeout covers the whole package, so a call that hangs outside a bounded wait can still consume that timeout.
+The [testing skill](../.agents/skills/testing/SKILL.md#waiting) defines condition-wait limits and their exceptions. Lint rejects fixed sleeps and `Eventually`. Move the injected clock when time drives behavior.
+
+Go's timeout covers the whole package. A call that hangs outside a bounded wait can therefore still consume that timeout.
 
 ## Physical schema recovery tests
 
-`TestRestorePhysicalSchemaAndSequences` and `TestRestorePhysicalSchemaAndSequencesToTargetTime` in `internal/modules/backups/e2e/postgresqlphysical/pg17` and `pg18` run four recoveries per PostgreSQL version: FULL plus subsequent WAL without incrementals, FULL plus two incrementals and subsequent WAL, and PITR before and after a schema transaction commits. The early target comes after that transaction has executed its DDL but before its commit. Both PITR targets follow the final incremental, and WAL through a later schema transaction is archived before recovery starts.
+Physical recovery tests start the recovered server and verify data, schema and generated-ID writes. They cover full and incremental chains, and point-in-time recovery across transaction boundaries.
 
-The shared fixture in `internal/app/apptest/physicaltest` checks created schemas and tables, added and renamed columns, defaults, a type conversion that rewrites rows, indexes, constraints, object renames and deletions, and rolled-back DDL. It compares semantic catalog definitions and stored rows before exercising writes in the recovered cluster. `SchemaRecovery` and `SequenceRecovery` prepare and inspect objects through PostgreSQL connections; future HA scenarios can reuse them without copying assertions or depending on the restore runner's containers.
+PostgreSQL permits sequence gaps. Recovery checks therefore prevent ID reuse without assuming consecutive allocations.
 
-Sequence coverage includes serial and identity columns, explicit defaults, objects from before and after FULL, both cache settings, forward `setval`, `nextval`, changed parameters and rollback behavior. Recovery checks preserve definitions, prevent reuse of restored IDs and detect a lost forward repositioning. Each sequence's first generated-ID insert runs before standalone allocation probes; its ID and every subsequent allocation must exceed the restored committed IDs. The checks allow native PostgreSQL sequence gaps and do not require the first recovered value to equal the largest stored ID plus one. Cached allocations are also checked across separate connections. After positive recovery assertions, disposable mutations prove that the observations distinguish a missing added column and an altered sequence cache.
+The [physical suites](../backend/internal/modules/backups/e2e/postgresqlphysical) and their [shared fixtures](../backend/internal/app/apptest/physicaltest) own the detailed scenario matrix.
 
-Run all eight scenarios from the repository root with the pinned tools and the [Fedora preparation](#commands):
+Run the schema and sequence scenarios from the repository root with the pinned tools:
 
 ```sh
-source scripts/fedora.sh
-apply_libedit_shim
 TESTCONTAINERS_RYUK_DISABLED=true go -C backend test -count=1 -run '^TestRestorePhysicalSchemaAndSequences' \
   ./internal/modules/backups/e2e/postgresqlphysical/pg17 \
-  ./internal/modules/backups/e2e/postgresqlphysical/pg18
+  ./internal/modules/backups/e2e/postgresqlphysical/pg18 \
+  ./internal/modules/backups/e2e/postgresqlphysical/pg19
 ```
+
+## Patroni physical backup tests
+
+The Patroni suite exercises physical backup and recovery through a real highly available PostgreSQL source. Unlike the reusable engine servers, these sources use disk-backed data and durable settings.
+
+- Every scenario owns its resources and tests cleanup on failure and interruption.
+- Scenarios are grouped into top-level tests by family and PostgreSQL major version, so CI can spread them across shards.
+- The runner's parallel limit alone decides how many clusters run at once.
+
+Prepare Docker, the shared test PostgreSQL server, pinned tools and client bundles as described in [Commands](#commands). The initial fixture build needs network access; later runs can reuse its build cache.
+
+Missing tools and build failures fail the suite rather than skip scenarios. The [fixture README](../backend/internal/lib/testcontainers/testdata/patroni/README.md) owns dependency and build details.
+
+Run the complete matrix from the repository root:
+
+```sh
+TESTCONTAINERS_RYUK_DISABLED=true go -C backend test -count=1 -timeout 15m \
+  ./internal/modules/backups/e2e/postgresqlphysical/patroni
+```
+
+Use Go's `-run` filter to repeat an individual scenario. [PostgreSQL with Patroni](postgresql-patroni.md) explains endpoint routing, external slot ownership and recovery gaps.
+
+## CloudNativePG physical backup tests
+
+The CloudNativePG (CNPG) suite checks physical backup and recovery on PostgreSQL 17 and 18 while Kubernetes manages the source's primary. Sources use disk-backed data and durable settings, as in the Patroni suite.
+
+Each package run owns disposable Kubernetes clusters running k3s, a lightweight Kubernetes distribution.
+
+- Scenarios share k3s but own separate namespaces and PostgreSQL clusters.
+- The suite never uses or changes the developer's Kubernetes configuration.
+- Independent scenarios run in parallel up to the runner's limit. When a shared k3s reaches capacity, the suite starts another one instead of limiting scenario concurrency.
+- CI shards split scenarios by family and PostgreSQL major version.
+- A k3s start that exceeds its startup limit marks the host as overloaded for the rest of the package run, child processes included. Every later k3s start then fails at once and names the first failure, and cluster cleanup gets a two-minute limit, so a starved runner fails the shard in about one startup limit.
+
+The suite needs:
+
+- rootful Docker on Linux, with k3s container addresses reachable from the host;
+- a Docker daemon that allows privileged containers, which k3s requires;
+- raised [inotify limits](how-to-setup-vm.md#inotify-limits-for-cloudnativepg-tests);
+- the [`br_netfilter` kernel module](how-to-setup-vm.md#bridge-netfilter-for-cloudnativepg-tests) loaded in the kernel that runs Docker;
+- Docker, the shared test PostgreSQL server, pinned tools and client bundles as described in [Commands](#commands).
+
+Missing prerequisites fail the suite rather than skip scenarios. The [fixture README](../backend/internal/lib/testcontainers/testdata/cnpg/README.md) owns dependency records and image preparation details.
+
+Run the complete matrix from the repository root:
+
+```sh
+TESTCONTAINERS_RYUK_DISABLED=true go -C backend test -count=1 -timeout 15m \
+  ./internal/modules/backups/e2e/postgresqlphysical/cnpg
+```
+
+Use Go's `-run` filter to repeat an individual scenario. [PostgreSQL with CloudNativePG](postgresql-cloudnativepg.md) explains the source configuration, slot synchronization and recovery limits.
+
+A run removes its resources after success, failure or cancellation. The runner of `mise run test` and `mise run test-change` also cleans up when its test process is killed. A killed direct package run can leave resources behind.
+
+List k3s containers, networks and volumes by fixture label:
+
+```sh
+docker ps -a --filter label=databasus.k3s-fixture
+docker network ls --filter label=databasus.k3s-fixture
+docker volume ls --filter label=databasus.k3s-fixture
+```
+
+These commands also list fixtures active in other worktrees. Before removing anything, identify the killed run's fixture IDs and filter by `label=databasus.k3s-fixture=<fixture ID>`. Do not remove another run's resources.
+
+## Neon tests
+
+Two tests reach an external service, Neon, because a managed service behaves in ways a container does not reproduce:
+
+- **The backup test** backs up and restores a database of a real Neon project through the API.
+- **The storage test** saves, reads and deletes files in Neon Object Storage through the S3 storage provider, including a multipart file and a cancelled save. It exists because a managed object storage service may reject request details that MinIO accepts.
+
+Each test also runs against a container, PostgreSQL or MinIO, so its own logic is checked without Neon.
+
+Both use a dedicated Neon project that holds no production data. Each run marks what it creates and removes it at the end. It also sweeps what killed runs left behind, so parallel runs share one project.
+
+Without the Neon settings, a test skips locally. In CI its group requires the settings, so a missing secret fails the check. The settings to fill locally are the `# tests` entries of [`.env.example`](../.env.example). [`scripts/neon_secret_test.py`](../scripts/neon_secret_test.py) lists which CI group receives which secret.
+
+## Databasus recovery-cycle tests
+
+These tests prove that a Databasus backup brings back a working instance on a server that never saw the original one:
+
+1. The target receives only the archive and the master key.
+2. It recovers at startup or through UI import.
+3. It then restores user databases from the recovered catalog.
+
+The tests run the candidate application image, the image under test, in containers. When no image is supplied, they build it from the checkout. They remove only their own containers and volumes.
+
+[Commands](#commands) lists the run.
+
+## SQLite host tests
+
+SQLite has no server, so its tests run against SSH servers that hold the database file instead of against server versions. The images live in `internal/lib/testcontainers/testdata/sqlite_host`, and their README lists the accounts.
+
+- **Hosts instead of versions.** Debian brings glibc with GNU coreutils and findutils. Alpine brings musl with the busybox tools. Neither has `sqlite3`, because a backup must work without it. The SQLite engine tests and the SQLite backup tests run each scenario that depends on the host on both.
+- **Variants.** A Debian variant adds `sqlite3` for an application that writes during a backup. Another reports a different platform through `uname`. A run option mounts the owner's home without the right to run files.
+- **Permissions.** Three accounts stand for the owner of the database files, a member of their group and an outsider, so a test sets the file modes and checks what each one may copy.
+- **Database files.** A test creates the database on the test machine and copies it into the container, or writes it with the variant's `sqlite3`.
 
 ## Verification agent end-to-end tests
 
-These tests run the real agent binary against a real backend, proving that they agree on the contract and can restore a backup. The separate agent unit-test command needs neither a container engine nor the test database. [Commands](#commands) lists both runs and the rootful Podman subset; source servers still use Docker in that subset.
+These tests run the real agent binary against a real backend. They prove that the two agree on the contract and can restore a backup.
+
+The separate agent unit-test command needs neither a container engine nor the test database. [Commands](#commands) lists both runs and the rootful Podman subset. Source servers still use Docker in that subset.
 
 - **Allowed stand-in.** A forwarding gateway may delay traffic or reduce a claimed resource budget. It never creates verifications or accepts reports in the backend's place.
-- **Concurrency.** Tests and separate runs may overlap through unique resources. The scenarios of `TestVerifyBackup` stay sequential because each agent allocates networks from Docker's default address pools.
-- **Cleanup.** Each scenario waits for its containers and networks to disappear and explicitly cleans up detached daemon PIDs. Failed scenarios print agent output and logs.
+- **Concurrency.** Tests and separate runs may overlap through unique resources, and the scenarios of `TestVerifyBackup` run in parallel. Restore containers have no network, so the agents take nothing from Docker's address pools.
+- **Cleanup.** Each scenario waits for its containers to disappear and explicitly cleans up detached daemon PIDs. Failed scenarios print agent output and logs.
 
 ## Frontend tests
 
-Screen tests render real components and mock only the network, typed by the contract, so they cover every answer the contract allows. The [testing skill](../.agents/skills/testing/SKILL.md#frontend-screen-tests) gives the authoring rules.
+Screen tests render real components and mock only the network, typed by the contract. They therefore cover every answer the contract allows. The [testing skill](../.agents/skills/testing/SKILL.md#frontend-screen-tests) gives the authoring rules.
 
 - **Environment.** Screen tests select happy-dom with `// @vitest-environment happy-dom` on the first line. Pure logic, API and architecture fixtures keep the default node environment.
-- **Rendering.** `renderScreen` from `shared/lib/test` supplies real providers, an isolated query client with production defaults, an in-memory router and options for locale, theme, route and Strict Mode. Hook suites that need the same context use its `ScreenTestProviders` composition. Whole-application tests use the app-level renderer, because App supplies its own providers and browser router.
-- **HTTP.** The harness supplies `mockApi` for contract-typed responses and helpers for request inspection. It rejects all-method handlers and pathname wildcards, and fails teardown on an unexpected request even when the component catches the rejection. Use its controlled responses for overlapping requests. Cancellation is a settled transport outcome; MSW may emit no `response:mocked` event for an aborted read. `finishCancelledApiResponse` checks the aborted signal before releasing such a response, while `finishApiResponse` waits for a current response. Strict Mode can cancel the first facade call before it reaches HTTP, so two setups do not imply two server requests.
-- **Cleanup** unmounts before cancelling pending responses, then restores storage, document state, dayjs locale, global overrides and fake clocks. The renderer clears its query and mutation client on session changes and unmount. Components own their timers, listeners and late-response guards. Tests of a pending action wait for HTTP dispatch before replacing its session; tests of polling advance clocks and assert reads and cleanup without relying on the library timer callback identity.
-- **Limits.** Test and condition-wait limits are shared across the suite, rather than selected by each test.
-- **Tooling tests.** Node runner and style fixtures live under `frontend/tooling/*.test.ts`. Playwright scenarios stay outside Vitest discovery. Expected-failure fixtures run in isolated child Vitest processes.
+- **Rendering.** The [shared test infrastructure](../frontend/src/shared/lib/test) supplies real providers, isolated query state, routing, locale, theme and Strict Mode. Whole-application tests use the app-level renderer, because the application supplies its own providers and browser router.
+- **HTTP.** Contract-typed mocks declare finite methods and paths.
+  - They fail teardown on unexpected requests, even if the component catches the error.
+  - Controlled responses expose overlapping work without timers.
+  - A cancelled request is a settled transport outcome.
+  - Strict Mode setup counts do not imply an equal number of HTTP requests.
+- **Cleanup.** Unmount before settling pending responses, then restore browser state, globals and clocks.
+  - Session changes and unmount clear owned query state.
+  - Components own timers, listeners and late-response guards.
+  - Wait for observable dispatch before changing a pending action's session.
+  - Polling tests assert reads and cleanup rather than library internals.
+- **Limits.** Test and condition-wait limits are shared across the suite.
+- **Tooling.** Expected-failure fixtures run in isolated child processes. Browser scenarios stay outside unit-test discovery.
 
 ## Browser UI tests
 
-These tests exercise the production build in a real browser, for what happy-dom cannot establish: geometry, focus, fonts and images. Screen tests stay the faster layer for overlapping responses and editing-session policy. The [browser UI command](#commands) needs Docker and no backend services, because HTTP responses are finite synthetic fixtures.
+These tests exercise the production build in a real browser. They cover what happy-dom cannot establish: geometry, focus, fonts and images. Screen tests stay the faster layer for overlapping responses and editing-session policy.
 
-- **Environment.** Each run uses a digest-pinned browser image, an unprivileged user and its own temporary checkout and container. The production preview listens on `127.0.0.1:4173` inside that container's private network namespace, without publishing a host port. Its stable origin keeps displayed healthcheck URLs and installation commands reproducible in screenshots. Cleanup removes only that run's resources.
-- **Architecture.** The runner selects native amd64 or arm64 from the host, using the matching pinned Node archive and an architecture-specific image cache. Other architectures fail before scenarios. Both architectures use the committed references and the same zero-pixel comparison threshold; updates always require the explicit command.
-- **HTTP.** Fixtures follow generated operations and fail teardown on undeclared requests or page errors, even when application code catches the HTTP failure. Only same-origin GET navigation and static resources pass through.
-- **Scenarios** live in `frontend/browser/scenarios` and need no external provider account. Navigation tests assert both visible selection and canonical URL after reload, Back/Forward and direct mobile entry. Non-English assertions read the interface dictionaries.
-- **Visual references** live in `frontend/browser/references`. A missing or changed image fails an ordinary run. Use the explicit update command from [Commands](#commands) to replace references, then inspect the result.
-- **Inner runner coverage** runs before the application suite in the same pinned container. The real inner entry point builds a small static fixture, runs its harness probes, and executes six recorded cases once as a full suite and then as three disjoint shards. It fails if shard forwarding is lost. Each invocation owns and removes its fixture and preview process.
-- **Failure artifacts** go to the unique run directory under `frontend/browser-results/`, and CI uploads them.
+The [browser UI command](#commands) needs Docker and no backend services, because HTTP responses are finite synthetic fixtures.
+
+- **Isolation.** Each run uses a pinned browser environment and an unprivileged container with its own temporary checkout and private preview server. It publishes no host port and cleans up only its own resources.
+- **Architectures.** Native amd64 and arm64 use the same committed references and exact pixel comparisons. Other architectures fail before scenarios. Reference updates require the explicit command below.
+- **HTTP.** Finite contract fixtures fail teardown on undeclared requests or page errors, even if the application catches the failure. Only same-origin GET navigation and static resources pass through.
+- **References and artifacts.** [Browser fixtures](../frontend/browser) own scenarios, visual references and runner probes.
+  - Missing or changed images fail an ordinary run.
+  - Inspect changes after the explicit reference-update command.
+  - Failed runs save artifacts under `frontend/browser-results/` for local inspection and CI upload.
 
 ## Browser end-to-end suite
 
-These tests exercise the application image through its screens, without importing backend or frontend code or using paths into those trees from scenarios and fixtures. They need Docker with `image save --platform` support and the pinned tools, but no `.env`, running application or shared test database. The standalone command tests `DATABASUS_IMAGE` when set, or builds an image from the checkout; CI requires an explicit image.
+These tests exercise the application image through its screens. Scenarios and fixtures import no backend or frontend code and use no paths into those trees.
 
-- **Isolation.** Each run has its own application, source database, browser, recovery runner and private Docker daemon. Runs may overlap without taking a lock or conflicting with development ports. The private engine requires privileged containers; its Unix socket and writable data volumes belong only to that run. The host engine socket is never mounted, and only the browser publishes a host port.
-- **Evidence.** One critical path registers one account and reuses one application, workspace, storage and PostgreSQL 18 source. After checking a logical backup and restore, it adds a physical connection, completes a full and incremental backup, and archives two distinct WAL segments containing later writes. It fills both Script restore forms with directories containing spaces and custom Host tools or a digest-pinned Docker image. It executes the displayed recovery, ownership and startup commands unchanged and checks the recorded full, incremental and WAL-stage rows in both running clusters and the source. Screen status alone cannot prove success.
-- **URL navigation.** Isolated API-created workspaces, databases and an invited account cover direct nested entry and reload through the production static server, history restoration, cross-workspace membership validation and access fallback. Missing resources resolve to an available database, an empty database list or the empty-workspace root, with the visible selection and URL checked together.
-- **Recovery tools.** The source enables replication and WAL summaries. Before starting the containers, the supervisor exports the pinned PostgreSQL image for the Docker server's platform from the host cache into its run directory, pulling it only when absent. It hashes the archived image config to obtain the identity shared by containerd and legacy Docker stores. The recovery runner loads that archive into its private engine and uses that config ID, so nested recovery needs no registry access. The idle PostgreSQL 18 runner installs curl, zstd and a Docker CLI from Debian repositories during setup, so setup still needs network access. Its PostgreSQL tools are deliberately outside the Host execution PATH. The runner and private engine share the same recovery-volume path, allowing the displayed Docker bind mounts to work without altering their paths or the application address.
-- **Cleanup.** Every outcome removes all resources the run created, including its image if it built one. Removal failures fail the run and name the resource. Startup also removes leftovers whose supervisor has died. Failed runs retain no resources and print outer container, Host PostgreSQL and nested container log tails with passwords, bearer tokens and restore URL tokens masked. Log collection has independent limits for outer and recovery streams, preserving completed and partial output when either source fails or times out. Command output uses regular files in the recovery volume, so a started PostgreSQL server cannot keep a client pipe open. Cleanup removes the entire private engine and its nested containers after failure, interruption or a later crashed-run sweep.
-- **Checks of the suite.** Separate commands cover its unit logic and lifecycle failures, interruption and overlapping runs. CI runs these checks against the candidate image and skips probes requiring an image build. Interrupting the lifecycle command itself remains a manual check, described in [Checking work](#checking-work).
+The suite needs Docker with `image save --platform` support and the pinned tools. It needs no `.env`, running application or shared test database.
+
+The standalone command tests `DATABASUS_IMAGE` when it is set, or builds an image from the checkout. CI requires an explicit image.
+
+- **Isolation.** Each run has its own application, source database, browser, recovery runner and private Docker daemon.
+  - Runs may overlap without taking a lock or conflicting with development ports.
+  - The private engine requires privileged containers. Its Unix socket and writable data volumes belong only to that run.
+  - The host engine socket is never mounted, and only the browser publishes a host port.
+- **Evidence.** Success requires actual restored data in running databases, not screen status alone. Scenarios execute the recovery commands the interface presents, and they validate the selection together with the canonical URL. The [suite](../e2e/browser) owns scenario coverage and recovery-runner setup.
+- **Prerequisites.** Recovery setup needs network access for its packages and any missing pinned images. Nested recovery uses a locally supplied image. The setup supports Host tools and Docker recovery without rewriting the displayed commands.
+- **Cleanup.** Success, failure, interruption and crashed-run recovery remove only the run's resources, including nested containers and any image it built.
+  - Removal failures fail the run.
+  - Failed runs print bounded diagnostics with credentials and tokens masked.
+  - A diagnostic failure cannot prevent cleanup.
+- **Checks of the suite.** Separate commands exercise unit logic and lifecycle failures, interruptions and overlapping runs. [Checking work](#checking-work) selects these checks, including the standalone lifecycle-command interruption check.
+- **Crashed-run probes.** Every browser run first removes what crashed runs left behind, anywhere on the machine. A crashed-run probe kills a run or prevents its cleanup. It then expects its own later run to remove the remains. The probe therefore gives a reliable result only while its caller starts no other run.
+  - Such a probe registers its teardown through the lifecycle suite's shared fixture, which marks it automatically.
+  - `mise run e2e:lifecycle` takes `--only-crashed-run-probes` or `--without-crashed-run-probes`, alone or with a group. A caller can thus run the other probes concurrently and these alone.
+  - `--shard INDEX/COUNT` splits a selection into parts for several processes.
+  - A browser run started meanwhile from another worktree can still remove a crashed run first. The suite takes no machine-wide lock against that race.
 
 ## Checking work
 
-Follow [the project rules](../AGENTS.md#tests) when deciding whether a change needs `mise run test`. For a localized functional change, run the affected package or screen tests directly. For a presentation change, run the frontend checks and verify the affected layout in a browser. Documentation-only changes need no test run. OpenSpec change verification names the commands selected for the change.
+An agent checks a finished change with `mise run test-change <change>`, which runs the selection of the change's [test plan](#test-plans). It never runs `mise run test`: that command runs every suite, and only a person starts it. CI runs every suite before a release.
 
-`mise run test-full` runs every test that needs only the usual Docker development environment. It includes the routine run, the end-to-end packages of the verification agent and of backups, the upgrade test, frontend browser UI, the browser end-to-end suite and its unit, lifecycle and interruption checks, and the script and review hook tests. Podman and filesystem tests remain separate because they require additional host setup. An agent [does not start the full command on its own](../AGENTS.md#tests).
+- For work outside an OpenSpec change, run the affected package or screen tests directly.
+- For a presentation change, run the frontend checks and verify the affected layout in a browser.
+- Documentation-only changes need no test run.
 
-Whether checking a change with targeted tests or with `mise run test`, an agent also runs by hand the specific long or end-to-end suites its change touches:
+`mise run test` runs every test that needs only the usual Docker development environment:
 
-- A change to scenarios in `e2e/browser/scenarios` or to the `Dockerfile` runs `mise run e2e:browser`, and the change verification names a scenario change's command.
-- A change to tests in `backend/internal/agent/e2e` or to the verification agent's code runs `mise run agent:e2e`, or the Go test command for the affected tests.
-- A change to tests in `backend/internal/modules/backups/e2e` runs the Go test command for the affected tests.
-- A change to `backend/e2e/upgrade` runs `mise run backend:test-upgrade`.
+- every backend package except the upgrade test, which runs as its own suite;
+- the frontend unit and screen tests and frontend browser UI;
+- the upgrade test;
+- the browser end-to-end suite and its unit, lifecycle and interruption checks;
+- the script and review hook tests.
 
-A break in the backup pipeline can pass `mise run test`. When a change touches that pipeline, run the affected tests in `backend/internal/modules/backups/e2e` by hand.
+Podman and filesystem tests remain separate, because they require additional host setup. `mise run test` and `mise run test-change` share a machine-wide lock, so runs from several worktrees take turns. A direct package test takes no such lock.
 
-A change to the browser end-to-end suite's own code owes its commands too:
+[Slow-package selection](../backend/test-slow-packages.txt) bounds container load. Register a package there when it starts containers or networks, or when it runs for over a minute. Unlisted packages run in the other group. The [test runner](../scripts/test.sh) owns process limits, package timeouts and the order of the suites.
 
-- A change to its code outside the scenarios runs `mise run e2e:unit`.
-- A change to how a run starts or cleans up also runs `mise run e2e:lifecycle`.
-- A change to the lifecycle command also runs `uv run --project e2e/browser pytest e2e/browser/lifecycle_interruption`.
+A break in the backup pipeline can pass every module test. When a change touches that pipeline, its plan selects the affected packages in `backend/internal/modules/backups/e2e`.
 
-### What `mise run test` runs
+### Test plans
 
-After installing the frontend dependencies from the lockfile, the command runs three concurrent processes and waits for all of them, so one failure does not hide others:
+Every OpenSpec change carries a test plan, `tests.md`, written after its task list. The plan has three parts:
 
-- the backend packages listed in `backend/test-slow-packages.txt`, longest first, with a low package limit;
-- all other backend packages, with a higher limit, so they do not wait for slow ones;
-- the frontend unit and screen tests.
+- **Impact**: what the change touches and which tests that can break, with the reason. Follow callers across module boundaries. The import graph alone is too coarse, because module tests build the whole application, and it does not see migrations, the API contract, client tool bundles or the frontend.
+- **Not selected**: every affected area or engine version the selection leaves out, with the reason it cannot break.
+- **Selection**: one block fenced as `tests` under the `## Selection` heading, one selector per line.
 
-`mise run test-full` adds the end-to-end packages to the backend selection. After the backend and frontend processes pass, it runs these checks in order and stops if one fails:
+| Selector | Runs |
+|---|---|
+| `backend <package pattern> [-run <regex>]` | Go packages of the backend module, as `go test` patterns relative to `backend/`, optionally filtered |
+| `frontend <path> [-t <test name>]` | frontend test files under a path relative to `frontend/`, starting with `src/` |
+| `suite <name>` | `browser-ui`, `e2e-browser`, `e2e-unit`, `lifecycle` (the crashed-run probes and the parts of the other lifecycle probes), `lifecycle-interruption-checks`, `upgrade`, `scripts` or `review-hooks` |
+| `none` | nothing, as the only line, for a change that can break no test |
 
-1. Script tests, review hook tests and browser e2e unit tests.
-2. Frontend browser UI.
-3. Upgrade test.
-4. Browser end-to-end scenarios.
-5. Browser e2e lifecycle checks, then their interruption test.
+Selectors name tests, never commands, flags, limits or timeouts. The runner applies the limits of [Parallelism in local runs](#parallelism-in-local-runs) and the browser ordering of `mise run test`. A plan never selects the whole test set: the review hooks refuse `./...`, `./internal/...`, `./internal/modules/...`, `./internal/engines/...` and `./internal/lib/...`, any pattern that reaches the upgrade test, such as `./e2e/...`, and `src` or a whole frontend layer: `src/pages`, `src/widgets`, `src/features`, `src/entities` or `src/shared`.
 
-The image and browser suites run sequentially because they disturb each other's timing under load.
+A selector that runs no test fails the run and is named in its output. A backend selector fails when its pattern matches or loads no package, or when no test at the depth of its `-run` filter passed, failed or skipped: one level without a filter, two for `TestA/sub`. A selector whose tests all skipped, such as the Neon tests without their settings, passes, and the run prints the skips and names the selector. A frontend selector fails when its path does not exist or no test under it passed or failed; a directory matches only the files inside it, not a sibling that shares its name as a prefix. A mistyped filter therefore cannot pass by running nothing. When two selectors overlap, the tests they share run once for each.
 
-- Output lines carry the name of their process, and the summary names each process that failed.
-- The run allows 15 minutes per package and holds a machine-wide lock, so only one `mise run test` or `mise run test-full` goes at a time.
-- A package missing from the list runs with the fast packages, so a new package needs no entry. A package belongs in the list when it starts containers or networks or runs for over a minute. A script test fails on an entry that neither `mise run test` nor `mise run test-full` selects.
-- Migration tests and architecture linter tests run here too.
+**Engine versions.** Engine tests run each supported version as a subtest, so `-run` selects versions. SQLite has no versions; its tests run per [host](#sqlite-host-tests) instead. Select the versions where the behavior under test differs. When nothing in the changed path depends on the version, select the oldest and the newest supported version of each affected engine. Read the subtest names in the package before writing the filter: they differ between packages, such as `postgres:17` in the engine tests and `PostgreSQL 17` in the backup tests, and Go replaces spaces in subtest names with underscores.
+
+**End-to-end code.** A change selects the suites that repeat its end-to-end code:
+
+- browser end-to-end scenarios: `suite e2e-browser`;
+- the browser suite's other code: `suite e2e-unit`, plus `suite lifecycle` when a run's start or cleanup changes and `suite lifecycle-interruption-checks` when the lifecycle command changes;
+- the verification agent's code or its end-to-end tests: `backend ./internal/agent/e2e/...`;
+- tests under `backend/internal/modules/backups/e2e` or `backend/internal/modules/instancebackups/e2e`: the changed packages there;
+- the upgrade test: `suite upgrade`; the `Dockerfile`: `suite upgrade` and `suite e2e-browser`;
+- the review hooks: `suite review-hooks`; repository Python scripts: `suite scripts`.
+
+The plan follows the implementation. An agent that finds an affected area the plan missed, or a selected area the change no longer affects, updates the plan before the final run. The proposal review checks the plan against the design and the tasks, and the implementation review checks it against the diff. [`scripts/test_plan.py`](../scripts/test_plan.py) owns the grammar that both the runner and the review hooks read.
 
 ### What runs separately
 
 - The rootful Podman subset (`mise run agent:e2e-podman`) needs its socket configured.
 - The filesystem suite (`mise run test-filesystem`) needs host support for NFS/CIFS and their mount clients.
-- Every suite can also run directly when checking a change that touches it; the [commands](#commands) below include hidden CI tasks, which remain callable by name.
+- Every suite can also run directly when checking a change that touches it. The [commands](#commands) below include hidden CI tasks, which remain callable by name.
 
 ### CI
 
-The release workflow defines shared artifact-transfer and backend-preparation steps through whole-step YAML anchors at their first use. Other jobs reference those steps with aliases. Artifact names, paths, compression and transfer settings belong to the calling job's environment; retry conditions, per-attempt timeouts and failure handling belong to the shared steps. Workflow checks expand aliases before inspecting each job and check its artifact settings separately. The six backend-preparation steps share their commands and visible step boundaries between the backend matrix and the Podman check.
+CI repeats local verification on clean runners. The [release workflow](../.github/workflows/ci-release.yml) owns triggers, matrix groups, shard counts, resource limits and artifact transfer. All required results gate release version selection. Manual development runs do not publish releases.
 
-- The CI and Release workflow runs automatically on pushes to `main` and manually on `develop`. Every existing test suite runs natively on both amd64 and arm64: backend groups, verification agent unit and Docker/Podman tests, frontend tests, browser UI, browser end-to-end scenarios with their unit and lifecycle checks, script tests, filesystem groups and upgrade tests. Review hook tests and the standalone browser lifecycle-interruption test run separately. Lint and security scans run once. Manual runs verify without selecting a release version or publishing artifacts.
-- Backend checks have twelve groups/shards on each architecture. Physical backup, physical API and remaining-package (`other`) groups each have three shards selected by measured top-level test durations. Logical, verification agent Docker e2e and the root storage-provider package run as whole groups. New packages join their owning group automatically, and missing or stale duration weights never exclude a test. Selection uses `LC_ALL=C` so runner locales cannot change shard assignments. A failure does not cancel other matrix legs. Release version selection waits for every required result on both architectures.
-- Backend groups keep `-race` and up to eight concurrent package processes, with two parallel test scenarios per binary on both architectures. Logical, remaining-package and isolated provider groups use eight-CPU runners. The `storage-providers` leg runs the complete root provider package with one package and one scenario at a time to bound its real storage fixtures. Its checks observe connection counts, overlapping upload-source reads, SFTP read-ahead with acknowledgements withheld, cancellation and read-back integrity. They enforce no transfer-rate or elapsed-write-time threshold; shared condition-wait limits bound a hung operation. That exact root package is excluded from every `other` shard; nested provider packages stay in `other`. Each package runs once and any failure blocks the job. This bounds simultaneous engine fixtures and application instances without changing operation timeouts or test assertions. Logs include resource-pressure and cgroup snapshots before and after the test command. FTP and SFTP fixtures build natively from pinned Debian images; they retain password/key authentication and real file transfers on both architectures.
-- Browser UI has three shards per architecture, each with two workers, zero retries, the same pinned visual environment and exact screenshot comparisons. Every shard runs the harness probes. Failure artifact names include the architecture and shard. The unsharded local command remains complete; shard selection cannot update references.
-- Browser e2e keeps unit checks and all main application scenarios in `test-e2e-browser`. Its separate `test-e2e-browser-lifecycle` matrix runs `failures`, `interruption` and `isolation` on both architectures. Both jobs wait only for candidate images. `failures` owns `test_failing_runs.py`; `interruption` owns `test_crashed_runs.py` and `test_interruption.py`; `isolation` discovers every remaining lifecycle test file, including newly added files. Tests remain sequential within each lifecycle group, retaining intentional overlap probes and unconditional cleanup. Release version selection requires all six lifecycle results as well as both main-scenario results.
-- The only unavailable-image exclusions are MySQL 5.7 and MariaDB 5.5 server scenarios on arm64. Image preparation and fixtures read the same policy in `backend/internal/lib/testcontainers/unavailable_images.json`; each excluded version reports its reason. Those scenarios still run on amd64, and container-free unsupported-version checks still run on ARM. Other image failures are fatal.
-- Browser end-to-end, filesystem and upgrade tests consume an architecture-specific candidate built from the same commit. Image tags, compressed archives and transport artifacts include the architecture. Before running scenarios, CI checks the actual host, Docker engine and candidate architectures. Matrix configuration and local amd64 results do not establish native ARM runtime success; hosted ARM results supply that evidence.
-- Podman and network-filesystem checks use full GitHub VMs on both architectures. Other backend groups use Ubuntu 22 Namespace profiles for MongoDB kernel compatibility. Network coverage includes CIFS and kernel NFS with `root_squash`; the NFS fixture builds natively from a pinned multi-architecture Debian image and removes only its run's resources. Local fixture-configuration checks do not prove mounted-filesystem behavior.
-- CI runs backend tests with `-race`, and a data race fails the test. Local runs leave it out, because it makes them several times slower. To reproduce a race, add `-race` to the command that repeats the test.
-- The shared `lint-python.yml` workflow checks Python before release version selection and before either dev-image architecture is published. Both publication workflows require its success. The same shared job also runs `mise run verify-deps` for known local dependency pins, coordinated versions and vendored-client hashes; it does not establish publication age or replace native frozen installation.
+- Native amd64 and arm64 jobs exercise supported test surfaces. An architecture matrix or a local amd64 pass does not establish a successful native ARM run.
+- Sharding cannot exclude unweighted or newly added tests. Failures do not cancel other matrix legs, and each selected package runs once.
+- Unsupported server images follow the [shared exclusion policy](../backend/internal/lib/testcontainers/unavailable_images.json). Those versions still run where images exist, and container-free refusal checks remain on ARM. Other image failures are fatal.
+- Image-based suites consume candidates built for the tested commit and architecture. Host, engine and candidate architecture are checked before scenarios.
+- Podman and network-filesystem tests need suitable hosts. Local fixture checks do not prove mounted-filesystem behavior.
+- The `logical` and `storage-providers` groups need repository secrets for the [Neon tests](#neon-tests). [`scripts/neon_secret_test.py`](../scripts/neon_secret_test.py) names them per group.
+- Backend CI uses race detection. Add `-race` to a direct local command when reproducing a reported race. Routine local runs omit it for speed.
+- Python quality and dependency checks gate both release and development publication. Offline dependency checks do not establish release age or replace locked installation.
 
 ### Python quality checks
 
-`mise run lint` includes every repository-owned Python file. `mise run format` applies Python formatting and safe lint fixes. The hidden `python:lint` and `python:format` tasks run those checks alone, from any repository directory. Tool versions are pinned in `mise.toml`; root `pyproject.toml` defines lint, annotation, formatting and type rules.
+`mise run lint` includes every repository-owned Python file. `mise run format` applies Python formatting and safe lint fixes. The hidden `python:lint` and `python:format` tasks run those checks alone, from any repository directory.
 
-The runner selects tracked and eligible untracked `.py` files through Git, including hidden directories and newly added directories, and skips deleted files and ignored dependency environments. It passes the same selection to Ruff lint, Ruff formatting checks and ty. A failed stage does not hide later diagnostics. Checks never change source, the index or the stash. Explicit formatting makes safe automatic fixes and reports remaining lint errors; it does not rewrite types.
+Tool versions are pinned in `mise.toml`. The root `pyproject.toml` defines lint, annotation, formatting and type rules.
 
-Type checking prepares pytest and Playwright from `e2e/browser/uv.lock` through locked uv execution with the pinned system Python. It needs neither an activated virtual environment nor Docker, browser binaries or a running application. The first run may download the locked packages. Tool or dependency setup failures fail lint. The [Python annotation convention](../AGENTS.md#functions-methods-and-types) applies at function and external-data boundaries.
+Lint, formatting checks and type checks cover repository-owned Python, including new and hidden directories. Generated environments and deleted files are excluded.
 
-The hk Python step runs the full check once when selected files include Python source or Python quality, dependency, tool, hook or ignore configuration. Checking the full selection catches errors in unchanged callers. Unrelated documentation does not select the step. The pre-commit hook keeps fixes disabled and stashes nothing.
+- A failed stage does not hide later diagnostics.
+- Checks never modify source, the index or the stash.
+- Explicit formatting makes safe fixes without rewriting types.
 
-hk's pinned version omits deleted paths and a rename's old path from its automatic selection. For a deletion-only change or a Python file renamed to another extension, run `hk check --check --all --step python-lint`; an explicit deleted path also selects the step. CI always checks the full Python selection.
+The [quality runner](../scripts/python_quality.py) owns file discovery and tool invocation.
+
+Type checking uses the browser project's locked dependencies and pinned Python. It needs neither Docker nor a running application. Initial dependency preparation may need network access, and setup failures fail lint. The [annotation convention](../AGENTS.md#functions-methods-and-types) applies at function and external-data boundaries.
+
+The pre-commit hook checks the full Python selection when Python or its quality configuration changes. It makes no automatic fixes and does no stashing. Unrelated prose does not select it.
+
+Automatic path selection omits deleted and old paths. For deletion-only changes or a rename out of Python, run the full hook step below explicitly. CI checks the full selection.
 
 Run the checks directly with:
 
@@ -241,16 +472,23 @@ mise exec -- python3 -m unittest discover -s scripts -p '*_test.py'
 
 ### Upgrade test
 
-The upgrade test starts from the newest release tag by version and checks the image built from the checkout, unless `DATABASUS_IMAGE` names one. After the server assertions, it checks self-update and manual replacement using an actual older agent pinned by image digest. The `upgrade-test` spec defines that fixture and its acceptance criteria.
+The upgrade test starts from the newest release tag by version. It checks the image built from the checkout, unless `DATABASUS_IMAGE` names one. It builds that image as `databasus-upgrade-test:<run ID>` and removes it when the test ends.
 
-The agent scenarios require a local Unix Docker socket and Linux host networking. Cleanup removes their containers, labeled restore resources and anonymous volumes.
+After the server assertions, the test checks self-update and manual replacement. It uses an actual older agent, pinned by image digest. The `upgrade-test` spec defines that fixture and its acceptance criteria.
+
+The agent scenarios require a local Unix Docker socket and Linux host networking. Cleanup removes their containers, labeled restore containers, the restore networks the older agent still creates and anonymous volumes.
 
 #### Manual agent recovery
 
-Self-update needs write access to the directory holding the agent's executable. Permission or read-only filesystem errors in its update logs, together with no recent accepted heartbeat on the server, indicate a failed replacement. The upgrade test verifies this recovery procedure:
+Self-update needs write access to the directory holding the agent's executable. Two signs together indicate a failed replacement:
 
-1. Stop the agent. For its built-in daemon, run the installed binary's `stop` command by absolute path, from its existing working directory as its normal account. For a service or container, stop its supervisor instead.
-2. Replace the executable using an account permitted to write to its directory. Download from the connected server to a temporary file, choosing `arch=amd64` or `arch=arm64` for the agent's machine. For example, replacing the server address and installed path:
+- permission or read-only filesystem errors in the agent's update logs;
+- no recent accepted heartbeat on the server.
+
+The upgrade test verifies this recovery procedure:
+
+1. Stop the agent. For its built-in daemon, run the installed binary's `stop` command by absolute path. Run it from its existing working directory, as its normal account. For a service or container, stop its supervisor instead.
+2. Replace the executable using an account permitted to write to its directory. Download from the connected server to a temporary file, choosing `arch=amd64` or `arch=arm64` for the agent's machine. For example, after replacing the server address and the installed path:
 
    ```sh
    curl --fail --location --output /opt/databasus-agent/verification-agent.new \
@@ -261,13 +499,9 @@ Self-update needs write access to the directory holding the agent's executable. 
 
    For a container, deploy the updated image instead.
 
-3. Preserve `databasus-verification.json`, its token and resource settings. Restart the daemon with the installed binary's absolute path and `start` command, as the same account from the existing working directory, without resupplying setup credentials or resource flags. Restart a service or container through its supervisor with the existing settings.
+3. Preserve `databasus-verification.json`, its token and resource settings. Restart the daemon with the installed binary's absolute path and `start` command. Run it as the same account, from the existing working directory, without resupplying setup credentials or resource flags. Restart a service or container through its supervisor with the existing settings.
 
-Confirm accepted server contact and a completed backup verification. A successful local `version` or `status` command alone does not prove recovery, and no new token is needed.
-
-### Speed
-
-Container creation and temporary-file I/O can limit local test speed. [Preparing a machine](machine-setup.md) describes storage considerations without requiring a particular host setup.
+Confirm accepted server contact and a completed backup verification. A successful local `version` or `status` command alone does not prove recovery. No new token is needed.
 
 ## Commands
 
@@ -275,8 +509,8 @@ To repeat one failing test, call its Go or frontend runner directly. This takes 
 
 | What                                                   | Command                                                                          |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| Backend and frontend test suites                       | `mise run test`                                                                  |
-| All tests for the usual Docker development environment | `mise run test-full`                                                             |
+| The tests a change's test plan selects                 | `mise run test-change <change>`                                                  |
+| All tests for the usual Docker development environment, started by a person | `mise run test`                                       |
 | One backend test, in `backend/`, see below             | `go test -count=1 -run 'TestName/scenario text' ./internal/modules/<module>/...` |
 | Verification agent unit tests                          | `mise run agent:test`                                                            |
 | Verification agent end-to-end tests on Docker          | `mise run agent:e2e`                                                             |
@@ -286,6 +520,7 @@ To repeat one failing test, call its Go or frontend runner directly. This takes 
 | One frontend browser UI shard                         | `pnpm --dir frontend test:browser --project=ui --shard=1/3`                       |
 | Update browser visual references                       | `pnpm --dir frontend test:browser --project=ui --update-references`              |
 | Upgrade test                                           | `mise run backend:test-upgrade`                                                  |
+| Databasus recovery-cycle tests                         | `go -C backend test -count=1 -timeout 20m ./internal/modules/instancebackups/e2e/...` |
 | Filesystem tests                                       | `mise run test-filesystem`                                                       |
 | Browser end-to-end suite alone                         | `mise run e2e:browser`                                                           |
 | Its parts that need no Docker daemon                   | `mise run e2e:unit`                                                              |
@@ -294,16 +529,14 @@ To repeat one failing test, call its Go or frontend runner directly. This takes 
 | One backend remainder shard                            | See the race-enabled shard command below |
 | Review hook tests                                      | `python3 -m unittest discover -s .agent-hooks -p '*_test.py'`                    |
 
-The bundled PostgreSQL clients need the libedit shim on Fedora, and parallel test binaries collide on the Ryuk reaper name, so the full command that repeats a backend test is:
+Parallel test binaries collide on the name of the Ryuk reaper, the container Testcontainers starts to remove a test process's leftovers. The full command that repeats a backend test is therefore:
 
 ```sh
 cd backend
-source ../scripts/fedora.sh
-apply_libedit_shim
 TESTCONTAINERS_RYUK_DISABLED=true go test -count=1 -run 'TestName/scenario text' ./internal/modules/<module>/...
 ```
 
-To repeat one backend remainder shard with CI concurrency and race detection, prepare the Fedora shim as above, then run from the repository root:
+To repeat one backend remainder shard with CI concurrency and race detection, run from the repository root:
 
 ```sh
 packages=$(mise run --quiet backend:test-group-packages other-1-of-3)
@@ -311,10 +544,10 @@ pattern=$(mise run --quiet backend:test-group-tests other-1-of-3)
 TESTCONTAINERS_RYUK_DISABLED=true go -C backend test -race -p=8 -parallel=2 -count=1 -timeout 40m -run "$pattern" $packages
 ```
 
-Use `other-2-of-3` and `other-3-of-3` for the remaining selections. The provider root runs separately, without overlapping test work:
+Use `other-2-of-3` and `other-3-of-3` for the remaining selections. The same commands repeat a shard of another sharded group by its name, such as `patroni-2-of-6`. For a `cnpg` shard, use `-parallel=4`, as its CI runner does. For a `physical` shard, use `-p=2`, so only two PostgreSQL version packages run at once, as on its CI runner.
+
+The provider root runs separately, without overlapping test work:
 
 ```sh
 TESTCONTAINERS_RYUK_DISABLED=true go -C backend test -race -p=1 -parallel=1 -count=1 -timeout 40m ./internal/modules/storages/internal/providers
 ```
-
-The successful manual [CI run 42495867813](https://github.com/databasus/databasus/actions/runs/42495867813) took about 30 minutes before this partition. Its ARM backend remainder job took 19.5 minutes, browser UI 12.6 minutes, and lifecycle step 15.9 minutes. Initial estimates for the longest new parts are 6–9, 4–6 and 6–8 minutes respectively. These ranges are estimates, not acceptance thresholds. Splitting adds sixteen matrix legs overall and repeats setup; queue time can offset execution savings. Compare hosted queue and execution times separately. Local amd64 timing does not establish ARM performance.

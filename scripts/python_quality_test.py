@@ -93,7 +93,7 @@ class PythonQualityTest(unittest.TestCase):
 
     def run_hk(self, *arguments: str) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
-            ["hk", "check", "--check", *arguments],
+            ["hk", "check", "--check", "--step", "python-lint", *arguments],
             cwd=self.root,
             env=self.environment,
             capture_output=True,
@@ -209,7 +209,7 @@ class PythonQualityTest(unittest.TestCase):
         stash = self.git("stash", "list")
 
         completed_check = subprocess.run(
-            ["hk", "pre-commit"],
+            ["hk", "run", "pre-commit", "--step", "python-lint"],
             cwd=self.root,
             env=self.environment,
             capture_output=True,
@@ -219,6 +219,9 @@ class PythonQualityTest(unittest.TestCase):
         )
 
         self.assertNotEqual(completed_check.returncode, 0)
+        output = completed_check.stdout + completed_check.stderr
+        self.assertIn("broken.py", output)
+        self.assertNotIn("security:semgrep", output)
         self.assertEqual(source.read_text(), "def read_value() -> int:\n  return 43\n")
         self.assertEqual(other_source.read_text(), "VALUE = 1\n")
         self.assertEqual(self.git("show", ":broken.py"), staged_content)
@@ -272,7 +275,7 @@ class PythonQualityTest(unittest.TestCase):
             self.assertNotEqual(completed_check.returncode, 0)
             output = completed_check.stdout + completed_check.stderr
             self.assertIn("frontend lint failed", output)
-            self.assertIn("invalid-return-type", output)
+            self.assertIn("invalid-explicit-return", output)
 
     def test_passes_when_source_and_external_imports_are_typed(self) -> None:
         self.write_source(
@@ -305,7 +308,7 @@ class PythonQualityTest(unittest.TestCase):
 
         self.assertNotEqual(completed_check.returncode, 0)
         self.assertIn("would be reformatted", completed_check.stdout)
-        self.assertIn("invalid-return-type", completed_check.stdout)
+        self.assertIn("invalid-explicit-return", completed_check.stdout)
 
     def test_rejects_when_a_parameter_uses_any(self) -> None:
         self.write_source(
@@ -342,7 +345,7 @@ class PythonQualityTest(unittest.TestCase):
 
         self.assertNotEqual(completed_check.returncode, 0)
         self.assertIn("could not start ruff", completed_check.stderr)
-        self.assertIn("invalid-return-type", completed_check.stdout)
+        self.assertIn("invalid-explicit-return", completed_check.stdout)
 
     def test_skips_when_source_is_deleted_or_ignored(self) -> None:
         source = self.write_source("deleted.py", "invalid Python")

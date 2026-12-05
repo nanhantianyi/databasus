@@ -25,6 +25,10 @@ func (e *mysqlEngine) GetFileExtension() string {
 	return ".sql.zst"
 }
 
+func (e *mysqlEngine) IsDecompressedOnDownload() bool {
+	return false
+}
+
 func (e *mysqlEngine) OpenDumpSource(
 	ctx context.Context,
 	databaseID uuid.UUID,
@@ -44,6 +48,11 @@ func (e *mysqlEngine) OpenRestoreTarget(ctx context.Context, spec restoreTargetS
 	target, isOfEngine := spec.target.(MysqlRestoreTarget)
 	if !isOfEngine {
 		return nil, ErrTargetOfAnotherEngine
+	}
+
+	err := target.Settings.Validate()
+	if err != nil {
+		return nil, toInvalidTargetSettingError(err)
 	}
 
 	sourceSettings, err := e.databases.GetMysqlConnectionSettings(ctx, spec.sourceDatabaseID)
@@ -112,32 +121,32 @@ func openMysqlDumpSource(
 	return &mysqlDumpSource{
 		tunnel: tunnel,
 		spec: mysql_engine.DumpSpec{
-			Version:       connectionSettings.Version,
-			ExcludeTables: connectionSettings.ExcludeTables,
-			Privileges:    connectionSettings.Privileges,
-			Logger:        logger,
+			Version:        connectionSettings.Version,
+			TableSelection: connectionSettings.TableSelection,
+			Privileges:     connectionSettings.Privileges,
+			Logger:         logger,
 		},
 		logger: logger,
 	}, nil
 }
 
-func (s *mysqlDumpSource) GetRawSizeMb(ctx context.Context) (float64, bool) {
-	rawSizeMb, err := s.tunnel.GetSource().GetRawSizeMb(ctx, s.logger, s.spec.Version)
+func (s *mysqlDumpSource) GetSizeEstimate(ctx context.Context) SizeEstimate {
+	rawSizeMb, err := s.tunnel.GetSource().GetRawSizeMb(ctx, s.logger, s.spec.Version, s.spec.TableSelection)
 	if err != nil {
 		s.logger.WarnContext(ctx, "failed to fetch raw db size before backup", slog.Any("error", err))
 
-		return 0, false
+		return SizeEstimate{RawDbSizeMb: 0, LargestIndexSizesMb: nil}
 	}
 
-	return rawSizeMb, true
+	return SizeEstimate{RawDbSizeMb: rawSizeMb, LargestIndexSizesMb: nil}
 }
 
 func (s *mysqlDumpSource) GetTimescaleDBVersion(context.Context) string {
 	return ""
 }
 
-func (s *mysqlDumpSource) Dump(ctx context.Context, output io.Writer) error {
-	return s.tunnel.GetSource().Dump(ctx, s.spec, output)
+func (s *mysqlDumpSource) Dump(ctx context.Context, output io.Writer) (DumpResult, error) {
+	return getDumpResultUnmeasured(), s.tunnel.GetSource().Dump(ctx, s.spec, output)
 }
 
 func (s *mysqlDumpSource) Close() {

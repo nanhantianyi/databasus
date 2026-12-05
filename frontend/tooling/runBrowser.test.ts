@@ -10,11 +10,15 @@ const runFixture = async ({
   isInterrupt = false,
   architecture = process.arch,
   args = ['--project=ui'],
+  isCi = false,
+  processorCount = 4,
 }: {
   mode: string;
   isInterrupt?: boolean;
   architecture?: string;
   args?: string[];
+  isCi?: boolean;
+  processorCount?: number;
 }) => {
   const directory = await mkdtemp(join(tmpdir(), 'databasus-browser-fixture-'));
   const root = join(directory, 'frontend');
@@ -64,7 +68,7 @@ http.createServer((request,response)=>response.end()).listen(0,'127.0.0.1');
     const entry = join(directory, 'fixture.mjs');
     await writeFile(
       entry,
-      `import { runBrowser } from ${JSON.stringify(pathToFileURL(resolve('tooling/runBrowser.ts')).href)}; process.exitCode = await runBrowser({ frontendRoot: ${JSON.stringify(root)}, args: ${JSON.stringify(args)}, architecture: ${JSON.stringify(architecture)} });`,
+      `import { runBrowser } from ${JSON.stringify(pathToFileURL(resolve('tooling/runBrowser.ts')).href)}; process.exitCode = await runBrowser({ frontendRoot: ${JSON.stringify(root)}, args: ${JSON.stringify(args)}, architecture: ${JSON.stringify(architecture)}, isCi: ${JSON.stringify(isCi)}, processorCount: ${JSON.stringify(processorCount)} });`,
     );
 
     const child = spawn(process.execPath, [entry], {
@@ -213,6 +217,36 @@ describe('Browser runner resource ownership', () => {
   });
 });
 
+describe('Browser worker count', () => {
+  it('passes two workers to the owned browser container in CI', async () => {
+    const execution = await runFixture({ mode: 'success', isCi: true, processorCount: 32 });
+
+    expect(execution.exitCode).toBe(0);
+    expect(execution.output).toContain('BROWSER_WORKERS=2"');
+  });
+
+  it('passes half the host processors to the owned browser container locally', async () => {
+    const execution = await runFixture({ mode: 'success', processorCount: 32 });
+
+    expect(execution.exitCode).toBe(0);
+    expect(execution.output).toContain('BROWSER_WORKERS=16"');
+  });
+
+  it('passes more workers than CI on a host with more than four processors', async () => {
+    const execution = await runFixture({ mode: 'success', processorCount: 5 });
+
+    expect(execution.exitCode).toBe(0);
+    expect(execution.output).toContain('BROWSER_WORKERS=3"');
+  });
+
+  it('passes no fewer workers than CI on a small host', async () => {
+    const execution = await runFixture({ mode: 'success', processorCount: 2 });
+
+    expect(execution.exitCode).toBe(0);
+    expect(execution.output).toContain('BROWSER_WORKERS=2"');
+  });
+});
+
 describe('Browser shard selection', () => {
   it.each(['1/3', '2/3', '3/3'])('forwards %s to the owned browser container', async (shard) => {
     const execution = await runFixture({
@@ -244,6 +278,29 @@ describe('Browser shard selection', () => {
     await expect(
       runBrowser({ frontendRoot: '/missing-browser-fixture', args: ['--project=ui', ...options] }),
     ).rejects.toThrow(/Invalid browser shard|complete UI suite|Unsupported browser argument/);
+  });
+  it.each([
+    ['the complete suite', ['--project=ui']],
+    ['shard 1/3', ['--project=ui', '--shard=1/3']],
+  ])('runs the runner self-checks before %s', async (_, args) => {
+    const execution = await runFixture({ mode: 'success', args });
+
+    expect(execution.exitCode).toBe(0);
+    expect(execution.output).toContain('BROWSER_SELF_CHECKS=1');
+    expect(execution.output).toContain(
+      'node tooling/verifyBrowserShardExecution.ts && node tooling/browserInside.ts',
+    );
+  });
+  it.each(['2/3', '3/3'])('starts shard %s without the runner self-checks', async (shard) => {
+    const execution = await runFixture({
+      mode: 'success',
+      args: ['--project=ui', `--shard=${shard}`],
+    });
+
+    expect(execution.exitCode).toBe(0);
+    expect(execution.output).toContain('BROWSER_SELF_CHECKS=0');
+    expect(execution.output).not.toContain('verifyBrowserShardExecution');
+    expect(execution.output).toContain('node tooling/browserInside.ts');
   });
   it('preserves failures and cleanup for a shard', async () => {
     const failure = await runFixture({ mode: 'scenario', args: ['--project=ui', '--shard=2/3'] });

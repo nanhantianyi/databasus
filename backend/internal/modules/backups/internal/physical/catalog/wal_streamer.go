@@ -6,7 +6,7 @@ import (
 	"github.com/google/uuid"
 )
 
-// Sidecar row for the long-running WAL streamer. The PK is
+// Row for the long-running WAL streamer. The PK is
 // database_id (one streamer per database). Heartbeat > 90 s means the row is
 // stale and a later manager pass reclaims it; heartbeat alone answers
 // liveness, and runtime PG-slot semantics (active_pid != ours ⇒ refuse)
@@ -21,6 +21,7 @@ type WalStreamer struct {
 	// it, so a streamer that never gets as far as its first sample still shows how
 	// long it has been failing.
 	FailingSince *time.Time `gorm:"column:failing_since"`
+	ErrorReason  *string    `gorm:"column:error_reason"`
 }
 
 func (WalStreamer) TableName() string {

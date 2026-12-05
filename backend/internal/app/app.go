@@ -12,6 +12,7 @@ import (
 	"gorm.io/gorm"
 
 	"databasus-backend/internal/engines/clienttools"
+	sqliteengine "databasus-backend/internal/engines/sqlite"
 	"databasus-backend/internal/lib/audit"
 	"databasus-backend/internal/lib/background"
 	"databasus-backend/internal/lib/cache"
@@ -24,6 +25,7 @@ import (
 	"databasus-backend/internal/modules/backups"
 	"databasus-backend/internal/modules/databases"
 	"databasus-backend/internal/modules/healthcheck"
+	"databasus-backend/internal/modules/instancebackups"
 	"databasus-backend/internal/modules/notifiers"
 	"databasus-backend/internal/modules/storages"
 	"databasus-backend/internal/modules/telemetry"
@@ -32,9 +34,6 @@ import (
 	"databasus-backend/internal/modules/workspaces"
 	"databasus-backend/migrations"
 )
-
-const olderVersionRefusal = "Returning to an older Databasus version after an upgrade is not supported. " +
-	"Start the image of the newer version instead"
 
 type App struct {
 	usersModule        users.Module
@@ -45,6 +44,7 @@ type App struct {
 	backupsModule      backups.Module
 	verificationModule verification.Module
 	healthcheckModule  healthcheck.Module
+	instanceBackups    instancebackups.Module
 	environment        *Environment
 	db                 *gorm.DB
 	transactor         *database.Transactor
@@ -109,6 +109,13 @@ func New(ctx context.Context, environment *Environment) (*App, error) {
 	}
 
 	transactor := database.NewTransactor(db)
+
+	lifecycle, err := newStartupDeps(environment)
+	if err != nil {
+		closeDatabase(db)
+
+		return nil, err
+	}
 
 	masterKey, err := moveLegacyAndOpenMasterKey(ctx, crypto.Deps{
 		Transactor:          transactor,
@@ -211,37 +218,40 @@ func New(ctx context.Context, environment *Environment) (*App, error) {
 	})
 
 	databasesModule := databases.New(databases.Deps{
-		DB:             db,
-		Transactor:     transactor,
-		Logger:         appLogger,
-		AuditLog:       auditLog,
-		FieldEncryptor: fieldEncryptor,
-		ClientToolsDir: environment.ClientToolsDir,
-		Users:          usersModule,
-		Workspaces:     workspacesModule,
-		Notifiers:      notifiersModule,
+		DB:                 db,
+		Transactor:         transactor,
+		Logger:             appLogger,
+		AuditLog:           auditLog,
+		FieldEncryptor:     fieldEncryptor,
+		ClientToolsDir:     environment.ClientToolsDir,
+		SqliteReaderBuilds: sqliteengine.ReaderBuilds{Dir: environment.SqliteReaderBuildsDir},
+		Users:              usersModule,
+		Workspaces:         workspacesModule,
+		Notifiers:          notifiersModule,
 	})
 
 	shutdownBudget := shutdown.New(shutdown.Deps{Clock: clock.NewSystem()})
 	backupsModule := backups.New(backups.Deps{
-		ShutdownBudget:         shutdownBudget,
-		PhysicalExecutionClock: clock.NewSystem(),
-		DB:                     db,
-		Transactor:             transactor,
-		Logger:                 appLogger,
-		Clock:                  environment.Clock,
-		AuditLog:               auditLog,
-		MasterKey:              masterKey,
-		ClientToolsDir:         environment.ClientToolsDir,
-		TempDir:                environment.Config.TempFolder,
-		WalQueueDir:            filepath.Join(environment.Config.DataFolder, "wal-queue"),
-		WalStreamTimings:       environment.WalStreamTimings,
-		Cache:                  cacheStore,
-		Users:                  usersModule,
-		Workspaces:             workspacesModule,
-		Notifiers:              notifiersModule,
-		Storages:               storagesModule,
-		Databases:              databasesModule,
+		ShutdownBudget:              shutdownBudget,
+		PhysicalExecutionClock:      clock.NewSystem(),
+		DB:                          db,
+		Transactor:                  transactor,
+		Logger:                      appLogger,
+		Clock:                       environment.Clock,
+		AuditLog:                    auditLog,
+		MasterKey:                   masterKey,
+		ClientToolsDir:              environment.ClientToolsDir,
+		TempDir:                     environment.Config.TempFolder,
+		SqliteReaderBuilds:          sqliteengine.ReaderBuilds{Dir: environment.SqliteReaderBuildsDir},
+		WalQueueDir:                 filepath.Join(environment.Config.DataFolder, "wal-queue"),
+		WalStreamTimings:            environment.WalStreamTimings,
+		StorageWriteIncidentTimings: environment.StorageWriteIncidentTimings,
+		Cache:                       cacheStore,
+		Users:                       usersModule,
+		Workspaces:                  workspacesModule,
+		Notifiers:                   notifiersModule,
+		Storages:                    storagesModule,
+		Databases:                   databasesModule,
 	})
 	verificationModule := verification.New(
 		verification.Deps{
@@ -271,6 +281,28 @@ func New(ctx context.Context, environment *Environment) (*App, error) {
 		Notifiers:  notifiersModule,
 	})
 
+	instanceBackupsModule, err := instancebackups.New(instancebackups.Deps{
+		DB:                      db,
+		Transactor:              transactor,
+		Clock:                   environment.Clock,
+		AuditLog:                auditLog,
+		MasterKey:               masterKey,
+		Mailer:                  environment.Mailer,
+		Lifecycle:               lifecycle,
+		RebuildRequest:          environment.RebuildRequest,
+		MaxRecoveryArchiveBytes: environment.Config.RecoveryMaxArchiveBytes,
+		SpoolFolder:             environment.Config.InstanceBackupSpoolFolder,
+		Users:                   usersModule,
+		Workspaces:              workspacesModule,
+		Storages:                storagesModule,
+		Databases:               databasesModule,
+	})
+	if err != nil {
+		closeDatabase(db)
+
+		return nil, err
+	}
+
 	telemetryModule := telemetry.New(telemetry.Deps{
 		Users:        usersModule,
 		Databases:    databasesModule,
@@ -289,6 +321,7 @@ func New(ctx context.Context, environment *Environment) (*App, error) {
 	subscribeToWorkspaceDeleting(workspacesModule, databasesModule, notifiersModule, storagesModule)
 	subscribeToNotifierTransferring(notifiersModule, databasesModule)
 	subscribeToStorageTransferring(storagesModule, backupsModule)
+	subscribeToStorageDeleting(storagesModule, instanceBackupsModule)
 	subscribeToDatabaseEvents(databaseSubscriptions{
 		Databases:    databasesModule,
 		Backups:      backupsModule,
@@ -303,6 +336,7 @@ func New(ctx context.Context, environment *Environment) (*App, error) {
 	jobs = append(jobs, verificationModule.GetJobs()...)
 	jobs = append(jobs, healthcheckModule.GetJobs()...)
 	jobs = append(jobs, telemetryModule.GetJobs()...)
+	jobs = append(jobs, instanceBackupsModule.GetJobs()...)
 	runner := background.NewRunner(background.RunnerDeps{Logger: appLogger, Clock: environment.Clock}, jobs...)
 
 	return &App{
@@ -314,6 +348,7 @@ func New(ctx context.Context, environment *Environment) (*App, error) {
 		backupsModule:      backupsModule,
 		verificationModule: verificationModule,
 		healthcheckModule:  healthcheckModule,
+		instanceBackups:    instanceBackupsModule,
 		environment:        environment,
 		db:                 db,
 		transactor:         transactor,
@@ -333,7 +368,8 @@ func (a *App) StartModules(ctx context.Context) error {
 	if err := a.backupsModule.Start(ctx); err != nil {
 		return err
 	}
-	return nil
+
+	return a.instanceBackups.Start(ctx)
 }
 
 // WaitForBackupRuns returns once every backup run has written its outcome, or with ctx's error.
@@ -424,6 +460,32 @@ func (a *App) NewJobRunner(names []string) *background.Runner {
 
 func (a *App) GetPostgresqlLogicalVersions(ctx context.Context, databaseIDs []uuid.UUID) (map[uuid.UUID]string, error) {
 	return a.databasesModule.GetPostgresqlLogicalVersions(ctx, databaseIDs)
+}
+
+func (a *App) GetPostgresqlPhysicalVerificationSettings(
+	ctx context.Context,
+	databaseIDs []uuid.UUID,
+) (map[uuid.UUID]databases.PostgresqlPhysicalVerificationSettings, error) {
+	return a.databasesModule.GetPostgresqlPhysicalVerificationSettings(ctx, databaseIDs)
+}
+
+func (a *App) GetPhysicalRestoreSetEstimates(
+	ctx context.Context,
+	subjects []backups.PhysicalRestoreSetSubject,
+) ([]*backups.PhysicalRestoreSetEstimate, error) {
+	return a.backupsModule.GetPhysicalRestoreSetEstimates(ctx, subjects)
+}
+
+func (a *App) GetPhysicalWalSegmentTargetTime(
+	ctx context.Context,
+	segmentID uuid.UUID,
+) (backups.PhysicalWalSegmentTarget, bool, error) {
+	return a.backupsModule.GetPhysicalWalSegmentTargetTime(ctx, segmentID)
+}
+
+// SubscribeToPhysicalBackupCompleted adds a handler next to the ones the wiring subscribes.
+func (a *App) SubscribeToPhysicalBackupCompleted(handler backups.PhysicalBackupCompletedHandler) {
+	a.backupsModule.SubscribeToPhysicalBackupCompleted(handler)
 }
 
 func (a *App) GetLatestCompletedLogicalBackups(

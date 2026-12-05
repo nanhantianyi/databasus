@@ -1,17 +1,20 @@
-import { Loader } from '@mantine/core';
+import { Alert, Loader } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import { type PendingSignIn, userApi } from '@/entities/users';
-import { AuthNavbarComponent } from '@/pages/auth/ui/AuthNavbarComponent';
+import { isRestoredSignInExpected } from '@/entities/instance-backups';
+import { type PendingSignIn, type SignInAuthenticatorSetup, userApi } from '@/entities/users';
 import { RequestResetPasswordComponent } from '@/pages/auth/ui/RequestResetPasswordComponent';
 import { ResetPasswordComponent } from '@/pages/auth/ui/ResetPasswordComponent';
+import { SignInAuthenticatorCodeComponent } from '@/pages/auth/ui/SignInAuthenticatorCodeComponent';
+import { SignInAuthenticatorSetupComponent } from '@/pages/auth/ui/SignInAuthenticatorSetupComponent';
 import { SignInCodeComponent } from '@/pages/auth/ui/SignInCodeComponent';
 import { SignInComponent } from '@/pages/auth/ui/SignInComponent';
 import { SignUpComponent } from '@/pages/auth/ui/SignUpComponent';
 import { useSessionQuery } from '@/shared/api';
 import { beginAuthIntent, abandonAuthIntent } from '@/shared/auth';
 import { useScreenHeight } from '@/shared/hooks';
-import { LoadFailure } from '@/shared/ui';
+import { BrandNavbar, LoadFailure } from '@/shared/ui';
 
 export function AuthPage() {
   useEffect(() => {
@@ -24,20 +27,32 @@ export function AuthPage() {
   });
   const hasAnyUser = query.data ?? true;
   const [authMode, setAuthMode] = useState<
-    'signIn' | 'signUp' | 'requestReset' | 'resetPassword' | 'signInCode'
+    | 'signIn'
+    | 'signUp'
+    | 'requestReset'
+    | 'resetPassword'
+    | 'signInCode'
+    | 'signInAuthenticatorCode'
+    | 'signInAuthenticatorSetup'
   >('signIn');
   const [resetEmail, setResetEmail] = useState('');
   const [pendingSignIn, setPendingSignIn] = useState<PendingSignIn | undefined>(undefined);
+  const [authenticatorPendingSignInId, setAuthenticatorPendingSignInId] = useState<string>();
+  const [authenticatorSetup, setAuthenticatorSetup] = useState<SignInAuthenticatorSetup>();
   const isLoading = query.isPending;
   const failure = query.error ?? undefined;
 
   const returnToPasswordStep = () => {
     setPendingSignIn(undefined);
+    setAuthenticatorPendingSignInId(undefined);
+    setAuthenticatorSetup(undefined);
     setAuthMode('signIn');
   };
 
   const loadOptions = () => query.refetch();
   const screenHeight = useScreenHeight();
+  const { t } = useTranslation();
+  const [isRestoredSignIn] = useState(isRestoredSignInExpected);
   useEffect(() => {
     if (query.data !== undefined) setAuthMode(query.data ? 'signIn' : 'signUp');
   }, [query.data]);
@@ -56,7 +71,13 @@ export function AuthPage() {
       ) : (
         <div>
           <div>
-            <AuthNavbarComponent />
+            <BrandNavbar />
+
+            {isRestoredSignIn && (
+              <div className="mx-auto mt-6 max-w-md px-4">
+                <Alert color="accent" title={t('instanceRecovery.restoredSignIn')} />
+              </div>
+            )}
 
             <div className="mt-8 flex justify-center px-4 pb-8 sm:mt-[6vh]">
               {authMode === 'signUp' ? (
@@ -72,11 +93,31 @@ export function AuthPage() {
                     setPendingSignIn(newPendingSignIn);
                     setAuthMode('signInCode');
                   }}
+                  onAuthenticatorCodeRequired={(pendingSignInId) => {
+                    setAuthenticatorPendingSignInId(pendingSignInId);
+                    setAuthMode('signInAuthenticatorCode');
+                  }}
+                  onAuthenticatorSetupRequired={(setup) => {
+                    setAuthenticatorSetup(setup);
+                    setAuthMode('signInAuthenticatorSetup');
+                  }}
                 />
               ) : authMode === 'signInCode' && pendingSignIn ? (
                 <SignInCodeComponent
                   pendingSignIn={pendingSignIn}
                   onPendingSignInReplaced={setPendingSignIn}
+                  onPendingSignInLost={returnToPasswordStep}
+                  onSwitchToSignIn={returnToPasswordStep}
+                />
+              ) : authMode === 'signInAuthenticatorCode' && authenticatorPendingSignInId ? (
+                <SignInAuthenticatorCodeComponent
+                  pendingSignInId={authenticatorPendingSignInId}
+                  onPendingSignInLost={returnToPasswordStep}
+                  onSwitchToSignIn={returnToPasswordStep}
+                />
+              ) : authMode === 'signInAuthenticatorSetup' && authenticatorSetup ? (
+                <SignInAuthenticatorSetupComponent
+                  setup={authenticatorSetup}
                   onPendingSignInLost={returnToPasswordStep}
                   onSwitchToSignIn={returnToPasswordStep}
                 />

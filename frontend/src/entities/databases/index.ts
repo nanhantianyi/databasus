@@ -7,6 +7,7 @@ export {
   type MysqlSettings,
   type PostgresqlLogicalSettings,
   type PostgresqlPhysicalSettings,
+  type SqliteSettings,
 } from '@/entities/databases/model/ProviderDatabaseSettings';
 export {
   type DatabaseConnectionDraft,
@@ -31,13 +32,30 @@ export { sortUnavailableDatabasesFirst } from '@/entities/databases/model/sortUn
 export { PostgresSslMode } from '@/entities/databases/model/postgresql/PostgresSslMode';
 export { POSTGRES_SSL_MODE_LABEL_KEYS } from '@/entities/databases/model/postgresql/PostgresSslModeLabelKeys';
 export { quotePostgresqlIdentifier } from '@/entities/databases/model/postgresql/quotePostgresqlIdentifier';
+export {
+  type ManagedPostgresqlProvider,
+  MANAGED_POSTGRESQL_PROVIDERS,
+} from '@/entities/databases/model/postgresql/ManagedPostgresqlProvider';
+export { getManagedPostgresqlProviderFromHost } from '@/entities/databases/model/postgresql/getManagedPostgresqlProviderFromHost';
 export { POSTGRESQL_SHORT_NAME } from '@/entities/databases/model/postgresql/postgresqlShortName';
 export { PhysicalDatabaseBackupType } from '@/entities/databases/model/postgresql/physical/PhysicalDatabaseBackupType';
 export { PHYSICAL_DATABASE_BACKUP_TYPE_LABEL_KEYS } from '@/entities/databases/model/postgresql/physical/PhysicalDatabaseBackupTypeLabelKeys';
-export { ConnectionErrorCode } from '@/entities/databases/model/postgresql/physical/ConnectionErrorCode';
-export { physicalConnectionErrorContent } from '@/entities/databases/model/postgresql/physical/physicalConnectionErrorContent';
+export { ConnectionErrorCode } from '@/entities/databases/model/postgresql/ConnectionErrorCode';
+export {
+  isPostgresqlConnectionErrorCode,
+  postgresqlConnectionErrorContent,
+} from '@/entities/databases/model/postgresql/postgresqlConnectionErrorContent';
+export {
+  type SqliteConnectionFailure,
+  isSqliteConnectionFailure,
+  sqliteConnectionFailureContent,
+} from '@/entities/databases/model/sqlite/sqliteConnectionFailureContent';
+export { applyLimitedUserCredentials } from '@/entities/databases/model/applyLimitedUserCredentials';
 export { type SshTunnelSettings } from '@/entities/databases/model/sshtunnel/SshTunnelSettings';
+export { type SshConnectionSettings } from '@/entities/databases/model/sshtunnel/SshConnectionSettings';
 export { SshTunnelAuthType } from '@/entities/databases/model/sshtunnel/SshTunnelAuthType';
+export { createEmptySshConnectionSettings } from '@/entities/databases/model/sshtunnel/createEmptySshConnectionSettings';
+export { toEnabledSshTunnel } from '@/entities/databases/model/sshtunnel/toEnabledSshTunnel';
 export {
   DEFAULT_SSH_PORT,
   createEmptySshTunnelSettings,
@@ -48,7 +66,10 @@ export { hasStoredSshTunnelSecretsForAuthType } from '@/entities/databases/model
 export { disableSrvWhenTunneled } from '@/entities/databases/model/mongodb/disableSrvWhenTunneled';
 export { MongodbConnectionStringParser } from '@/entities/databases/model/mongodb/MongodbConnectionStringParser';
 export { MySqlCompatibleConnectionStringParser } from '@/entities/databases/model/mysql/MySqlCompatibleConnectionStringParser';
-export { PostgresqlConnectionStringParser } from '@/entities/databases/model/postgresql/PostgresqlConnectionStringParser';
+export {
+  PostgresqlConnectionStringParser,
+  type ParseResult as PostgresqlConnectionStringParseResult,
+} from '@/entities/databases/model/postgresql/PostgresqlConnectionStringParser';
 export { HEALTH_STATUS_LABEL_KEYS } from '@/entities/databases/model/HealthStatusLabelKeys';
 export { DATABASE_TYPE_LABEL_KEYS } from '@/entities/databases/model/DatabaseTypeLabelKeys';
 export { SSH_TUNNEL_AUTH_TYPE_LABEL_KEYS } from '@/entities/databases/model/sshtunnel/SshTunnelAuthTypeLabelKeys';

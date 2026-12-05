@@ -18,7 +18,10 @@ const owner: User = {
   name: 'Owner',
   role: 'MEMBER',
   status: 'ACTIVE',
+  isRootAdmin: false,
   createdAt: '2026-10-01T10:00:00Z',
+  authenticatorAppConnectedAt: null,
+  unusedRecoveryCodeCount: null,
 };
 
 const selectedWorkspace: Workspace = {

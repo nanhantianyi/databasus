@@ -8,14 +8,14 @@ import {
   toLogicalBackupConfigInput,
   toPhysicalBackupConfigInput,
 } from '@/entities/backup-configs';
-import { type Database, DatabaseType, databaseApi } from '@/entities/databases';
+import { type Database, DatabaseType, databaseApi, isPostgresType } from '@/entities/databases';
 import { EditLogicalBackupConfigSection } from '@/pages/databases/backup-config/ui/EditLogicalBackupConfigSection';
 import { EditPhysicalBackupConfigSection } from '@/pages/databases/backup-config/ui/EditPhysicalBackupConfigSection';
 import { ShowLogicalBackupConfigComponent } from '@/pages/databases/backup-config/ui/ShowLogicalBackupConfigComponent';
 import { ShowPhysicalBackupConfigComponent } from '@/pages/databases/backup-config/ui/ShowPhysicalBackupConfigComponent';
 import { StorageCleanupNotice } from '@/pages/databases/backup-config/ui/StorageCleanupNotice';
-import { useBackupCleanup } from '@/pages/databases/backup-config/ui/useBackupCleanup';
 import { useBackupConfigLoad } from '@/pages/databases/backup-config/ui/useBackupConfigLoad';
+import { useBackupStorageProgress } from '@/pages/databases/backup-config/ui/useBackupStorageProgress';
 import {
   EditHealthcheckConfigComponent,
   ShowHealthcheckConfigComponent,
@@ -225,15 +225,16 @@ export const DatabaseConfigComponent = ({
       });
   };
 
-  const { cleanup, cleanupError, retryCleanup } = useBackupCleanup({
-    databaseId: database.id,
-    workspaceId: database.workspaceId,
-    initial: backupConfig?.cleanup,
-    revision: backupConfigRevision,
-  });
+  const { cleanup, storages, completedBackupCount, progressError, retryProgress } =
+    useBackupStorageProgress({
+      databaseId: database.id,
+      workspaceId: database.workspaceId,
+      initial: backupConfig,
+      revision: backupConfigRevision,
+    });
 
   const isPhysicalDatabase = database.settings.type === DatabaseType.POSTGRES_PHYSICAL;
-  const isLogicalDatabase = database.settings.type === DatabaseType.POSTGRES_LOGICAL;
+  const isVerifiableDatabase = isPostgresType(database.settings.type);
   const isSectionEditable = isCanManageDBs && editingSection === undefined;
   const isNameUnsaved = nameDraft !== database.name;
   const physicalBackupConfig =
@@ -379,8 +380,8 @@ export const DatabaseConfigComponent = ({
                 storageCleanupNotice={
                   <StorageCleanupNotice
                     cleanup={cleanup}
-                    error={cleanupError}
-                    onRetry={retryCleanup}
+                    error={progressError}
+                    onRetry={retryProgress}
                   />
                 }
               />
@@ -393,8 +394,8 @@ export const DatabaseConfigComponent = ({
                 storageCleanupNotice={
                   <StorageCleanupNotice
                     cleanup={cleanup}
-                    error={cleanupError}
-                    onRetry={retryCleanup}
+                    error={progressError}
+                    onRetry={retryProgress}
                   />
                 }
               />
@@ -404,16 +405,20 @@ export const DatabaseConfigComponent = ({
               database={database}
               backupConfig={physicalBackupConfig}
               cleanup={cleanup}
-              cleanupError={cleanupError}
-              onRetryCleanup={retryCleanup}
+              storages={storages}
+              completedBackupCount={completedBackupCount}
+              progressError={progressError}
+              onRetryProgress={retryProgress}
             />
           ) : logicalBackupConfig ? (
             <ShowLogicalBackupConfigComponent
               database={database}
               backupConfig={logicalBackupConfig}
               cleanup={cleanup}
-              cleanupError={cleanupError}
-              onRetryCleanup={retryCleanup}
+              storages={storages}
+              completedBackupCount={completedBackupCount}
+              progressError={progressError}
+              onRetryProgress={retryProgress}
             />
           ) : (
             backupConfigError === undefined && <Loader role="status" />
@@ -434,14 +439,22 @@ export const DatabaseConfigComponent = ({
           )}
         </DatabaseSettingsSection>
 
-        {isLogicalDatabase && (
+        {isVerifiableDatabase && (
           <DatabaseSettingsSection
             title={t('databases.config.sections.restoreVerification')}
             isEditable={isSectionEditable}
             onEdit={() => startEdit('verification')}
           >
             {editingSection === 'verification' ? (
-              <EditVerificationConfigComponent databaseId={database.id} onClose={closeSection} />
+              <EditVerificationConfigComponent
+                databaseId={database.id}
+                physicalBackupType={
+                  database.settings.type === DatabaseType.POSTGRES_PHYSICAL
+                    ? database.settings.backupType
+                    : undefined
+                }
+                onClose={closeSection}
+              />
             ) : (
               <ShowVerificationConfigComponent databaseId={database.id} />
             )}
@@ -545,7 +558,7 @@ export const DatabaseConfigComponent = ({
       {isShowTransferDialog && (
         <DatabaseTransferDialogComponent
           database={database}
-          currentStorageId={backupConfig?.storageId ?? undefined}
+          currentStorageIds={backupConfig?.storages.map((storage) => storage.storageId) ?? []}
           onClose={() => setIsShowTransferDialog(false)}
           onTransferred={() => {
             if (isActive()) setIsShowTransferDialog(false);

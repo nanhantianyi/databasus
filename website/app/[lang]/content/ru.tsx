@@ -5,6 +5,37 @@ import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl, getLocalizedHref } 
 import HeroStatsComponent from "@/app/components/HeroStatsComponent";
 import InstallationComponent from "@/app/components/InstallationComponent";
 import LiteYouTubeEmbed from "@/app/components/LiteYouTubeEmbed";
+import BackupRecoveryComponent, {
+  type BackupRecoveryLabels,
+} from "@/app/components/BackupRecoveryComponent";
+
+const BACKUP_RECOVERY_LABELS: BackupRecoveryLabels = {
+  cloudTitle: "Облако #{number}",
+  providerExample: "например, {provider}",
+  steps: {
+    backupCopy: "Бекапы уходят в оба облака",
+    outage: "Сбой: облако упало",
+    namedOutage: "Сбой: облако #{number} недоступно",
+    newServer: "Новый сервер в другом облаке",
+    namedNewServer: "Новый сервер в облаке #{number}",
+    databasusRestore: "Databasus восстанавливается из бекапа",
+    databaseRestore: "Databasus восстанавливает базу",
+  },
+  regions: { america: "Америка", europe: "Европа" },
+  stage: {
+    backupsIn: "Бекапы в {storage}",
+    databasusServer: "Сервер Databasus (VM)",
+    databaseServer: "Сервер базы данных",
+    yourDatabase: "ваша база",
+    lost: "потеряно",
+    newServer: "новый сервер",
+    databasusIsBack: "Databasus вернулся",
+    newDatabase: "новая база",
+    databaseIsBack: "все данные на месте",
+    unavailable: "недоступно",
+    backOnline: "снова работает",
+  },
+};
 
 export const metadata: Metadata = {
   title: "Резервное копирование PostgreSQL | Databasus",
@@ -87,9 +118,9 @@ export default function Index() {
               "Мониторинг состояния баз данных",
               "Self-hosted развертывание через Docker",
               "Open source и бесплатно",
-              "Поддержка PostgreSQL 12-18",
+              "Поддержка PostgreSQL 12-19",
               "Сжатие бекапов и шифрование AES-256-GCM",
-              "Поддержка PostgreSQL, MySQL, MariaDB и MongoDB",
+              "Поддержка PostgreSQL, MySQL, MariaDB, MongoDB и SQLite",
               "Политики хранения: по сроку, по количеству, GFS и по объему",
               "Point-in-Time Recovery (PITR) с архивированием WAL",
               "Проверка восстановления: автоматическое тестовое восстановление в реальных Docker-контейнерах с базой данных",
@@ -179,7 +210,7 @@ export default function Index() {
                 name: "Как Databasus обеспечивает безопасность?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus обеспечивает безопасность на трех уровнях: (1) шифрование чувствительных данных — все пароли, токены и учетные данные шифруются AES-256-GCM и хранятся отдельно от базы данных; (2) шифрование бекапов — каждый файл бекапа шифруется уникальным ключом, выведенным из мастер-ключа, ID бекапа и случайной соли, так что без вашего ключа бекапы бесполезны, даже если кто-то получит доступ к хранилищу; (3) доступ к базе только на чтение — Databasus требует лишь права SELECT и тщательно проверяет отсутствие прав на запись, что защищает данные от порчи даже при компрометации инструмента. Сам вход тоже можно закрыть вторым фактором: когда он включен, после верного пароля на почту аккаунта приходит шестизначный код, а вход через Google или GitHub по-прежнему опирается на проверки самих провайдеров. Перед каждым релизом автоматические проверки сканируют код, зависимости, секреты и образы контейнеров. Тесты проходят полный цикл создания бекапа и восстановления на настоящих контейнерах PostgreSQL, MySQL, MariaDB и MongoDB. Публикация начинается только после успешных обязательных проверок. Их дополняют регулярные аудиты Codex Security от OpenAI, которые проводятся отдельно от проверок релиза. Все операции выполняются в контейнерах под вашим контролем на ваших серверах, и поскольку это open source, ваша команда безопасности может проверить каждую строку кода до развертывания.",
+                  text: "Databasus обеспечивает безопасность на трех уровнях: (1) шифрование чувствительных данных — все пароли, токены и учетные данные шифруются AES-256-GCM и хранятся отдельно от базы данных; (2) шифрование бекапов — каждый файл бекапа шифруется уникальным ключом, выведенным из мастер-ключа, ID бекапа и случайной соли, так что без вашего ключа бекапы бесполезны, даже если кто-то получит доступ к хранилищу; (3) доступ к базе только на чтение — Databasus требует лишь права SELECT и тщательно проверяет отсутствие прав на запись, что защищает данные от порчи даже при компрометации инструмента. Для входа можно включить двухфакторную аутентификацию: код из письма или код из приложения-аутентификатора (TOTP). Перед каждым релизом автоматические проверки сканируют код, зависимости, секреты и образы контейнеров. Тесты проходят полный цикл создания бекапа и восстановления на настоящих контейнерах PostgreSQL, MySQL, MariaDB и MongoDB. Публикация начинается только после успешных обязательных проверок. Кроме того, Databasus регулярно проверяется пентестерами и AI-инструментами безопасности отдельно от проверок релиза. Все операции выполняются в контейнерах под вашим контролем на ваших серверах, и поскольку это open source, ваша команда безопасности может проверить каждую строку кода до развертывания.",
                 },
               },
               {
@@ -203,15 +234,15 @@ export default function Index() {
                 name: "Какие базы данных поддерживает Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus поддерживает PostgreSQL, MySQL, MariaDB и MongoDB. При этом изначально Databasus создавался именно для PostgreSQL и сохраняет на нем основной фокус — со стопроцентной поддержкой и максимальной эффективностью бекапов PostgreSQL. MySQL, MariaDB и MongoDB поддерживаются, но приоритетом остается PostgreSQL: самые проработанные возможности и активная разработка именно там. Например, Databasus нативно поддерживает физические и WAL-бекапы для аварийного восстановления PostgreSQL. По сути Databasus — это инструмент резервного копирования PostgreSQL, а остальные СУБД идут бонусом.",
+                  text: "Databasus поддерживает PostgreSQL, MySQL, MariaDB, MongoDB и SQLite. При этом изначально Databasus создавался именно для PostgreSQL и сохраняет на нем основной фокус — со стопроцентной поддержкой и максимальной эффективностью бекапов PostgreSQL. MySQL, MariaDB, MongoDB и SQLite поддерживаются, но приоритетом остается PostgreSQL: самые проработанные возможности и активная разработка именно там. Например, Databasus нативно поддерживает физические и WAL-бекапы для аварийного восстановления PostgreSQL. По сути Databasus — это инструмент резервного копирования PostgreSQL, а остальные СУБД идут бонусом.",
                 },
               },
               {
                 "@type": "Question",
-                name: "Насколько широко используется Databasus?",
+                name: "Насколько распространен Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Сегодня Databasus — самый распространенный open source инструмент резервного копирования PostgreSQL. На 17 июня 2026 года его скачали из Docker больше 1 800 000 раз — DBA, DevOps-инженеры, разработчики и команды по всему миру. У проекта 8 500+ звезд на GitHub: больше, чем у pgBackRest (~4 200 звезд, существует с 2014 года) и WAL-G (~4 100 звезд, с 2017 года). Databasus вышел в 2025 году и обогнал оба проекта за первый же год.",
+                  text: "У Databasus более 2,6 миллиона скачиваний Docker и 9,2 тысячи звезд на GitHub. Для сравнения: у pgBackRest около 4,5 тысячи звезд, у WAL-G — около 4,3 тысячи, у Barman — около 3,3 тысячи, что делает Databasus самым популярным инструментом резервного копирования баз данных на GitHub.",
                 },
               },
               {
@@ -219,7 +250,7 @@ export default function Index() {
                 name: "Какие типы бекапов поддерживает Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus поддерживает физические, полные, инкрементальные, WAL и логические бекапы. Физический бекап — это копия всего кластера базы данных на уровне файлов: для больших объемов данных он быстрее логических дампов и при копировании, и при восстановлении, а построен он на нативном механизме бекапов PostgreSQL 17, то есть мы опираемся на проверенный инструментарий самого PostgreSQL вместо того, чтобы изобретать свой. Полный бекап — это самодостаточная копия кластера, основа, с которой начинается каждая цепочка бекапов. Инкрементальный бекап хранит только изменения с прошлого бекапа, поэтому бекапы остаются маленькими и быстрыми. Потоковая передача WAL непрерывно захватывает поток записи базы, обеспечивая Point-in-Time Recovery (PITR) для аварийного восстановления с почти нулевой потерей данных. Логический бекап — нативный дамп базы в бинарном формате конкретного движка, сжимаемый и передаваемый в хранилище потоком без промежуточных файлов. Все эти бекапы могут работать через SSH-туннель, если вам нельзя открывать публичные подключения — базу вообще не нужно выставлять наружу. SSH-туннелирование встроено.",
+                  text: "Databasus поддерживает физические, полные, инкрементальные, WAL и логические бекапы. Физический бекап — это копия всего кластера базы данных на уровне файлов: для больших объемов данных он быстрее логических дампов и при копировании, и при восстановлении, а построен он на нативном механизме бекапов PostgreSQL 17, то есть мы опираемся на проверенный инструментарий самого PostgreSQL вместо того, чтобы изобретать свой. Полный бекап — это самодостаточная копия кластера, основа, с которой начинается каждая цепочка бекапов. Инкрементальный бекап хранит только изменения с прошлого бекапа, поэтому бекапы остаются маленькими и быстрыми. Потоковая передача WAL непрерывно захватывает поток записи базы, обеспечивая Point-in-Time Recovery (PITR) для аварийного восстановления с почти нулевой потерей данных. Высокая доступность (HA): поддерживает смену timeline после переключения primary в кластерах Patroni и CloudNativePG (CNPG) без разрывов: WAL и цепочка инкрементальных бекапов продолжаются на новом timeline. Логический бекап — нативный дамп базы в бинарном формате конкретного движка, сжимаемый и передаваемый в хранилище потоком без промежуточных файлов. Все эти бекапы могут работать через SSH-туннель, если вам нельзя открывать публичные подключения — базу вообще не нужно выставлять наружу. SSH-туннелирование встроено.",
                 },
               },
               {
@@ -236,6 +267,14 @@ export default function Index() {
                 acceptedAnswer: {
                   "@type": "Answer",
                   text: "AI помогает нам разрабатывать Databasus по установленным инженерным правилам. Люди задают направление и принимают окончательные решения. Перед включением изменений человек читает каждую строку кода. Независимые агенты проверяют корректность, архитектуру, тесты и документацию в отдельных сессиях с доступом только для чтения. Их работу дополняют строгий линтинг и тесты с настоящими базами данных. Обязательные проверки CI должны пройти до релиза.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Как бекапится сам Databasus?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Databasus бекапит себя из коробки. Он сохраняет копию своей внутренней базы (аккаунты, настройки, зашифрованные доступы к вашим базам, хранилищам и каналам уведомлений, расписания и каталог бекапов) в те же хранилища, что и бекапы ваших баз. Новая инсталляция защищена без всякой настройки, так что думать, как отдельно бекапить сам Databasus, не придется. Копия зашифрована мастер-ключом, поэтому ее безопасно хранить рядом с остальными бекапами. Сам мастер-ключ сохраните отдельно: Databasus предложит скачать его при первом входе. Если сервер с Databasus пропадет, поднимите новый, и Databasus восстановится из своего бекапа с вашим мастер-ключом.",
                 },
               },
             ],
@@ -339,29 +378,6 @@ export default function Index() {
                 loading="eager"
                 fetchPriority="high"
               />
-            </div>
-          </div>
-
-          <div className="mt-10 md:mt-15 mb-12 md:mb-20 flex justify-center px-4 md:px-0">
-            <div className="flex flex-col md:flex-row items-center">
-              <img
-                className="h-[45px] md:h-[55px]"
-                src="/images/index/ais.svg"
-                alt="Поддержка open source программ Anthropic и OpenAI"
-              />
-
-              <div className="flex justify-center text-base md:text-xl mt-4 md:mt-0 md:ml-10">
-                <div className="max-w-[370px] text-gray-400 text-center md:text-left">
-                  Проект поддержан open source программами Anthropic и OpenAI.{" "}
-                  <a
-                    href="/ru/faq#oss-programs"
-                    target="_blank"
-                    className="text-blue-500 hover:text-blue-600 font-medium"
-                  >
-                    Подробнее&nbsp;→
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -770,7 +786,7 @@ export default function Index() {
       </section>
 
       {/* VIDEO SECTION */}
-      <section className="pb-12 md:pb-20 px-4 md:px-6 lg:px-0" id="how-to-use">
+      <section className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0" id="how-to-use">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
             {/* Left side: Info */}
@@ -824,10 +840,8 @@ export default function Index() {
         </div>
       </section>
 
-      <div className="border-b border-[#ffffff20] max-w-[calc(100%-2rem)] md:max-w-[calc(100%-3rem)] lg:max-w-[1000px] 2xl:max-w-[1200px] mx-auto" />
-
       {/* Databases section */}
-      <section className="pt-12 md:pt-20 px-4 md:px-6 lg:px-0">
+      <section className="px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -839,16 +853,16 @@ export default function Index() {
             </h2>
 
             <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-[550px] mx-auto">
-              Databasus умеет бекапить и восстанавливать PostgreSQL, MySQL,
-              MariaDB и MongoDB — все одним инструментом. Основной фокус —
-              PostgreSQL, остальные базы идут бонусом
+              Databasus умеет бекапить PostgreSQL, MySQL, MariaDB, MongoDB и
+              SQLite — все одним инструментом. Основной фокус — PostgreSQL,
+              остальные базы идут бонусом
             </p>
           </div>
 
           {/* Databases list */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-[#ffffff20] rounded-xl">
             {/* PostgreSQL */}
-            <div className="border-b md:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -866,12 +880,23 @@ export default function Index() {
 
               <p className="text-gray-400 text-sm md:text-base text-center mb-4">
                 PostgreSQL — основная база данных Databasus. Поддерживаются все
-                версии с 12 по 18
+                версии с 12 по 19
+              </p>
+
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                Облачный PostgreSQL тоже поддерживается, включая{" "}
+                <a href={getLocalizedHref("ru", "faq/neon")} className="text-blue-500 hover:text-blue-600">
+                  Neon
+                </a>{" "}
+                и{" "}
+                <a href={getLocalizedHref("ru", "faq/supabase")} className="text-blue-500 hover:text-blue-600">
+                  Supabase
+                </a>
               </p>
             </div>
 
             {/* MySQL */}
-            <div className="border-b lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -903,7 +928,7 @@ export default function Index() {
             </div>
 
             {/* MariaDB */}
-            <div className="border-b md:border-r lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -935,7 +960,7 @@ export default function Index() {
             </div>
 
             {/* MongoDB */}
-            <div className="p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -966,12 +991,45 @@ export default function Index() {
                 </a>
               </div>
             </div>
+
+            {/* SQLite */}
+            <div className="md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+              <div className="flex items-center justify-center mb-4 md:mb-6">
+                <div className="text-5xl md:text-6xl">
+                  <img
+                    src="/images/index/database-sqlite.svg"
+                    alt="SQLite"
+                    className="w-[75px] h-[75px]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+
+              <h3 className="text-lg md:text-xl 2xl:text-2xl font-bold mb-3 md:mb-4 text-center">
+                SQLite
+              </h3>
+
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                SQLite — самая распространенная база данных в мире. Бекапьте
+                базы ваших приложений прямо на их сервере, ничего туда не
+                устанавливая
+              </p>
+
+              <div className="text-center mt-auto">
+                <a
+                  href="/ru/sqlite-backup"
+                  className="text-blue-500 hover:text-blue-600 font-medium text-sm md:text-base"
+                >
+                  Подробнее →
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* PROCESS SECTION */}
-      <section className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section className="py-16 md:py-48 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1080,6 +1138,9 @@ export default function Index() {
                     NAS, FTP и других сервисах
                   </p>
                   <p>
+                    Бекапы можно отправлять сразу в несколько хранилищ и соблюдать правило 3-2-1-1-0: три копии на двух разных носителях, одна вне площадки, одна неизменяемая и ноль ошибок, что подтверждает проверка восстановления
+                  </p>
+                  <p>
                     Учитывайте, что в хранилище должно быть достаточно места
                   </p>
                 </div>
@@ -1155,6 +1216,37 @@ export default function Index() {
         </div>
       </section>
 
+      {/* RECOVERY SECTION */}
+      <section id="recovery" className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0">
+        <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
+          <div className="text-center">
+            <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
+              <span className="text-sm font-medium">Аварийное восстановление</span>
+            </div>
+
+            <h2 className="text-3xl md:text-4xl lg:text-[40px] font-bold mb-4 md:mb-6 text-balance">
+              Резервные копии можно восстановить, даже если уничтожены сервер или целое облако
+            </h2>
+
+            <p className="text-sm sm:text-lg text-gray-200 max-w-[720px] mx-auto">
+              Databasus бекапит не только ваши базы,{" "}
+              <a
+                href={`${getLocalizedHref("ru", "faq")}#backup-databasus`}
+                className="text-blue-400 hover:text-blue-600"
+              >
+                но и самого себя
+              </a>
+              .{" "}
+              Чтобы пережить потерю сервера с Databasus, хватит одного хранилища вне него. Если хранить копии еще и в других облаках и регионах, не страшна потеря даже целого облака
+            </p>
+          </div>
+
+          <div className="mt-8 md:mt-12">
+            <BackupRecoveryComponent labels={BACKUP_RECOVERY_LABELS} />
+          </div>
+        </div>
+      </section>
+
       {/* INSTALLATION SECTION */}
       <section id="installation" className="px-4 md:px-6 lg:px-0">
         <div className="max-w-[1000px] 2xl:max-w-[1200px] mx-auto border border-[#ffffff20] rounded-xl py-10 md:py-20 px-4 md:px-6">
@@ -1182,7 +1274,7 @@ export default function Index() {
       </section>
 
       {/* FAQ SECTION */}
-      <section id="faq" className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section id="faq" className="pt-16 md:pt-48 pb-12 md:pb-20 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-8 md:mb-12">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1236,18 +1328,14 @@ export default function Index() {
                   защищает данные от порчи даже при компрометации инструмента.
                   <br />
                   <br />
-                  Сам вход тоже можно закрыть вторым фактором: когда он включен,
-                  после верного пароля на почту аккаунта приходит шестизначный
-                  код, а вход через Google или GitHub по-прежнему опирается на
-                  проверки самих провайдеров.
+                  Для входа можно включить двухфакторную аутентификацию: код из письма или код из приложения-аутентификатора (TOTP).
                   <br />
                   <br />
                   Перед каждым релизом автоматические проверки сканируют код, зависимости,
                   секреты и образы контейнеров. Тесты проходят полный цикл создания бекапа и
                   восстановления на настоящих контейнерах PostgreSQL, MySQL, MariaDB и
                   MongoDB. Публикация начинается только после успешных обязательных проверок.
-                  Их дополняют регулярные аудиты Codex Security от OpenAI, которые проводятся
-                  отдельно от проверок релиза.
+                  Кроме того, Databasus регулярно проверяется пентестерами и AI-инструментами безопасности отдельно от проверок релиза.
                   <br />
                   <br />
                   Весь конвейер описан в разделе{" "}
@@ -1277,32 +1365,52 @@ export default function Index() {
             />
             <FaqItem
               number="5"
-              question="Как настроить и запустить первый бекап в Databasus?"
+              question="Как бекапится сам Databasus?"
               answer={
                 <>
-                  Чтобы сделать первый бекап, войдите в панель, нажмите New
-                  Backup и выберите интервал — каждый час, день, неделю, месяц
-                  или cron. Затем укажите точное время запуска (например, 02:30
-                  — часы минимальной нагрузки).
+                  Databasus бекапит себя из коробки. Он сохраняет копию своей внутренней базы (аккаунты, настройки, зашифрованные доступы к вашим базам, хранилищам и каналам уведомлений, расписания и каталог бекапов) в те же хранилища, что и бекапы ваших баз. Новая инсталляция защищена без всякой настройки, так что думать, как отдельно бекапить сам Databasus, не придется.
                   <br />
                   <br />
-                  Дальше введите хост PostgreSQL, порт, имя базы, учетные данные
-                  и настройки SSL. Выберите, куда отправлять архив (локальный
-                  путь, бакет S3, Azure Blob Storage, FTP и так далее).{" "}
-                  <br />
-                  <br />
-                  При необходимости добавьте каналы уведомлений — почту, Slack,
-                  Telegram или вебхук — и нажмите Save. Databasus сразу проверит
-                  подключение, включит расписание, сделает первый бекап и
-                  пришлет статус. Из готового бекапа восстановиться можно в один
-                  клик.
+                  Копия зашифрована мастер-ключом, поэтому ее безопасно хранить рядом с остальными бекапами. Сам мастер-ключ сохраните отдельно: Databasus предложит скачать его при первом входе. Если сервер с Databasus пропадет, поднимите новый, и Databasus восстановится из своего бекапа с вашим мастер-ключом.{" "}
+                  Подробнее:{" "}
+                  <a
+                    href={`${getLocalizedHref("ru", "faq")}#backup-databasus`}
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    как бекапить и восстанавливать Databasus
+                  </a>
+                  .
                 </>
               }
             />
             <FaqItem
               number="6"
-              question="Насколько широко используется Databasus?"
-              answer="Сегодня Databasus — самый распространенный open source инструмент резервного копирования PostgreSQL. На 17 июня 2026 года его скачали из Docker больше 1 800 000 раз — DBA, DevOps-инженеры, разработчики и команды по всему миру. У проекта 8 500+ звезд на GitHub: больше, чем у pgBackRest (~4 200 звезд, существует с 2014 года) и WAL-G (~4 100 звезд, с 2017 года). Databasus вышел в 2025 году и обогнал оба проекта за первый же год."
+              question="Насколько распространен Databasus?"
+              answer={
+                <>
+                  У Databasus более 2,6 миллиона скачиваний Docker и 9,2 тысячи звезд на GitHub. Для сравнения: у pgBackRest около 4,5 тысячи звезд, у WAL-G — около 4,3 тысячи, у Barman — около 3,3 тысячи, что делает Databasus самым популярным инструментом резервного копирования баз данных на GitHub.
+                  <br />
+                  <br />
+                  Он принят в open source программы Anthropic и OpenAI как
+                  критически важный проект. Сегодня Databasus используют
+                  компании, команды и DevOps-инженеры, а за проектом стоит
+                  большое активное сообщество.
+                  <br />
+                  <br />
+                  Databasus разрабатывается и используется с 2023 года, а как
+                  open source широко разошелся с начала 2025-го. Он давно живет
+                  в реальном продакшене и обкатан на множестве граничных
+                  случаев. Важно и то, что Databasus не придумывает собственных
+                  способов копировать ваши данные — он опирается на нативную,
+                  проверенную реализацию PostgreSQL.
+                  <br />
+                  <br />
+                  Наша цель — стать стандартным инструментом резервного
+                  копирования PostgreSQL начиная с 17-й версии: Databasus первым
+                  построен на нативном и теперь уже стандартном протоколе
+                  бекапов PostgreSQL, а не на собственной реализации.
+                </>
+              }
             />
             <FaqItem
               number="7"
@@ -1416,14 +1524,14 @@ export default function Index() {
               question="Какие базы данных поддерживает Databasus?"
               answer={
                 <>
-                  Databasus поддерживает PostgreSQL, MySQL, MariaDB и MongoDB.
-                  При этом изначально Databasus создавался именно для PostgreSQL
+                  Databasus поддерживает PostgreSQL, MySQL, MariaDB, MongoDB и
+                  SQLite. При этом изначально Databasus создавался именно для PostgreSQL
                   и держит на нем основной фокус: PostgreSQL поддержан
                   полностью, и бекапы для него самые эффективные.
                   <br />
                   <br />
-                  MySQL, MariaDB и MongoDB поддерживаются, но приоритетом
-                  остается PostgreSQL: самые проработанные возможности и
+                  MySQL, MariaDB, MongoDB и SQLite поддерживаются, но
+                  приоритетом остается PostgreSQL: самые проработанные возможности и
                   активная разработка именно там.
                   <br />
                   <br />
@@ -1466,6 +1574,12 @@ export default function Index() {
                       изменений базы и дает Point-in-Time Recovery (PITR). Это
                       про аварийное восстановление с почти нулевой потерей
                       данных
+                    </li>
+                    <li>
+                      <strong>Высокая доступность (HA)</strong>: поддерживает
+                      смену timeline после переключения primary в кластерах
+                      Patroni и CloudNativePG (CNPG) без разрывов: WAL и цепочка
+                      инкрементальных бекапов продолжаются на новом timeline
                     </li>
                     <li>
                       <strong>Логический</strong> — нативный дамп базы в
@@ -1520,14 +1634,23 @@ export default function Index() {
               answer={
                 <>
                   Присоединяйтесь к нашему большому сообществу разработчиков,
-                  DBA и DevOps-инженеров:{" "}
+                  DBA и DevOps-инженеров в чатах{" "}
                   <a
                     href="https://t.me/databasus_community"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-400 hover:text-blue-600"
                   >
-                    t.me/databasus_community
+                    Telegram
+                  </a>{" "}
+                  и{" "}
+                  <a
+                    href="/discord"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    Discord
                   </a>
                   . Там можно задать вопрос, поделиться опытом, получить помощь
                   с настройкой и следить за релизами.
@@ -1536,39 +1659,6 @@ export default function Index() {
             />
             <FaqItem
               number="14"
-              question="Насколько распространен Databasus?"
-              answer={
-                <>
-                  У Databasus более 1,8 миллиона скачиваний Docker и 8,5 тысяч
-                  звезд на GitHub. Для сравнения: у pgBackRest и WAL-G около 4,2
-                  тысячи звезд у каждого, у Barman — около 3,1 тысячи, что
-                  делает Databasus самым популярным инструментом резервного
-                  копирования баз данных на GitHub.
-                  <br />
-                  <br />
-                  Он принят в open source программы Anthropic и OpenAI как
-                  критически важный проект. Сегодня Databasus используют
-                  компании, команды и DevOps-инженеры, а за проектом стоит
-                  большое активное сообщество.
-                  <br />
-                  <br />
-                  Databasus разрабатывается и используется с 2023 года, а как
-                  open source широко разошелся с начала 2025-го. Он давно живет
-                  в реальном продакшене и обкатан на множестве граничных
-                  случаев. Важно и то, что Databasus не придумывает собственных
-                  способов копировать ваши данные — он опирается на нативную,
-                  проверенную реализацию PostgreSQL.
-                  <br />
-                  <br />
-                  Наша цель — стать стандартным инструментом резервного
-                  копирования PostgreSQL начиная с 17-й версии: Databasus первым
-                  построен на нативном и теперь уже стандартном протоколе
-                  бекапов PostgreSQL, а не на собственной реализации.
-                </>
-              }
-            />
-            <FaqItem
-              number="15"
               question="Я забыл email или пароль администратора"
               answer={
                 <>

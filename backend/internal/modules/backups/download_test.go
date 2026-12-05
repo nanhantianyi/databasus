@@ -2,7 +2,6 @@ package backups_test
 
 import (
 	"bytes"
-	"context"
 	"io"
 	"net/http"
 	"os"
@@ -16,11 +15,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"databasus-backend/internal/app/apptest"
 	apiclient "databasus-backend/internal/lib/apiclient"
 )
 
 // getPostgresArchiveSignature() starts every archive pg_dump writes in its custom format.
 func getPostgresArchiveSignature() []byte { return []byte("PGDMP") }
+
+// getSqliteFileSignature() starts every SQLite database file.
+func getSqliteFileSignature() []byte { return []byte("SQLite format 3\x00") }
 
 //nolint:tparallel // The subtests share one source server.
 func TestCreateDownloadToken(t *testing.T) {
@@ -84,10 +87,7 @@ func TestDownloadLogicalBackup(t *testing.T) {
 
 				response, err := team.app.NewClient(t).DownloadLogicalBackupWithResponse(
 					t.Context(), backup.Id, &apiclient.DownloadLogicalBackupParams{Token: issuedToken.Token},
-					func(_ context.Context, request *http.Request) error {
-						request.Header.Set("Accept-Encoding", "gzip")
-						return nil
-					},
+					apptest.WithAcceptEncoding("gzip"),
 				)
 				require.NoError(t, err)
 
@@ -110,10 +110,7 @@ func TestDownloadLogicalBackup(t *testing.T) {
 
 			response, err := team.app.NewClient(t).DownloadLogicalBackupWithResponse(
 				t.Context(), backup.Id, &apiclient.DownloadLogicalBackupParams{Token: issuedToken.Token},
-				func(_ context.Context, request *http.Request) error {
-					request.Header.Set("Accept-Encoding", "identity")
-					return nil
-				},
+				apptest.WithAcceptEncoding("identity"),
 			)
 			require.NoError(t, err)
 
@@ -253,6 +250,44 @@ func TestDownloadLogicalBackup(t *testing.T) {
 		assert.True(t, bytes.HasPrefix(downloadedFile, getPostgresArchiveSignature()))
 		assert.False(t, bytes.HasPrefix(storedFile, getPostgresArchiveSignature()))
 	})
+}
+
+//nolint:tparallel // The subtests share one SQLite server.
+func TestDownloadSqliteBackup(t *testing.T) {
+	t.Parallel()
+
+	source := startSqliteSource(t)
+
+	for _, storageEncryption := range []struct {
+		name       string
+		encryption apiclient.BackupEncryption
+	}{
+		{name: "unencrypted", encryption: apiclient.BackupEncryptionNONE},
+		{name: "encrypted", encryption: apiclient.BackupEncryptionENCRYPTED},
+	} {
+		t.Run("returns the database file with its exact length when storage is "+storageEncryption.name,
+			func(t *testing.T) {
+				tm := newSqliteTeam(t, source)
+				backup := completeSqliteBackup(t, tm, source, storageEncryption.encryption)
+				storedFile, err := os.ReadFile(tm.app.GetLocalStorageFilePath(getBackupFileName(t, tm, backup.Id)))
+				require.NoError(t, err)
+				issuedToken := issueDownloadToken(t, tm.owner, backup.Id)
+
+				response, err := tm.app.NewClient(t).DownloadLogicalBackupWithResponse(
+					t.Context(), backup.Id, &apiclient.DownloadLogicalBackupParams{Token: issuedToken.Token},
+					apptest.WithAcceptEncoding("identity"),
+				)
+				require.NoError(t, err)
+
+				require.Equal(t, http.StatusOK, response.StatusCode(), string(response.Body))
+				assert.Equal(t, source.databaseContent, response.Body)
+				assert.Equal(t, strconv.Itoa(len(response.Body)), response.HTTPResponse.Header.Get("Content-Length"))
+				assert.Equal(t, ".db", filepath.Ext(issuedToken.FileName))
+				assert.Contains(t, response.HTTPResponse.Header.Get("Content-Disposition"), issuedToken.FileName)
+				assert.False(t, bytes.HasPrefix(storedFile, getSqliteFileSignature()))
+			},
+		)
+	}
 }
 
 //nolint:tparallel // The subtests share one source server.

@@ -129,17 +129,25 @@ func (e BackupEncryption) Valid() bool {
 
 // Defines values for DatabaseConnectionFailure.
 const (
-	DatabaseConnectionFailureBADCREDENTIALS           DatabaseConnectionFailure = "BAD_CREDENTIALS"
-	DatabaseConnectionFailureCONNECTIONFAILED         DatabaseConnectionFailure = "CONNECTION_FAILED"
-	DatabaseConnectionFailureCUSTOMTABLESPACES        DatabaseConnectionFailure = "CUSTOM_TABLESPACES"
-	DatabaseConnectionFailureNOREPLICATIONPRIVILEGE   DatabaseConnectionFailure = "NO_REPLICATION_PRIVILEGE"
-	DatabaseConnectionFailureNOREPLICATIONSLOTS       DatabaseConnectionFailure = "NO_REPLICATION_SLOTS"
-	DatabaseConnectionFailureNOWALSENDERS             DatabaseConnectionFailure = "NO_WAL_SENDERS"
-	DatabaseConnectionFailureNOWALSWITCHPRIVILEGE     DatabaseConnectionFailure = "NO_WAL_SWITCH_PRIVILEGE"
-	DatabaseConnectionFailurePGHBANOENTRY             DatabaseConnectionFailure = "PG_HBA_NO_ENTRY"
-	DatabaseConnectionFailureSYSTEMIDENTIFIERMISMATCH DatabaseConnectionFailure = "SYSTEM_IDENTIFIER_MISMATCH"
-	DatabaseConnectionFailureWALLEVELINVALID          DatabaseConnectionFailure = "WAL_LEVEL_INVALID"
-	DatabaseConnectionFailureWALSUMMARYDISABLED       DatabaseConnectionFailure = "WAL_SUMMARY_DISABLED"
+	DatabaseConnectionFailureBADCREDENTIALS                 DatabaseConnectionFailure = "BAD_CREDENTIALS"
+	DatabaseConnectionFailureCONNECTIONFAILED               DatabaseConnectionFailure = "CONNECTION_FAILED"
+	DatabaseConnectionFailureCUSTOMTABLESPACES              DatabaseConnectionFailure = "CUSTOM_TABLESPACES"
+	DatabaseConnectionFailureDOCUMENTDBCOLLECTIONS          DatabaseConnectionFailure = "DOCUMENTDB_COLLECTIONS"
+	DatabaseConnectionFailureFILENOTFOUND                   DatabaseConnectionFailure = "FILE_NOT_FOUND"
+	DatabaseConnectionFailureFILENOTREADABLE                DatabaseConnectionFailure = "FILE_NOT_READABLE"
+	DatabaseConnectionFailureHOSTPLATFORMUNSUPPORTED        DatabaseConnectionFailure = "HOST_PLATFORM_UNSUPPORTED"
+	DatabaseConnectionFailureNOREPLICATIONPRIVILEGE         DatabaseConnectionFailure = "NO_REPLICATION_PRIVILEGE"
+	DatabaseConnectionFailureNOREPLICATIONSLOTS             DatabaseConnectionFailure = "NO_REPLICATION_SLOTS"
+	DatabaseConnectionFailureNOTSQLITEDATABASE              DatabaseConnectionFailure = "NOT_SQLITE_DATABASE"
+	DatabaseConnectionFailureNOWALSENDERS                   DatabaseConnectionFailure = "NO_WAL_SENDERS"
+	DatabaseConnectionFailureNOWALSWITCHPRIVILEGE           DatabaseConnectionFailure = "NO_WAL_SWITCH_PRIVILEGE"
+	DatabaseConnectionFailurePGHBANOENTRY                   DatabaseConnectionFailure = "PG_HBA_NO_ENTRY"
+	DatabaseConnectionFailurePHYSICALREPLICATIONUNSUPPORTED DatabaseConnectionFailure = "PHYSICAL_REPLICATION_UNSUPPORTED"
+	DatabaseConnectionFailureREADERNOTSTARTED               DatabaseConnectionFailure = "READER_NOT_STARTED"
+	DatabaseConnectionFailureSYSTEMIDENTIFIERMISMATCH       DatabaseConnectionFailure = "SYSTEM_IDENTIFIER_MISMATCH"
+	DatabaseConnectionFailureWALLEVELINVALID                DatabaseConnectionFailure = "WAL_LEVEL_INVALID"
+	DatabaseConnectionFailureWALSHMNOTACCESSIBLE            DatabaseConnectionFailure = "WAL_SHM_NOT_ACCESSIBLE"
+	DatabaseConnectionFailureWALSUMMARYDISABLED             DatabaseConnectionFailure = "WAL_SUMMARY_DISABLED"
 )
 
 // Valid indicates whether the value is a known member of the DatabaseConnectionFailure enum.
@@ -151,9 +159,19 @@ func (e DatabaseConnectionFailure) Valid() bool {
 		return true
 	case DatabaseConnectionFailureCUSTOMTABLESPACES:
 		return true
+	case DatabaseConnectionFailureDOCUMENTDBCOLLECTIONS:
+		return true
+	case DatabaseConnectionFailureFILENOTFOUND:
+		return true
+	case DatabaseConnectionFailureFILENOTREADABLE:
+		return true
+	case DatabaseConnectionFailureHOSTPLATFORMUNSUPPORTED:
+		return true
 	case DatabaseConnectionFailureNOREPLICATIONPRIVILEGE:
 		return true
 	case DatabaseConnectionFailureNOREPLICATIONSLOTS:
+		return true
+	case DatabaseConnectionFailureNOTSQLITEDATABASE:
 		return true
 	case DatabaseConnectionFailureNOWALSENDERS:
 		return true
@@ -161,9 +179,15 @@ func (e DatabaseConnectionFailure) Valid() bool {
 		return true
 	case DatabaseConnectionFailurePGHBANOENTRY:
 		return true
+	case DatabaseConnectionFailurePHYSICALREPLICATIONUNSUPPORTED:
+		return true
+	case DatabaseConnectionFailureREADERNOTSTARTED:
+		return true
 	case DatabaseConnectionFailureSYSTEMIDENTIFIERMISMATCH:
 		return true
 	case DatabaseConnectionFailureWALLEVELINVALID:
+		return true
+	case DatabaseConnectionFailureWALSHMNOTACCESSIBLE:
 		return true
 	case DatabaseConnectionFailureWALSUMMARYDISABLED:
 		return true
@@ -255,12 +279,13 @@ func (e FullBackupsRetentionPolicy) Valid() bool {
 
 // Defines values for HealthCheckFailureCode.
 const (
-	HealthCheckFailureCodeAGENTSSTALE      HealthCheckFailureCode = "AGENTS_STALE"
-	HealthCheckFailureCodeCONNECTIONFAILED HealthCheckFailureCode = "CONNECTION_FAILED"
-	HealthCheckFailureCodeDISKFULL         HealthCheckFailureCode = "DISK_FULL"
-	HealthCheckFailureCodeINSPECTIONFAILED HealthCheckFailureCode = "INSPECTION_FAILED"
-	HealthCheckFailureCodeQUERYFAILED      HealthCheckFailureCode = "QUERY_FAILED"
-	HealthCheckFailureCodeTOOLSUNUSABLE    HealthCheckFailureCode = "TOOLS_UNUSABLE"
+	HealthCheckFailureCodeAGENTSSTALE         HealthCheckFailureCode = "AGENTS_STALE"
+	HealthCheckFailureCodeCONNECTIONFAILED    HealthCheckFailureCode = "CONNECTION_FAILED"
+	HealthCheckFailureCodeDESTINATIONSFAILING HealthCheckFailureCode = "DESTINATIONS_FAILING"
+	HealthCheckFailureCodeDISKFULL            HealthCheckFailureCode = "DISK_FULL"
+	HealthCheckFailureCodeINSPECTIONFAILED    HealthCheckFailureCode = "INSPECTION_FAILED"
+	HealthCheckFailureCodeQUERYFAILED         HealthCheckFailureCode = "QUERY_FAILED"
+	HealthCheckFailureCodeTOOLSUNUSABLE       HealthCheckFailureCode = "TOOLS_UNUSABLE"
 )
 
 // Valid indicates whether the value is a known member of the HealthCheckFailureCode enum.
@@ -269,6 +294,8 @@ func (e HealthCheckFailureCode) Valid() bool {
 	case HealthCheckFailureCodeAGENTSSTALE:
 		return true
 	case HealthCheckFailureCodeCONNECTIONFAILED:
+		return true
+	case HealthCheckFailureCodeDESTINATIONSFAILING:
 		return true
 	case HealthCheckFailureCodeDISKFULL:
 		return true
@@ -286,6 +313,7 @@ func (e HealthCheckFailureCode) Valid() bool {
 // Defines values for HealthCheckName.
 const (
 	HealthCheckNameCLIENTTOOLS        HealthCheckName = "CLIENT_TOOLS"
+	HealthCheckNameDATABASUSBACKUPS   HealthCheckName = "DATABASUS_BACKUPS"
 	HealthCheckNameDISK               HealthCheckName = "DISK"
 	HealthCheckNameINTERNALDATABASE   HealthCheckName = "INTERNAL_DATABASE"
 	HealthCheckNameVERIFICATIONAGENTS HealthCheckName = "VERIFICATION_AGENTS"
@@ -295,6 +323,8 @@ const (
 func (e HealthCheckName) Valid() bool {
 	switch e {
 	case HealthCheckNameCLIENTTOOLS:
+		return true
+	case HealthCheckNameDATABASUSBACKUPS:
 		return true
 	case HealthCheckNameDISK:
 		return true
@@ -340,6 +370,279 @@ func (e HealthReportStatus) Valid() bool {
 	}
 }
 
+// Defines values for IdentityConfirmationMethod.
+const (
+	IdentityConfirmationMethodAUTHENTICATORAPP IdentityConfirmationMethod = "AUTHENTICATOR_APP"
+	IdentityConfirmationMethodEMAIL            IdentityConfirmationMethod = "EMAIL"
+)
+
+// Valid indicates whether the value is a known member of the IdentityConfirmationMethod enum.
+func (e IdentityConfirmationMethod) Valid() bool {
+	switch e {
+	case IdentityConfirmationMethodAUTHENTICATORAPP:
+		return true
+	case IdentityConfirmationMethodEMAIL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceBackupCopyStatus.
+const (
+	InstanceBackupCopyStatusDELETED     InstanceBackupCopyStatus = "DELETED"
+	InstanceBackupCopyStatusFAILED      InstanceBackupCopyStatus = "FAILED"
+	InstanceBackupCopyStatusINTERRUPTED InstanceBackupCopyStatus = "INTERRUPTED"
+	InstanceBackupCopyStatusPENDING     InstanceBackupCopyStatus = "PENDING"
+	InstanceBackupCopyStatusRETRYING    InstanceBackupCopyStatus = "RETRYING"
+	InstanceBackupCopyStatusSTORED      InstanceBackupCopyStatus = "STORED"
+	InstanceBackupCopyStatusUPLOADING   InstanceBackupCopyStatus = "UPLOADING"
+)
+
+// Valid indicates whether the value is a known member of the InstanceBackupCopyStatus enum.
+func (e InstanceBackupCopyStatus) Valid() bool {
+	switch e {
+	case InstanceBackupCopyStatusDELETED:
+		return true
+	case InstanceBackupCopyStatusFAILED:
+		return true
+	case InstanceBackupCopyStatusINTERRUPTED:
+		return true
+	case InstanceBackupCopyStatusPENDING:
+		return true
+	case InstanceBackupCopyStatusRETRYING:
+		return true
+	case InstanceBackupCopyStatusSTORED:
+		return true
+	case InstanceBackupCopyStatusUPLOADING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceBackupHealth.
+const (
+	InstanceBackupHealthFAILED        InstanceBackupHealth = "FAILED"
+	InstanceBackupHealthHEALTHY       InstanceBackupHealth = "HEALTHY"
+	InstanceBackupHealthINITIALIZING  InstanceBackupHealth = "INITIALIZING"
+	InstanceBackupHealthNOTCONFIGURED InstanceBackupHealth = "NOT_CONFIGURED"
+	InstanceBackupHealthOVERDUE       InstanceBackupHealth = "OVERDUE"
+	InstanceBackupHealthPARTIAL       InstanceBackupHealth = "PARTIAL"
+	InstanceBackupHealthRESUMING      InstanceBackupHealth = "RESUMING"
+	InstanceBackupHealthSTOPPED       InstanceBackupHealth = "STOPPED"
+)
+
+// Valid indicates whether the value is a known member of the InstanceBackupHealth enum.
+func (e InstanceBackupHealth) Valid() bool {
+	switch e {
+	case InstanceBackupHealthFAILED:
+		return true
+	case InstanceBackupHealthHEALTHY:
+		return true
+	case InstanceBackupHealthINITIALIZING:
+		return true
+	case InstanceBackupHealthNOTCONFIGURED:
+		return true
+	case InstanceBackupHealthOVERDUE:
+		return true
+	case InstanceBackupHealthPARTIAL:
+		return true
+	case InstanceBackupHealthRESUMING:
+		return true
+	case InstanceBackupHealthSTOPPED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceBackupIncidentKind.
+const (
+	InstanceBackupIncidentKindFAILED  InstanceBackupIncidentKind = "FAILED"
+	InstanceBackupIncidentKindOVERDUE InstanceBackupIncidentKind = "OVERDUE"
+	InstanceBackupIncidentKindPARTIAL InstanceBackupIncidentKind = "PARTIAL"
+	InstanceBackupIncidentKindSTOPPED InstanceBackupIncidentKind = "STOPPED"
+)
+
+// Valid indicates whether the value is a known member of the InstanceBackupIncidentKind enum.
+func (e InstanceBackupIncidentKind) Valid() bool {
+	switch e {
+	case InstanceBackupIncidentKindFAILED:
+		return true
+	case InstanceBackupIncidentKindOVERDUE:
+		return true
+	case InstanceBackupIncidentKindPARTIAL:
+		return true
+	case InstanceBackupIncidentKindSTOPPED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceBackupMailStatus.
+const (
+	InstanceBackupMailStatusNOTELIGIBLE InstanceBackupMailStatus = "NOT_ELIGIBLE"
+	InstanceBackupMailStatusPENDING     InstanceBackupMailStatus = "PENDING"
+	InstanceBackupMailStatusRETRYING    InstanceBackupMailStatus = "RETRYING"
+	InstanceBackupMailStatusSENT        InstanceBackupMailStatus = "SENT"
+)
+
+// Valid indicates whether the value is a known member of the InstanceBackupMailStatus enum.
+func (e InstanceBackupMailStatus) Valid() bool {
+	switch e {
+	case InstanceBackupMailStatusNOTELIGIBLE:
+		return true
+	case InstanceBackupMailStatusPENDING:
+		return true
+	case InstanceBackupMailStatusRETRYING:
+		return true
+	case InstanceBackupMailStatusSENT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceBackupStatusValue.
+const (
+	InstanceBackupStatusValueCOMPLETED   InstanceBackupStatusValue = "COMPLETED"
+	InstanceBackupStatusValueFAILED      InstanceBackupStatusValue = "FAILED"
+	InstanceBackupStatusValueINPROGRESS  InstanceBackupStatusValue = "IN_PROGRESS"
+	InstanceBackupStatusValueINTERRUPTED InstanceBackupStatusValue = "INTERRUPTED"
+	InstanceBackupStatusValuePARTIAL     InstanceBackupStatusValue = "PARTIAL"
+)
+
+// Valid indicates whether the value is a known member of the InstanceBackupStatusValue enum.
+func (e InstanceBackupStatusValue) Valid() bool {
+	switch e {
+	case InstanceBackupStatusValueCOMPLETED:
+		return true
+	case InstanceBackupStatusValueFAILED:
+		return true
+	case InstanceBackupStatusValueINPROGRESS:
+		return true
+	case InstanceBackupStatusValueINTERRUPTED:
+		return true
+	case InstanceBackupStatusValuePARTIAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceBackupTrigger.
+const (
+	InstanceBackupTriggerDESTINATIONADDED InstanceBackupTrigger = "DESTINATION_ADDED"
+	InstanceBackupTriggerMANUAL           InstanceBackupTrigger = "MANUAL"
+	InstanceBackupTriggerSCHEDULE         InstanceBackupTrigger = "SCHEDULE"
+)
+
+// Valid indicates whether the value is a known member of the InstanceBackupTrigger enum.
+func (e InstanceBackupTrigger) Valid() bool {
+	switch e {
+	case InstanceBackupTriggerDESTINATIONADDED:
+		return true
+	case InstanceBackupTriggerMANUAL:
+		return true
+	case InstanceBackupTriggerSCHEDULE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceRecoveryFailure.
+const (
+	InstanceRecoveryFailureARCHIVEINCOMPLETE     InstanceRecoveryFailure = "ARCHIVE_INCOMPLETE"
+	InstanceRecoveryFailureARCHIVEINVALID        InstanceRecoveryFailure = "ARCHIVE_INVALID"
+	InstanceRecoveryFailureEXPIRED               InstanceRecoveryFailure = "EXPIRED"
+	InstanceRecoveryFailureIMPORTFAILED          InstanceRecoveryFailure = "IMPORT_FAILED"
+	InstanceRecoveryFailureINSUFFICIENTDISKSPACE InstanceRecoveryFailure = "INSUFFICIENT_DISK_SPACE"
+	InstanceRecoveryFailureINTERRUPTED           InstanceRecoveryFailure = "INTERRUPTED"
+	InstanceRecoveryFailureMASTERKEYINVALID      InstanceRecoveryFailure = "MASTER_KEY_INVALID"
+	InstanceRecoveryFailureQUIESCENCEFAILED      InstanceRecoveryFailure = "QUIESCENCE_FAILED"
+	InstanceRecoveryFailureRELEASEMISMATCH       InstanceRecoveryFailure = "RELEASE_MISMATCH"
+	InstanceRecoveryFailureSCHEMAINCOMPATIBLE    InstanceRecoveryFailure = "SCHEMA_INCOMPATIBLE"
+)
+
+// Valid indicates whether the value is a known member of the InstanceRecoveryFailure enum.
+func (e InstanceRecoveryFailure) Valid() bool {
+	switch e {
+	case InstanceRecoveryFailureARCHIVEINCOMPLETE:
+		return true
+	case InstanceRecoveryFailureARCHIVEINVALID:
+		return true
+	case InstanceRecoveryFailureEXPIRED:
+		return true
+	case InstanceRecoveryFailureIMPORTFAILED:
+		return true
+	case InstanceRecoveryFailureINSUFFICIENTDISKSPACE:
+		return true
+	case InstanceRecoveryFailureINTERRUPTED:
+		return true
+	case InstanceRecoveryFailureMASTERKEYINVALID:
+		return true
+	case InstanceRecoveryFailureQUIESCENCEFAILED:
+		return true
+	case InstanceRecoveryFailureRELEASEMISMATCH:
+		return true
+	case InstanceRecoveryFailureSCHEMAINCOMPATIBLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceRecoveryOrigin.
+const (
+	InstanceRecoveryOriginSTARTUP InstanceRecoveryOrigin = "STARTUP"
+	InstanceRecoveryOriginUPLOAD  InstanceRecoveryOrigin = "UPLOAD"
+)
+
+// Valid indicates whether the value is a known member of the InstanceRecoveryOrigin enum.
+func (e InstanceRecoveryOrigin) Valid() bool {
+	switch e {
+	case InstanceRecoveryOriginSTARTUP:
+		return true
+	case InstanceRecoveryOriginUPLOAD:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for InstanceRecoveryStatus.
+const (
+	InstanceRecoveryStatusAPPLYING   InstanceRecoveryStatus = "APPLYING"
+	InstanceRecoveryStatusCANCELLED  InstanceRecoveryStatus = "CANCELLED"
+	InstanceRecoveryStatusCOMPLETED  InstanceRecoveryStatus = "COMPLETED"
+	InstanceRecoveryStatusFAILED     InstanceRecoveryStatus = "FAILED"
+	InstanceRecoveryStatusREADY      InstanceRecoveryStatus = "READY"
+	InstanceRecoveryStatusVALIDATING InstanceRecoveryStatus = "VALIDATING"
+)
+
+// Valid indicates whether the value is a known member of the InstanceRecoveryStatus enum.
+func (e InstanceRecoveryStatus) Valid() bool {
+	switch e {
+	case InstanceRecoveryStatusAPPLYING:
+		return true
+	case InstanceRecoveryStatusCANCELLED:
+		return true
+	case InstanceRecoveryStatusCOMPLETED:
+		return true
+	case InstanceRecoveryStatusFAILED:
+		return true
+	case InstanceRecoveryStatusREADY:
+		return true
+	case InstanceRecoveryStatusVALIDATING:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for JobHealthLastOutcome.
 const (
 	JobHealthLastOutcomeCANCELED  JobHealthLastOutcome = "CANCELED"
@@ -373,6 +676,27 @@ const (
 func (e LocalStorageSettingsType) Valid() bool {
 	switch e {
 	case LocalStorageSettingsTypeLOCAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LogicalBackupCopyStatus.
+const (
+	LogicalBackupCopyStatusFAILING LogicalBackupCopyStatus = "FAILING"
+	LogicalBackupCopyStatusPENDING LogicalBackupCopyStatus = "PENDING"
+	LogicalBackupCopyStatusSTORED  LogicalBackupCopyStatus = "STORED"
+)
+
+// Valid indicates whether the value is a known member of the LogicalBackupCopyStatus enum.
+func (e LogicalBackupCopyStatus) Valid() bool {
+	switch e {
+	case LogicalBackupCopyStatusFAILING:
+		return true
+	case LogicalBackupCopyStatusPENDING:
+		return true
+	case LogicalBackupCopyStatusSTORED:
 		return true
 	default:
 		return false
@@ -778,6 +1102,69 @@ func (e NotificationTrigger) Valid() bool {
 	}
 }
 
+// Defines values for OnboardingStep.
+const (
+	OnboardingStepCLOUDLOSS  OnboardingStep = "CLOUD_LOSS"
+	OnboardingStepLANGUAGE   OnboardingStep = "LANGUAGE"
+	OnboardingStepMASTERKEY  OnboardingStep = "MASTER_KEY"
+	OnboardingStepSERVERLOSS OnboardingStep = "SERVER_LOSS"
+)
+
+// Valid indicates whether the value is a known member of the OnboardingStep enum.
+func (e OnboardingStep) Valid() bool {
+	switch e {
+	case OnboardingStepCLOUDLOSS:
+		return true
+	case OnboardingStepLANGUAGE:
+		return true
+	case OnboardingStepMASTERKEY:
+		return true
+	case OnboardingStepSERVERLOSS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhysicalBackupCopyStatus.
+const (
+	PhysicalBackupCopyStatusFAILING PhysicalBackupCopyStatus = "FAILING"
+	PhysicalBackupCopyStatusPENDING PhysicalBackupCopyStatus = "PENDING"
+	PhysicalBackupCopyStatusSTORED  PhysicalBackupCopyStatus = "STORED"
+)
+
+// Valid indicates whether the value is a known member of the PhysicalBackupCopyStatus enum.
+func (e PhysicalBackupCopyStatus) Valid() bool {
+	switch e {
+	case PhysicalBackupCopyStatusFAILING:
+		return true
+	case PhysicalBackupCopyStatusPENDING:
+		return true
+	case PhysicalBackupCopyStatusSTORED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PhysicalBackupKind.
+const (
+	PhysicalBackupKindFULL        PhysicalBackupKind = "FULL"
+	PhysicalBackupKindINCREMENTAL PhysicalBackupKind = "INCREMENTAL"
+)
+
+// Valid indicates whether the value is a known member of the PhysicalBackupKind enum.
+func (e PhysicalBackupKind) Valid() bool {
+	switch e {
+	case PhysicalBackupKindFULL:
+		return true
+	case PhysicalBackupKindINCREMENTAL:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PhysicalBackupListRowType.
 const (
 	PhysicalBackupListRowTypeFULL        PhysicalBackupListRowType = "FULL"
@@ -1012,6 +1399,7 @@ const (
 	PostgresqlVersionN16 PostgresqlVersion = "16"
 	PostgresqlVersionN17 PostgresqlVersion = "17"
 	PostgresqlVersionN18 PostgresqlVersion = "18"
+	PostgresqlVersionN19 PostgresqlVersion = "19"
 )
 
 // Valid indicates whether the value is a known member of the PostgresqlVersion enum.
@@ -1031,6 +1419,8 @@ func (e PostgresqlVersion) Valid() bool {
 		return true
 	case PostgresqlVersionN18:
 		return true
+	case PostgresqlVersionN19:
+		return true
 	default:
 		return false
 	}
@@ -1038,48 +1428,61 @@ func (e PostgresqlVersion) Valid() bool {
 
 // Defines values for ProblemCode.
 const (
-	ProblemCodeAdminEmailMissing          ProblemCode = "admin_email_missing"
-	ProblemCodeAlreadyMember              ProblemCode = "already_member"
-	ProblemCodeAlreadyRunning             ProblemCode = "already_running"
-	ProblemCodeBackupNotCompleted         ProblemCode = "backup_not_completed"
-	ProblemCodeCannotChangeOwnRole        ProblemCode = "cannot_change_own_role"
-	ProblemCodeCleanupPending             ProblemCode = "cleanup_pending"
-	ProblemCodeDatabaseConnectionFailed   ProblemCode = "database_connection_failed"
-	ProblemCodeEmailNotConfigured         ProblemCode = "email_not_configured"
-	ProblemCodeEmailNotFound              ProblemCode = "email_not_found"
-	ProblemCodeEmailTaken                 ProblemCode = "email_taken"
-	ProblemCodeHumanVerificationFailed    ProblemCode = "human_verification_failed"
-	ProblemCodeInUse                      ProblemCode = "in_use"
-	ProblemCodeInstanceUnhealthy          ProblemCode = "instance_unhealthy"
-	ProblemCodeInsufficientDiskSpace      ProblemCode = "insufficient_disk_space"
-	ProblemCodeInternal                   ProblemCode = "internal"
-	ProblemCodeInvalidRequest             ProblemCode = "invalid_request"
-	ProblemCodeInvalidResetCode           ProblemCode = "invalid_reset_code"
-	ProblemCodeNoExtendableChain          ProblemCode = "no_extendable_chain"
-	ProblemCodeNoRestorableBackup         ProblemCode = "no_restorable_backup"
-	ProblemCodeNotFound                   ProblemCode = "not_found"
-	ProblemCodeNotRunning                 ProblemCode = "not_running"
-	ProblemCodeOauthFailed                ProblemCode = "oauth_failed"
-	ProblemCodeOauthNotConfigured         ProblemCode = "oauth_not_configured"
-	ProblemCodeOwnerRequiresTransfer      ProblemCode = "owner_requires_transfer"
-	ProblemCodePasswordIncorrect          ProblemCode = "password_incorrect"
-	ProblemCodePasswordNotSet             ProblemCode = "password_not_set"
-	ProblemCodePasswordNotSetGithub       ProblemCode = "password_not_set_github"
-	ProblemCodePasswordNotSetGoogle       ProblemCode = "password_not_set_google"
-	ProblemCodePasswordNotSetGoogleGithub ProblemCode = "password_not_set_google_github"
-	ProblemCodePendingSignInNotUsable     ProblemCode = "pending_sign_in_not_usable"
-	ProblemCodePermissionDenied           ProblemCode = "permission_denied"
-	ProblemCodeRateLimited                ProblemCode = "rate_limited"
-	ProblemCodeRegistrationClosed         ProblemCode = "registration_closed"
-	ProblemCodeRegistrationIncomplete     ProblemCode = "registration_incomplete"
-	ProblemCodeSignInCodeIncorrect        ProblemCode = "sign_in_code_incorrect"
-	ProblemCodeSignInCodeNotSent          ProblemCode = "sign_in_code_not_sent"
-	ProblemCodeSignInCodeResentTooSoon    ProblemCode = "sign_in_code_resent_too_soon"
-	ProblemCodeTargetTimeUnreachable      ProblemCode = "target_time_unreachable"
-	ProblemCodeTooManySignInCodes         ProblemCode = "too_many_sign_in_codes"
-	ProblemCodeUnauthenticated            ProblemCode = "unauthenticated"
-	ProblemCodeUserDeactivated            ProblemCode = "user_deactivated"
-	ProblemCodeWorkspaceNotEmpty          ProblemCode = "workspace_not_empty"
+	ProblemCodeAdminEmailMissing           ProblemCode = "admin_email_missing"
+	ProblemCodeAlreadyMember               ProblemCode = "already_member"
+	ProblemCodeAlreadyRunning              ProblemCode = "already_running"
+	ProblemCodeArchiveTooLarge             ProblemCode = "archive_too_large"
+	ProblemCodeAuthenticatorAppRequired    ProblemCode = "authenticator_app_required"
+	ProblemCodeAuthenticatorSetupNotUsable ProblemCode = "authenticator_setup_not_usable"
+	ProblemCodeBackupNotCompleted          ProblemCode = "backup_not_completed"
+	ProblemCodeCannotChangeOwnRole         ProblemCode = "cannot_change_own_role"
+	ProblemCodeCleanupPending              ProblemCode = "cleanup_pending"
+	ProblemCodeDatabaseConnectionFailed    ProblemCode = "database_connection_failed"
+	ProblemCodeDatabasusBackupInUse        ProblemCode = "databasus_backup_in_use"
+	ProblemCodeEmailNotConfigured          ProblemCode = "email_not_configured"
+	ProblemCodeEmailNotFound               ProblemCode = "email_not_found"
+	ProblemCodeEmailTaken                  ProblemCode = "email_taken"
+	ProblemCodeHumanVerificationFailed     ProblemCode = "human_verification_failed"
+	ProblemCodeIdentityProofInvalid        ProblemCode = "identity_proof_invalid"
+	ProblemCodeIdentityProofUnavailable    ProblemCode = "identity_proof_unavailable"
+	ProblemCodeInUse                       ProblemCode = "in_use"
+	ProblemCodeInstanceUnhealthy           ProblemCode = "instance_unhealthy"
+	ProblemCodeInsufficientDiskSpace       ProblemCode = "insufficient_disk_space"
+	ProblemCodeInternal                    ProblemCode = "internal"
+	ProblemCodeInvalidRequest              ProblemCode = "invalid_request"
+	ProblemCodeInvalidResetCode            ProblemCode = "invalid_reset_code"
+	ProblemCodeNoExtendableChain           ProblemCode = "no_extendable_chain"
+	ProblemCodeNoRestorableBackup          ProblemCode = "no_restorable_backup"
+	ProblemCodeNotFound                    ProblemCode = "not_found"
+	ProblemCodeNotRunning                  ProblemCode = "not_running"
+	ProblemCodeOauthFailed                 ProblemCode = "oauth_failed"
+	ProblemCodeOauthNotConfigured          ProblemCode = "oauth_not_configured"
+	ProblemCodeOnboardingStepOutOfOrder    ProblemCode = "onboarding_step_out_of_order"
+	ProblemCodeOwnerRequiresTransfer       ProblemCode = "owner_requires_transfer"
+	ProblemCodePasswordIncorrect           ProblemCode = "password_incorrect"
+	ProblemCodePasswordNotSet              ProblemCode = "password_not_set"
+	ProblemCodePasswordNotSetGithub        ProblemCode = "password_not_set_github"
+	ProblemCodePasswordNotSetGoogle        ProblemCode = "password_not_set_google"
+	ProblemCodePasswordNotSetGoogleGithub  ProblemCode = "password_not_set_google_github"
+	ProblemCodePendingSignInNotResendable  ProblemCode = "pending_sign_in_not_resendable"
+	ProblemCodePendingSignInNotUsable      ProblemCode = "pending_sign_in_not_usable"
+	ProblemCodePermissionDenied            ProblemCode = "permission_denied"
+	ProblemCodeRateLimited                 ProblemCode = "rate_limited"
+	ProblemCodeRecoveryIncompatible        ProblemCode = "recovery_incompatible"
+	ProblemCodeRecoveryNotReady            ProblemCode = "recovery_not_ready"
+	ProblemCodeRegistrationClosed          ProblemCode = "registration_closed"
+	ProblemCodeRegistrationIncomplete      ProblemCode = "registration_incomplete"
+	ProblemCodeSecondFactorInvalid         ProblemCode = "second_factor_invalid"
+	ProblemCodeSignInCodeIncorrect         ProblemCode = "sign_in_code_incorrect"
+	ProblemCodeSignInCodeNotSent           ProblemCode = "sign_in_code_not_sent"
+	ProblemCodeSignInCodeResentTooSoon     ProblemCode = "sign_in_code_resent_too_soon"
+	ProblemCodeStorageUnavailable          ProblemCode = "storage_unavailable"
+	ProblemCodeTargetTimeUnreachable       ProblemCode = "target_time_unreachable"
+	ProblemCodeTooManySignInCodes          ProblemCode = "too_many_sign_in_codes"
+	ProblemCodeTooManyWrongCodes           ProblemCode = "too_many_wrong_codes"
+	ProblemCodeUnauthenticated             ProblemCode = "unauthenticated"
+	ProblemCodeUserDeactivated             ProblemCode = "user_deactivated"
+	ProblemCodeWorkspaceNotEmpty           ProblemCode = "workspace_not_empty"
 )
 
 // Valid indicates whether the value is a known member of the ProblemCode enum.
@@ -1091,6 +1494,12 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeAlreadyRunning:
 		return true
+	case ProblemCodeArchiveTooLarge:
+		return true
+	case ProblemCodeAuthenticatorAppRequired:
+		return true
+	case ProblemCodeAuthenticatorSetupNotUsable:
+		return true
 	case ProblemCodeBackupNotCompleted:
 		return true
 	case ProblemCodeCannotChangeOwnRole:
@@ -1099,6 +1508,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeDatabaseConnectionFailed:
 		return true
+	case ProblemCodeDatabasusBackupInUse:
+		return true
 	case ProblemCodeEmailNotConfigured:
 		return true
 	case ProblemCodeEmailNotFound:
@@ -1106,6 +1517,10 @@ func (e ProblemCode) Valid() bool {
 	case ProblemCodeEmailTaken:
 		return true
 	case ProblemCodeHumanVerificationFailed:
+		return true
+	case ProblemCodeIdentityProofInvalid:
+		return true
+	case ProblemCodeIdentityProofUnavailable:
 		return true
 	case ProblemCodeInUse:
 		return true
@@ -1131,6 +1546,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeOauthNotConfigured:
 		return true
+	case ProblemCodeOnboardingStepOutOfOrder:
+		return true
 	case ProblemCodeOwnerRequiresTransfer:
 		return true
 	case ProblemCodePasswordIncorrect:
@@ -1143,15 +1560,23 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodePasswordNotSetGoogleGithub:
 		return true
+	case ProblemCodePendingSignInNotResendable:
+		return true
 	case ProblemCodePendingSignInNotUsable:
 		return true
 	case ProblemCodePermissionDenied:
 		return true
 	case ProblemCodeRateLimited:
 		return true
+	case ProblemCodeRecoveryIncompatible:
+		return true
+	case ProblemCodeRecoveryNotReady:
+		return true
 	case ProblemCodeRegistrationClosed:
 		return true
 	case ProblemCodeRegistrationIncomplete:
+		return true
+	case ProblemCodeSecondFactorInvalid:
 		return true
 	case ProblemCodeSignInCodeIncorrect:
 		return true
@@ -1159,9 +1584,13 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeSignInCodeResentTooSoon:
 		return true
+	case ProblemCodeStorageUnavailable:
+		return true
 	case ProblemCodeTargetTimeUnreachable:
 		return true
 	case ProblemCodeTooManySignInCodes:
+		return true
+	case ProblemCodeTooManyWrongCodes:
 		return true
 	case ProblemCodeUnauthenticated:
 		return true
@@ -1318,6 +1747,36 @@ func (e SftpStorageSettingsType) Valid() bool {
 	}
 }
 
+// Defines values for SignInAuthenticatorCodeRequiredOutcome.
+const (
+	SignInAuthenticatorCodeRequiredOutcomeAUTHENTICATORCODEREQUIRED SignInAuthenticatorCodeRequiredOutcome = "AUTHENTICATOR_CODE_REQUIRED"
+)
+
+// Valid indicates whether the value is a known member of the SignInAuthenticatorCodeRequiredOutcome enum.
+func (e SignInAuthenticatorCodeRequiredOutcome) Valid() bool {
+	switch e {
+	case SignInAuthenticatorCodeRequiredOutcomeAUTHENTICATORCODEREQUIRED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SignInAuthenticatorSetupRequiredOutcome.
+const (
+	SignInAuthenticatorSetupRequiredOutcomeAUTHENTICATORSETUPREQUIRED SignInAuthenticatorSetupRequiredOutcome = "AUTHENTICATOR_SETUP_REQUIRED"
+)
+
+// Valid indicates whether the value is a known member of the SignInAuthenticatorSetupRequiredOutcome enum.
+func (e SignInAuthenticatorSetupRequiredOutcome) Valid() bool {
+	switch e {
+	case SignInAuthenticatorSetupRequiredOutcomeAUTHENTICATORSETUPREQUIRED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SignInCodeRequiredOutcome.
 const (
 	SignInCodeRequiredOutcomeCODEREQUIRED SignInCodeRequiredOutcome = "CODE_REQUIRED"
@@ -1384,6 +1843,21 @@ func (e SmtpSecurity) Valid() bool {
 	}
 }
 
+// Defines values for SqliteSettingsType.
+const (
+	SqliteSettingsTypeSQLITE SqliteSettingsType = "SQLITE"
+)
+
+// Valid indicates whether the value is a known member of the SqliteSettingsType enum.
+func (e SqliteSettingsType) Valid() bool {
+	switch e {
+	case SqliteSettingsTypeSQLITE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for SshAuthType.
 const (
 	SshAuthTypePASSWORD   SshAuthType = "PASSWORD"
@@ -1432,6 +1906,36 @@ func (e StorageSwitchedOnTransferType) Valid() bool {
 	}
 }
 
+// Defines values for StorageType.
+const (
+	StorageTypeAZUREBLOB StorageType = "AZURE_BLOB"
+	StorageTypeFTP       StorageType = "FTP"
+	StorageTypeLOCAL     StorageType = "LOCAL"
+	StorageTypeNAS       StorageType = "NAS"
+	StorageTypeS3        StorageType = "S3"
+	StorageTypeSFTP      StorageType = "SFTP"
+)
+
+// Valid indicates whether the value is a known member of the StorageType enum.
+func (e StorageType) Valid() bool {
+	switch e {
+	case StorageTypeAZUREBLOB:
+		return true
+	case StorageTypeFTP:
+		return true
+	case StorageTypeLOCAL:
+		return true
+	case StorageTypeNAS:
+		return true
+	case StorageTypeS3:
+		return true
+	case StorageTypeSFTP:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TeamsNotifierSettingsType.
 const (
 	TeamsNotifierSettingsTypeTEAMS TeamsNotifierSettingsType = "TEAMS"
@@ -1456,6 +1960,27 @@ const (
 func (e TelegramNotifierSettingsType) Valid() bool {
 	switch e {
 	case TelegramNotifierSettingsTypeTELEGRAM:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for TwoFactorRequirement.
+const (
+	TwoFactorRequirementAUTHENTICATORAPP TwoFactorRequirement = "AUTHENTICATOR_APP"
+	TwoFactorRequirementEMAIL            TwoFactorRequirement = "EMAIL"
+	TwoFactorRequirementOFF              TwoFactorRequirement = "OFF"
+)
+
+// Valid indicates whether the value is a known member of the TwoFactorRequirement enum.
+func (e TwoFactorRequirement) Valid() bool {
+	switch e {
+	case TwoFactorRequirementAUTHENTICATORAPP:
+		return true
+	case TwoFactorRequirementEMAIL:
+		return true
+	case TwoFactorRequirementOFF:
 		return true
 	default:
 		return false
@@ -1495,6 +2020,42 @@ func (e UserStatus) Valid() bool {
 	case UserStatusINACTIVE:
 		return true
 	case UserStatusINVITED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VerificationChecksumsStatus.
+const (
+	VerificationChecksumsStatusDISABLEDONSOURCE VerificationChecksumsStatus = "DISABLED_ON_SOURCE"
+	VerificationChecksumsStatusVERIFIED         VerificationChecksumsStatus = "VERIFIED"
+)
+
+// Valid indicates whether the value is a known member of the VerificationChecksumsStatus enum.
+func (e VerificationChecksumsStatus) Valid() bool {
+	switch e {
+	case VerificationChecksumsStatusDISABLEDONSOURCE:
+		return true
+	case VerificationChecksumsStatusVERIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VerificationMethod.
+const (
+	VerificationMethodLOGICAL  VerificationMethod = "LOGICAL"
+	VerificationMethodPHYSICAL VerificationMethod = "PHYSICAL"
+)
+
+// Valid indicates whether the value is a known member of the VerificationMethod enum.
+func (e VerificationMethod) Valid() bool {
+	switch e {
+	case VerificationMethodLOGICAL:
+		return true
+	case VerificationMethodPHYSICAL:
 		return true
 	default:
 		return false
@@ -1662,19 +2223,20 @@ func (e WalStreamNoticeCode) Valid() bool {
 
 // Defines values for WalStreamReasonCode.
 const (
-	WalStreamReasonCodeARCHIVENOTADVANCING     WalStreamReasonCode = "ARCHIVE_NOT_ADVANCING"
-	WalStreamReasonCodeARCHIVESLOWERTHANSOURCE WalStreamReasonCode = "ARCHIVE_SLOWER_THAN_SOURCE"
-	WalStreamReasonCodeFORCEDROTATIONREFUSED   WalStreamReasonCode = "FORCED_ROTATION_REFUSED"
-	WalStreamReasonCodeFREQUENTRESTARTS        WalStreamReasonCode = "FREQUENT_RESTARTS"
-	WalStreamReasonCodeLOCALQUEUEFILLING       WalStreamReasonCode = "LOCAL_QUEUE_FILLING"
-	WalStreamReasonCodeNEARSLOTREBUILD         WalStreamReasonCode = "NEAR_SLOT_REBUILD"
-	WalStreamReasonCodeSLOTKEEPSEXTRAWAL       WalStreamReasonCode = "SLOT_KEEPS_EXTRA_WAL"
-	WalStreamReasonCodeSLOTLIMITAPPROACHING    WalStreamReasonCode = "SLOT_LIMIT_APPROACHING"
-	WalStreamReasonCodeSLOTLOST                WalStreamReasonCode = "SLOT_LOST"
-	WalStreamReasonCodeSLOTMISSING             WalStreamReasonCode = "SLOT_MISSING"
-	WalStreamReasonCodeSOURCEUNREACHABLE       WalStreamReasonCode = "SOURCE_UNREACHABLE"
-	WalStreamReasonCodeSTREAMINGSTOPPED        WalStreamReasonCode = "STREAMING_STOPPED"
-	WalStreamReasonCodeWALCHAINBROKEN          WalStreamReasonCode = "WAL_CHAIN_BROKEN"
+	WalStreamReasonCodeARCHIVENOTADVANCING      WalStreamReasonCode = "ARCHIVE_NOT_ADVANCING"
+	WalStreamReasonCodeARCHIVESLOWERTHANSOURCE  WalStreamReasonCode = "ARCHIVE_SLOWER_THAN_SOURCE"
+	WalStreamReasonCodeFORCEDROTATIONREFUSED    WalStreamReasonCode = "FORCED_ROTATION_REFUSED"
+	WalStreamReasonCodeFREQUENTRESTARTS         WalStreamReasonCode = "FREQUENT_RESTARTS"
+	WalStreamReasonCodeLOCALQUEUEFILLING        WalStreamReasonCode = "LOCAL_QUEUE_FILLING"
+	WalStreamReasonCodeNEARSLOTREBUILD          WalStreamReasonCode = "NEAR_SLOT_REBUILD"
+	WalStreamReasonCodeSLOTKEEPSEXTRAWAL        WalStreamReasonCode = "SLOT_KEEPS_EXTRA_WAL"
+	WalStreamReasonCodeSLOTLIMITAPPROACHING     WalStreamReasonCode = "SLOT_LIMIT_APPROACHING"
+	WalStreamReasonCodeSLOTLOST                 WalStreamReasonCode = "SLOT_LOST"
+	WalStreamReasonCodeSLOTMISSING              WalStreamReasonCode = "SLOT_MISSING"
+	WalStreamReasonCodeSOURCEUNREACHABLE        WalStreamReasonCode = "SOURCE_UNREACHABLE"
+	WalStreamReasonCodeSTREAMINGSTOPPED         WalStreamReasonCode = "STREAMING_STOPPED"
+	WalStreamReasonCodeSYSTEMIDENTIFIERMISMATCH WalStreamReasonCode = "SYSTEM_IDENTIFIER_MISMATCH"
+	WalStreamReasonCodeWALCHAINBROKEN           WalStreamReasonCode = "WAL_CHAIN_BROKEN"
 )
 
 // Valid indicates whether the value is a known member of the WalStreamReasonCode enum.
@@ -1703,6 +2265,8 @@ func (e WalStreamReasonCode) Valid() bool {
 	case WalStreamReasonCodeSOURCEUNREACHABLE:
 		return true
 	case WalStreamReasonCodeSTREAMINGSTOPPED:
+		return true
+	case WalStreamReasonCodeSYSTEMIDENTIFIERMISMATCH:
 		return true
 	case WalStreamReasonCodeWALCHAINBROKEN:
 		return true
@@ -1939,6 +2503,42 @@ type AuditEventWorkspace struct {
 	Name *string `json:"name"`
 }
 
+// AuthenticatorAppCode A code from an authenticator app
+type AuthenticatorAppCode struct {
+	// Code The six digits the app shows
+	Code *string `json:"code,omitempty"`
+}
+
+// AuthenticatorAppSetup A started authenticator app setup
+type AuthenticatorAppSetup struct {
+	// AuthenticatorAppSetupId The setup that confirmAuthenticatorAppSetup confirms
+	AuthenticatorAppSetupId openapi_types.UUID `json:"authenticatorAppSetupId"`
+
+	// ExpiresAt When the setup stops being confirmable
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// OtpauthUri The `otpauth://totp/` address of the secret, for the QR code, returned only in this response
+	OtpauthUri string `json:"otpauthUri"`
+
+	// Secret The base32 secret to type into the app, returned only in this response
+	Secret string `json:"secret"`
+}
+
+// AuthenticatorAppSetupSession The connected app's recovery codes and the session of the signed-in user
+type AuthenticatorAppSetupSession struct {
+	// Email The address of the signed-in user
+	Email string `json:"email"`
+
+	// RecoveryCodes Ten single-use codes that replace an app code, returned only in this response
+	RecoveryCodes []string `json:"recoveryCodes"`
+
+	// Token The session token to send as `Authorization: Bearer <token>`, returned once
+	Token string `json:"token"`
+
+	// UserId The ID of the signed-in user
+	UserId openapi_types.UUID `json:"userId"`
+}
+
 // AzureBlobAuthMethod How the storage signs in to Azure
 type AzureBlobAuthMethod string
 
@@ -1985,6 +2585,9 @@ type BackupCleanup struct {
 type BackupConfig struct {
 	Cleanup *BackupCleanup `json:"cleanup,omitempty"`
 
+	// CompletedBackupCount The number of completed backups of the database: logical backups for a logical config, full and incremental backups for a physical config
+	CompletedBackupCount *int64 `json:"completedBackupCount,omitempty"`
+
 	// DatabaseId The database the config belongs to
 	DatabaseId openapi_types.UUID `json:"databaseId"`
 
@@ -1997,8 +2600,8 @@ type BackupConfig struct {
 	// Settings The settings of the database's backup method; `type` tells the methods apart
 	Settings BackupSettings `json:"settings"`
 
-	// StorageId The storage the backups are written to, null while the config names none
-	StorageId *openapi_types.UUID `json:"storageId"`
+	// Storages The storages the backups are kept in, in list order; the first is the primary storage the dump is written to, and the others receive copies. Empty while the config names none.
+	Storages []BackupConfigStorage `json:"storages"`
 }
 
 // BackupConfigInput The editable fields of a backup config
@@ -2012,8 +2615,8 @@ type BackupConfigInput struct {
 	// Settings The settings of the database's backup method; `type` tells the methods apart
 	Settings BackupSettings `json:"settings"`
 
-	// StorageId A storage of the database's workspace, or null to name none
-	StorageId *openapi_types.UUID `json:"storageId"`
+	// Storages Storages of the database's workspace in list order, each at most once; the first is the primary storage. Empty to name none.
+	Storages []BackupConfigStorageInput `json:"storages"`
 }
 
 // BackupConfigPage One page of backup configs, ordered by database ID
@@ -2025,12 +2628,55 @@ type BackupConfigPage struct {
 	NextCursor *string `json:"nextCursor,omitempty"`
 }
 
+// BackupConfigStorage One storage of a config's list with the sync state of its copies
+type BackupConfigStorage struct {
+	// StorageId The storage
+	StorageId openapi_types.UUID `json:"storageId"`
+	Sync      *BackupStorageSync `json:"sync,omitempty"`
+}
+
+// BackupConfigStorageInput One storage of the list a save sets; the first is the primary storage, and the others receive copies
+type BackupConfigStorageInput struct {
+	// StorageId A storage of the database's workspace
+	StorageId openapi_types.UUID `json:"storageId"`
+}
+
+// BackupConfigStorageRemovalImpact What a save that drops the named storages from the list would delete
+type BackupConfigStorageRemovalImpact struct {
+	// BackupsToDeleteCount Completed backups the save deletes: for a logical config those whose every stored copy lies in the named storages, for a physical config the full and incremental backups together
+	BackupsToDeleteCount int64 `json:"backupsToDeleteCount"`
+
+	// FullBackupsToDeleteCount Completed full physical backups the save deletes; 0 for a logical config
+	FullBackupsToDeleteCount int64 `json:"fullBackupsToDeleteCount"`
+
+	// IncrementalBackupsToDeleteCount Completed incremental physical backups the save deletes, including those deleted only because a backup they are built on goes; 0 for a logical config
+	IncrementalBackupsToDeleteCount int64 `json:"incrementalBackupsToDeleteCount"`
+
+	// LostWalSegmentCount WAL segments the save deletes because no other storage holds a stored copy; 0 for a logical config
+	LostWalSegmentCount int64 `json:"lostWalSegmentCount"`
+
+	// LostWalTimeRanges Up to 10 newest runs of lost WAL segments that are continuous on one timeline, newest first, each from the receive time of its first segment to that of its last; empty for a logical config
+	LostWalTimeRanges []WalStreamTimeRange `json:"lostWalTimeRanges"`
+}
+
 // BackupEncryption Whether the backup files are encrypted with the instance's master key
 type BackupEncryption string
 
 // BackupSettings The settings of the database's backup method; `type` tells the methods apart
 type BackupSettings struct {
 	union json.RawMessage
+}
+
+// BackupStorageSync How many completed backups of the database have a copy in the storage, by copy status: logical backups for a logical config, full and incremental backups for a physical config. WAL segments and timeline history files are not counted.
+type BackupStorageSync struct {
+	// FailingBackupCount Backups whose copy failed and has not been stored since
+	FailingBackupCount int64 `json:"failingBackupCount"`
+
+	// PendingBackupCount Backups whose copy waits or is being copied and has not failed yet
+	PendingBackupCount int64 `json:"pendingBackupCount"`
+
+	// StoredBackupCount Backups whose copy in the storage is stored
+	StoredBackupCount int64 `json:"storedBackupCount"`
 }
 
 // CreatedVerificationAgent Created Verification Agent
@@ -2067,7 +2713,7 @@ type Database struct {
 	WorkspaceId openapi_types.UUID `json:"workspaceId"`
 }
 
-// DatabaseConnectionFailure The class of a failed connection where the type tells it, absent for any other failure
+// DatabaseConnectionFailure The class of a failed connection where the type tells it, absent for any other failure. DOCUMENTDB_COLLECTIONS means that the selected logical PostgreSQL database stores DocumentDB collections, which its backup cannot restore, so it must be added as MongoDB instead. The SQLite values name the step of a SQLite check that failed: HOST_PLATFORM_UNSUPPORTED for a server other than Linux on amd64 or arm64, READER_NOT_STARTED for a server that could not run the SQLite reader from the home directory, FILE_NOT_FOUND and FILE_NOT_READABLE for the database file, WAL_SHM_NOT_ACCESSIBLE for the `-wal` or `-shm` file of a WAL database the user cannot read, and NOT_SQLITE_DATABASE for a file that is not a SQLite 3 database
 type DatabaseConnectionFailure string
 
 // DatabaseCreate A new database
@@ -2122,7 +2768,7 @@ type DatabaseTestResult struct {
 	// IsConnected Whether the database could be connected to and backed up
 	IsConnected bool `json:"isConnected"`
 
-	// Reason The class of a failed connection where the type tells it, absent for any other failure
+	// Reason The class of a failed connection where the type tells it, absent for any other failure. DOCUMENTDB_COLLECTIONS means that the selected logical PostgreSQL database stores DocumentDB collections, which its backup cannot restore, so it must be added as MongoDB instead. The SQLite values name the step of a SQLite check that failed: HOST_PLATFORM_UNSUPPORTED for a server other than Linux on amd64 or arm64, READER_NOT_STARTED for a server that could not run the SQLite reader from the home directory, FILE_NOT_FOUND and FILE_NOT_READABLE for the database file, WAL_SHM_NOT_ACCESSIBLE for the `-wal` or `-shm` file of a WAL database the user cannot read, and NOT_SQLITE_DATABASE for a file that is not a SQLite 3 database
 	Reason *DatabaseConnectionFailure `json:"reason,omitempty"`
 }
 
@@ -2131,7 +2777,7 @@ type DatabaseTransfer struct {
 	// IsMovingNotifiers Whether the database's notifiers move along; a notifier another database uses stays in its workspace
 	IsMovingNotifiers bool `json:"isMovingNotifiers"`
 
-	// Storage What happens to the database's storage; `type` tells the options apart
+	// Storage What happens to the database's storages; `type` tells the options apart
 	Storage DatabaseTransferStorage `json:"storage"`
 
 	// TargetNotifierIds Notifiers of the target workspace that replace the database's notifiers
@@ -2141,7 +2787,7 @@ type DatabaseTransfer struct {
 	TargetWorkspaceId openapi_types.UUID `json:"targetWorkspaceId"`
 }
 
-// DatabaseTransferStorage What happens to the database's storage; `type` tells the options apart
+// DatabaseTransferStorage What happens to the database's storages; `type` tells the options apart
 type DatabaseTransferStorage struct {
 	union json.RawMessage
 }
@@ -2407,6 +3053,12 @@ type HealthcheckConfig struct {
 
 	// IsNotificationEnabled Whether status changes send notifications
 	IsNotificationEnabled bool `json:"isNotificationEnabled"`
+
+	// ShouldConfirmEnabling Whether a person switching the checks on should confirm it first. True while the configured
+	// database host, not the SSH tunnel's address, belongs to Neon: its compute sleeps while idle
+	// and is billed only while awake, and the checks keep it awake. Computed from the current host on
+	// every answer; it never restricts a save.
+	ShouldConfirmEnabling bool `json:"shouldConfirmEnabling"`
 }
 
 // HealthcheckConfigInput All editable settings for scheduled availability checks
@@ -2427,6 +3079,330 @@ type HealthcheckConfigInput struct {
 	IsNotificationEnabled bool `json:"isNotificationEnabled"`
 }
 
+// IdentityConfirmation How root admin confirms the operation
+type IdentityConfirmation struct {
+	// ExpiresAt When the emailed code stops working, present only for `EMAIL`
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Method `EMAIL` when a code was emailed, `AUTHENTICATOR_APP` when root admin confirms with a current app code or an unused recovery code and nothing was sent
+	Method IdentityConfirmationMethod `json:"method"`
+}
+
+// IdentityConfirmationMethod `EMAIL` when a code was emailed, `AUTHENTICATOR_APP` when root admin confirms with a current app code or an unused recovery code and nothing was sent
+type IdentityConfirmationMethod string
+
+// InstanceBackup One encrypted snapshot of the internal database and its copies
+type InstanceBackup struct {
+	// CompletedAt When the last copy reached its final state
+	CompletedAt *time.Time `json:"completedAt,omitempty"`
+
+	// Copies One entry per destination of the run
+	Copies []InstanceBackupCopy `json:"copies"`
+
+	// FailureReason The sanitized reason the dump failed
+	FailureReason *string `json:"failureReason,omitempty"`
+
+	// Id The ID of the Databasus backup, also the ID inside its file
+	Id openapi_types.UUID `json:"id"`
+
+	// SizeBytes The size of the encrypted file
+	SizeBytes *int64 `json:"sizeBytes,omitempty"`
+
+	// SnapshotAt The moment the snapshot represents, null until the dump finished
+	SnapshotAt *time.Time `json:"snapshotAt,omitempty"`
+
+	// SourceRelease The Databasus release that made the backup; recovery needs exactly this release
+	SourceRelease string `json:"sourceRelease"`
+
+	// StartedAt When the backup started
+	StartedAt time.Time `json:"startedAt"`
+
+	// Status Where a Databasus backup is in its life. `PARTIAL` when some copies succeeded and others failed, `INTERRUPTED` when Databasus stopped before it ended
+	Status InstanceBackupStatusValue `json:"status"`
+
+	// Trigger What started a Databasus backup
+	Trigger InstanceBackupTrigger `json:"trigger"`
+}
+
+// InstanceBackupCopy The delivery of one Databasus backup to one storage
+type InstanceBackupCopy struct {
+	// AttemptCount How many delivery attempts were made
+	AttemptCount int `json:"attemptCount"`
+
+	// Id The ID of the copy
+	Id openapi_types.UUID `json:"id"`
+
+	// IsDownloadable Whether a download token can be issued for the copy now
+	IsDownloadable bool `json:"isDownloadable"`
+
+	// LastError The sanitized error of the latest failed attempt
+	LastError *string `json:"lastError,omitempty"`
+
+	// Status Where the delivery of one copy is
+	Status InstanceBackupCopyStatus `json:"status"`
+
+	// StorageId The storage, null after the storage was deleted
+	StorageId *openapi_types.UUID `json:"storageId,omitempty"`
+
+	// StorageName The storage's name when the copy was made
+	StorageName string `json:"storageName"`
+
+	// StoredAt When the copy was stored
+	StoredAt *time.Time `json:"storedAt,omitempty"`
+
+	// WorkspaceName The workspace's name when the copy was made
+	WorkspaceName string `json:"workspaceName"`
+}
+
+// InstanceBackupCopyStatus Where the delivery of one copy is
+type InstanceBackupCopyStatus string
+
+// InstanceBackupDestinationChoice A storage root admin can select as a destination, without its settings
+type InstanceBackupDestinationChoice struct {
+	// IsExcluded Whether the storage is excluded from backing up to every storage
+	IsExcluded bool `json:"isExcluded"`
+
+	// IsSelected Whether the storage is in the manual selection
+	IsSelected bool `json:"isSelected"`
+
+	// StorageId The ID of the storage
+	StorageId openapi_types.UUID `json:"storageId"`
+
+	// StorageName The name of the storage
+	StorageName string `json:"storageName"`
+
+	// StorageType The provider of a storage
+	StorageType StorageType `json:"storageType"`
+
+	// WorkspaceId The workspace the storage belongs to
+	WorkspaceId openapi_types.UUID `json:"workspaceId"`
+
+	// WorkspaceName The name of that workspace
+	WorkspaceName string `json:"workspaceName"`
+}
+
+// InstanceBackupDestinationHealth The protection state of one current destination
+type InstanceBackupDestinationHealth struct {
+	// Health How well the instance is protected. `NOT_CONFIGURED` before any destination was selected, `INITIALIZING` until the first copy succeeds, `RESUMING` after destinations return following `STOPPED`, `PARTIAL` when some current destinations lack a fresh copy, `FAILED` when none has one, `OVERDUE` when a scheduled copy is more than 15 minutes late
+	Health InstanceBackupHealth `json:"health"`
+
+	// LastError The sanitized error of the latest failed delivery
+	LastError *string `json:"lastError,omitempty"`
+
+	// LastSuccessfulSnapshotAt The snapshot time of the newest successful copy in this destination
+	LastSuccessfulSnapshotAt *time.Time `json:"lastSuccessfulSnapshotAt,omitempty"`
+
+	// OverdueAt When the earliest uncovered scheduled occurrence becomes overdue
+	OverdueAt *time.Time `json:"overdueAt,omitempty"`
+
+	// StorageId The selected storage
+	StorageId openapi_types.UUID `json:"storageId"`
+
+	// StorageName The current name of the storage
+	StorageName string `json:"storageName"`
+
+	// StorageType The provider of a storage
+	StorageType *StorageType `json:"storageType,omitempty"`
+
+	// WorkspaceId The workspace the storage belongs to now
+	WorkspaceId openapi_types.UUID `json:"workspaceId"`
+
+	// WorkspaceName The current name of that workspace
+	WorkspaceName string `json:"workspaceName"`
+}
+
+// InstanceBackupDestinationPage One page of destination choices, ordered by workspace name, storage name and ID
+type InstanceBackupDestinationPage struct {
+	// Items The choices on the page
+	Items []InstanceBackupDestinationChoice `json:"items"`
+
+	// NextCursor The `after` of the next page, absent on the last page
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
+
+// InstanceBackupDownloadToken A single-use token that downloads one encrypted copy within five minutes
+type InstanceBackupDownloadToken struct {
+	// ExpiresAt When the token stops working
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// FileName The name the downloaded file gets
+	FileName string `json:"fileName"`
+
+	// Token The token, returned only in this response
+	Token string `json:"token"`
+}
+
+// InstanceBackupDownloadTokenCreate The stored copy to download
+type InstanceBackupDownloadTokenCreate struct {
+	// CopyId The copy of this backup to download
+	CopyId openapi_types.UUID `json:"copyId"`
+}
+
+// InstanceBackupHealth How well the instance is protected. `NOT_CONFIGURED` before any destination was selected, `INITIALIZING` until the first copy succeeds, `RESUMING` after destinations return following `STOPPED`, `PARTIAL` when some current destinations lack a fresh copy, `FAILED` when none has one, `OVERDUE` when a scheduled copy is more than 15 minutes late
+type InstanceBackupHealth string
+
+// InstanceBackupIncident An unresolved protection problem
+type InstanceBackupIncident struct {
+	// Id The ID of the incident
+	Id openapi_types.UUID `json:"id"`
+
+	// Kind The protection problem an incident reports
+	Kind InstanceBackupIncidentKind `json:"kind"`
+
+	// LastMailError The sanitized error of the latest failed mail attempt
+	LastMailError *string `json:"lastMailError,omitempty"`
+
+	// LastMailedAt When the mail server last accepted an email about it
+	LastMailedAt *time.Time `json:"lastMailedAt,omitempty"`
+
+	// MailStatus Mail delivery of an incident. `NOT_ELIGIBLE` without a system mail server or a usable root admin address
+	MailStatus InstanceBackupMailStatus `json:"mailStatus"`
+
+	// StartedAt When the problem began
+	StartedAt time.Time `json:"startedAt"`
+}
+
+// InstanceBackupIncidentKind The protection problem an incident reports
+type InstanceBackupIncidentKind string
+
+// InstanceBackupMailStatus Mail delivery of an incident. `NOT_ELIGIBLE` without a system mail server or a usable root admin address
+type InstanceBackupMailStatus string
+
+// InstanceBackupPage One page of Databasus backups, the newest snapshot first
+type InstanceBackupPage struct {
+	// Items The backups on the page
+	Items []InstanceBackup `json:"items"`
+
+	// NextCursor The `after` of the next page, absent on the last page
+	NextCursor *string `json:"nextCursor,omitempty"`
+}
+
+// InstanceBackupReminder The initial setup reminder
+type InstanceBackupReminder struct {
+	// IsEligible Whether the instance has a user database or storage, so setup should be suggested. The reminder cannot be deferred: it shows while no destination is selected.
+	IsEligible bool `json:"isEligible"`
+}
+
+// InstanceBackupSettings How and where Databasus backs up its own internal database
+type InstanceBackupSettings struct {
+	// ExcludedStorageIds The storages left out while `shouldBackUpEveryStorage` is on
+	ExcludedStorageIds []openapi_types.UUID `json:"excludedStorageIds"`
+
+	// RetentionDays How many days a stored copy is kept; the newest successful copy of a destination is always kept
+	RetentionDays int `json:"retentionDays"`
+
+	// Schedule When recurring work runs; times of day are in UTC
+	Schedule Schedule `json:"schedule"`
+
+	// SelectedStorageIds The manual selection, used as the destinations while `shouldBackUpEveryStorage` is off
+	SelectedStorageIds []openapi_types.UUID `json:"selectedStorageIds"`
+
+	// ShouldBackUpEveryStorage Whether every storage of every workspace except the excluded ones is a destination
+	ShouldBackUpEveryStorage bool `json:"shouldBackUpEveryStorage"`
+}
+
+// InstanceBackupStatus The protection state of the instance for root admin
+type InstanceBackupStatus struct {
+	// Destinations Every current destination
+	Destinations []InstanceBackupDestinationHealth `json:"destinations"`
+
+	// Health How well the instance is protected. `NOT_CONFIGURED` before any destination was selected, `INITIALIZING` until the first copy succeeds, `RESUMING` after destinations return following `STOPPED`, `PARTIAL` when some current destinations lack a fresh copy, `FAILED` when none has one, `OVERDUE` when a scheduled copy is more than 15 minutes late
+	Health InstanceBackupHealth `json:"health"`
+
+	// Incident The open incident, null when protection has no problem
+	Incident *InstanceBackupIncident `json:"incident,omitempty"`
+
+	// IsConfirmationCodeRequired Whether a master-key export and a recovery apply need a confirmation by root admin's second factor, because the instance requires two-factor sign-in
+	IsConfirmationCodeRequired bool `json:"isConfirmationCodeRequired"`
+
+	// IsEmailConfigured Whether the operator configured the system mail server
+	IsEmailConfigured bool `json:"isEmailConfigured"`
+
+	// IsRootEmailUsable Whether root admin's address can receive mail
+	IsRootEmailUsable bool `json:"isRootEmailUsable"`
+
+	// PendingOnboardingSteps The onboarding steps root admin has not completed, in the order they are completed. Empty once onboarding is finished
+	PendingOnboardingSteps []OnboardingStep `json:"pendingOnboardingSteps"`
+
+	// Recovery The latest recovery of the local journal, null when there was none
+	Recovery *InstanceRecovery `json:"recovery,omitempty"`
+
+	// Reminder The initial setup reminder
+	Reminder InstanceBackupReminder `json:"reminder"`
+}
+
+// InstanceBackupStatusValue Where a Databasus backup is in its life. `PARTIAL` when some copies succeeded and others failed, `INTERRUPTED` when Databasus stopped before it ended
+type InstanceBackupStatusValue string
+
+// InstanceBackupTrigger What started a Databasus backup
+type InstanceBackupTrigger string
+
+// InstanceRecovery A recovery of the instance's internal state from a Databasus backup file
+type InstanceRecovery struct {
+	// ArchiveSha256 Lowercase hexadecimal SHA-256 of the whole encrypted file
+	ArchiveSha256 string `json:"archiveSha256"`
+
+	// CompletedAt When publication completed
+	CompletedAt *time.Time `json:"completedAt,omitempty"`
+
+	// CreatedAt When the recovery started
+	CreatedAt time.Time `json:"createdAt"`
+
+	// DiscardedCleanupCount Unfinished file writes and deletions of the source instance that were discarded instead of replayed; their files may need manual cleanup
+	DiscardedCleanupCount int `json:"discardedCleanupCount"`
+
+	// ExpiresAt When an unapplied recovery stops being applicable
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Failure Why the recovery failed, null otherwise
+	Failure *InstanceRecoveryFailure `json:"failure,omitempty"`
+
+	// Id The ID of the recovery
+	Id openapi_types.UUID `json:"id"`
+
+	// Origin How the recovery inputs arrived
+	Origin InstanceRecoveryOrigin `json:"origin"`
+
+	// RunningRelease The release of this installation
+	RunningRelease string `json:"runningRelease"`
+
+	// SnapshotAt The authenticated snapshot time, null until validated
+	SnapshotAt *time.Time `json:"snapshotAt,omitempty"`
+
+	// SourceRelease The authenticated release of the archive, null until validated
+	SourceRelease *string `json:"sourceRelease,omitempty"`
+
+	// Status Where a recovery is. `VALIDATING` while the upload is checked and staged, `READY` when it can be applied, `APPLYING` once apply was accepted, `COMPLETED` once the recovered installation is published
+	Status InstanceRecoveryStatus `json:"status"`
+}
+
+// InstanceRecoveryApply The replacement confirmation, with the confirmation code while two-factor sign-in is required
+type InstanceRecoveryApply struct {
+	// Code The code emailed for this recovery, or root admin's app code or recovery code; required while the instance requires two-factor sign-in and ignored otherwise
+	Code *string `json:"code,omitempty"`
+
+	// IsReplacementConfirmed Root admin accepted that current users, settings and backup catalog are replaced
+	IsReplacementConfirmed bool `json:"isReplacementConfirmed"`
+}
+
+// InstanceRecoveryFailure The safe reason a recovery failed
+type InstanceRecoveryFailure string
+
+// InstanceRecoveryOrigin How the recovery inputs arrived
+type InstanceRecoveryOrigin string
+
+// InstanceRecoveryStatus Where a recovery is. `VALIDATING` while the upload is checked and staged, `READY` when it can be applied, `APPLYING` once apply was accepted, `COMPLETED` once the recovered installation is published
+type InstanceRecoveryStatus string
+
+// InstanceRecoveryUpload The recovery inputs
+type InstanceRecoveryUpload struct {
+	// Archive The encrypted Databasus backup file
+	Archive openapi_types.File `json:"archive"`
+
+	// MasterKey The source installation's master key as text; its exact UTF-8 bytes are used
+	MasterKey *string `json:"masterKey,omitempty"`
+}
+
 // InstanceSettings The settings of the instance
 type InstanceSettings struct {
 	// IsAllowExternalRegistrations Anyone may sign up without an invitation
@@ -2441,8 +3417,8 @@ type InstanceSettings struct {
 	// IsMemberAllowedToCreateWorkspaces A user who is not an instance admin may create workspaces
 	IsMemberAllowedToCreateWorkspaces bool `json:"isMemberAllowedToCreateWorkspaces"`
 
-	// IsTwoFactorAuthRequired A password sign-in also needs a code emailed to the user
-	IsTwoFactorAuthRequired bool `json:"isTwoFactorAuthRequired"`
+	// TwoFactorRequirement The second factor a password sign-in needs: none, a code emailed to the user, or a code from an authenticator app the user connects at the next sign-in. A user with a connected app presents the app under every value. Requiring `EMAIL` needs a mail server and a usable address on every active administrator.
+	TwoFactorRequirement TwoFactorRequirement `json:"twoFactorRequirement"`
 }
 
 // InstanceSettingsUpdate The editable instance settings
@@ -2456,8 +3432,8 @@ type InstanceSettingsUpdate struct {
 	// IsMemberAllowedToCreateWorkspaces A user who is not an instance admin may create workspaces
 	IsMemberAllowedToCreateWorkspaces bool `json:"isMemberAllowedToCreateWorkspaces"`
 
-	// IsTwoFactorAuthRequired A password sign-in also needs a code emailed to the user
-	IsTwoFactorAuthRequired bool `json:"isTwoFactorAuthRequired"`
+	// TwoFactorRequirement The second factor a password sign-in needs: none, a code emailed to the user, or a code from an authenticator app the user connects at the next sign-in. A user with a connected app presents the app under every value. Requiring `EMAIL` needs a mail server and a usable address on every active administrator.
+	TwoFactorRequirement TwoFactorRequirement `json:"twoFactorRequirement"`
 }
 
 // JobHealth A copied observation of a job and its permitted pass duration
@@ -2525,6 +3501,9 @@ type LocalStorageSettingsType string
 
 // LogicalBackup One logical backup of a database
 type LogicalBackup struct {
+	// Copies The copies of the backup's file, in the order of the config's current list, then the others; a running backup lists only its primary copy, and a completed backup has a copy in every storage of the list.
+	Copies []LogicalBackupCopy `json:"copies"`
+
 	// CreatedAt When the backup started
 	CreatedAt time.Time `json:"createdAt"`
 
@@ -2552,12 +3531,21 @@ type LogicalBackup struct {
 	// Status Where a logical backup is in its life
 	Status LogicalBackupStatus `json:"status"`
 
-	// StorageId The storage that holds the backup's file
-	StorageId openapi_types.UUID `json:"storageId"`
-
 	// VerificationStatus The outcome of the last restore verification of the backup
 	VerificationStatus LogicalBackupVerificationStatus `json:"verificationStatus"`
 }
+
+// LogicalBackupCopy The file of a backup in one storage
+type LogicalBackupCopy struct {
+	// Status `STORED` once the file is in the storage; `PENDING` while the copy waits or is being copied and no attempt has failed; `FAILING` after a failed attempt until an attempt stores it
+	Status LogicalBackupCopyStatus `json:"status"`
+
+	// StorageId The storage that holds or receives the copy
+	StorageId openapi_types.UUID `json:"storageId"`
+}
+
+// LogicalBackupCopyStatus `STORED` once the file is in the storage; `PENDING` while the copy waits or is being copied and no attempt has failed; `FAILING` after a failed attempt until an attempt stores it
+type LogicalBackupCopyStatus string
 
 // LogicalBackupPage One page of logical backups, newest first
 type LogicalBackupPage struct {
@@ -2571,7 +3559,7 @@ type LogicalBackupPage struct {
 	TotalUsageMb float64 `json:"totalUsageMb"`
 }
 
-// LogicalBackupSettings The settings of a logical backup, a dump of a PostgreSQL, MySQL, MariaDB or MongoDB database
+// LogicalBackupSettings The settings of a logical backup: a dump of a PostgreSQL, MySQL, MariaDB or MongoDB database, or a consistent copy of a SQLite database
 type LogicalBackupSettings struct {
 	// IsRetryIfFailed Whether a failed backup is retried
 	IsRetryIfFailed bool `json:"isRetryIfFailed"`
@@ -2607,7 +3595,7 @@ type LogicalBackupStatus string
 // LogicalBackupVerificationStatus The outcome of the last restore verification of the backup
 type LogicalBackupVerificationStatus string
 
-// LogicalNotificationTrigger A logical backup outcome that sends a notification, a failed or a successful backup
+// LogicalNotificationTrigger A logical backup outcome that sends a notification, a failed or a successful backup. `BACKUP_FAILED` also covers a storage of the list that keeps failing writes of copies, and the notice that writes into it work again.
 type LogicalNotificationTrigger string
 
 // LogicalRetention Which logical backups are kept. `policy` picks the rule; the fields of the other rules keep their saved values. GFS selects successful backups using UTC calendar periods anchored to the creation time of the newest successful backup. Weeks start on Monday. Hourly and daily counts include the current period; weekly, monthly and yearly counts reserve completed periods and also protect the current period's newest successful candidate. A backup can represent several levels without duplicate files. A zero count disables its level and candidate. Empty periods are not filled with older backups.
@@ -2642,10 +3630,10 @@ type LogicalRetentionPolicy string
 
 // MariadbRestoreTarget A MariaDB database the dump is replayed into
 type MariadbRestoreTarget struct {
-	// Database The database the restore writes into
+	// Database The database the restore writes into. Must not start with `-` or contain a line break or another control character.
 	Database string `json:"database"`
 
-	// Host The host of the server
+	// Host The host of the server. Must not contain a line break or another control character.
 	Host string `json:"host"`
 
 	// IsHttps Whether the connection is encrypted, without verifying the server certificate
@@ -2654,7 +3642,7 @@ type MariadbRestoreTarget struct {
 	// IsSkipGaleraDisable Whether the restore keeps Galera replication on for its session
 	IsSkipGaleraDisable bool `json:"isSkipGaleraDisable"`
 
-	// Password The password
+	// Password The password. Must not contain a line break or another control character.
 	Password *string `json:"password,omitempty"`
 
 	// Port The port of the server
@@ -2666,7 +3654,7 @@ type MariadbRestoreTarget struct {
 	// Type Always `MARIADB`
 	Type MariadbRestoreTargetType `json:"type"`
 
-	// Username The user name
+	// Username The user name. Must not contain a line break or another control character.
 	Username string `json:"username"`
 }
 
@@ -2675,14 +3663,17 @@ type MariadbRestoreTargetType string
 
 // MariadbSettings One MariaDB database backed up with mariadb-dump
 type MariadbSettings struct {
-	// Database The database the dump reads, absent until one is picked
+	// Database The database the dump reads, absent until one is picked. Must not start with `-` or contain a line break or another control character.
 	Database *string `json:"database,omitempty"`
 
 	// ExcludeTables The tables the dump leaves out
 	ExcludeTables []string `json:"excludeTables"`
 
-	// Host The host of the server
+	// Host The host of the server. Must not contain a line break or another control character.
 	Host string `json:"host"`
+
+	// IncludeTables The only tables and views the dump covers, matched by exact name, minus `excludeTables`. Empty or absent means the whole database, and an update without it clears the list. Procedures, functions and events are dumped for the whole database regardless. Every name must exist and be visible to the user, and a list whose names are all excluded is refused. A restore target ignores it.
+	IncludeTables *[]string `json:"includeTables,omitempty"`
 
 	// IsExcludeEvents Whether the dump leaves out the scheduled events
 	IsExcludeEvents bool `json:"isExcludeEvents"`
@@ -2693,7 +3684,7 @@ type MariadbSettings struct {
 	// IsSkipGaleraDisable Whether the dump keeps Galera replication on for its session
 	IsSkipGaleraDisable bool `json:"isSkipGaleraDisable"`
 
-	// Password The password
+	// Password The password. Must not contain a line break or another control character.
 	Password *string `json:"password,omitempty"`
 
 	// Port The port of the server
@@ -2708,7 +3699,7 @@ type MariadbSettings struct {
 	// Type Always `MARIADB`
 	Type MariadbSettingsType `json:"type"`
 
-	// Username The user name
+	// Username The user name. Must not contain a line break or another control character.
 	Username string `json:"username"`
 
 	// Version The version the server reported at the last save
@@ -2720,6 +3711,24 @@ type MariadbSettingsType string
 
 // MariadbVersion The version the server reported at the last save
 type MariadbVersion string
+
+// MasterKeyExport A single-use token that downloads the master key within 60 seconds
+type MasterKeyExport struct {
+	// ExpiresAt When the token stops working
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// FileName The name the downloaded file gets
+	FileName string `json:"fileName"`
+
+	// Token The token, returned only in this response
+	Token string `json:"token"`
+}
+
+// MasterKeyExportCreate The confirmation for a master-key export
+type MasterKeyExportCreate struct {
+	// Code The emailed confirmation code, or root admin's app code or recovery code; required when the instance requires two-factor sign-in
+	Code *string `json:"code,omitempty"`
+}
 
 // MattermostNotifierSettings Posts to Mattermost through an incoming webhook or a bot account
 type MattermostNotifierSettings struct {
@@ -2855,16 +3864,16 @@ type MongodbVersion string
 
 // MysqlRestoreTarget A MySQL database the dump is replayed into
 type MysqlRestoreTarget struct {
-	// Database The database the restore writes into
+	// Database The database the restore writes into. Must not start with `-` or contain a line break or another control character.
 	Database string `json:"database"`
 
-	// Host The host of the server
+	// Host The host of the server. Must not contain a line break or another control character.
 	Host string `json:"host"`
 
 	// IsHttps Whether the connection is encrypted, without verifying the server certificate
 	IsHttps bool `json:"isHttps"`
 
-	// Password The password
+	// Password The password. Must not contain a line break or another control character.
 	Password *string `json:"password,omitempty"`
 
 	// Port The port of the server
@@ -2876,7 +3885,7 @@ type MysqlRestoreTarget struct {
 	// Type Always `MYSQL`
 	Type MysqlRestoreTargetType `json:"type"`
 
-	// Username The user name
+	// Username The user name. Must not contain a line break or another control character.
 	Username string `json:"username"`
 }
 
@@ -2885,19 +3894,22 @@ type MysqlRestoreTargetType string
 
 // MysqlSettings One MySQL database backed up with mysqldump
 type MysqlSettings struct {
-	// Database The database the dump reads, absent until one is picked
+	// Database The database the dump reads, absent until one is picked. Must not start with `-` or contain a line break or another control character.
 	Database *string `json:"database,omitempty"`
 
 	// ExcludeTables The tables the dump leaves out
 	ExcludeTables []string `json:"excludeTables"`
 
-	// Host The host of the server
+	// Host The host of the server. Must not contain a line break or another control character.
 	Host string `json:"host"`
+
+	// IncludeTables The only tables and views the dump covers, matched by exact name, minus `excludeTables`. Empty or absent means the whole database, and an update without it clears the list. Procedures, functions and events are dumped for the whole database regardless. Every name must exist and be visible to the user, and a list whose names are all excluded is refused. A restore target ignores it.
+	IncludeTables *[]string `json:"includeTables,omitempty"`
 
 	// IsHttps Whether the connection is encrypted, without verifying the server certificate
 	IsHttps bool `json:"isHttps"`
 
-	// Password The password
+	// Password The password. Must not contain a line break or another control character.
 	Password *string `json:"password,omitempty"`
 
 	// Port The port of the server
@@ -2912,7 +3924,7 @@ type MysqlSettings struct {
 	// Type Always `MYSQL`
 	Type MysqlSettingsType `json:"type"`
 
-	// Username The user name
+	// Username The user name. Must not contain a line break or another control character.
 	Username string `json:"username"`
 
 	// Version The version the server reported at the last save
@@ -2961,7 +3973,7 @@ type NasStorageSettingsType string
 // NotificationCategory What a notification is about
 type NotificationCategory string
 
-// NotificationTrigger A backup outcome that sends a notification: a failed or a successful backup, a broken chain of incremental backups, or a gap in the streamed WAL
+// NotificationTrigger A backup outcome that sends a notification: a failed or a successful backup, a broken chain of incremental backups, or a gap in the streamed WAL. `BACKUP_FAILED` also covers a storage of the list that keeps failing writes of copies, WAL or timeline history, and the notice that writes into it work again.
 type NotificationTrigger string
 
 // Notifier A notification channel of a workspace, without its secrets
@@ -3053,6 +4065,15 @@ type OAuthSignInRequest struct {
 	RedirectUri string `json:"redirectUri"`
 }
 
+// OnboardingStep A step of root admin's onboarding. `LANGUAGE` asks to choose the interface language, `MASTER_KEY` asks to save the master key, `SERVER_LOSS` explains recovery after the Databasus server is lost, and `CLOUD_LOSS` explains keeping backups in two clouds
+type OnboardingStep string
+
+// OnboardingStepCompletion Whether root admin completed an onboarding step
+type OnboardingStepCompletion struct {
+	// IsCompleted `true` records the step as completed; `false` is refused
+	IsCompleted bool `json:"isCompleted"`
+}
+
 // OwnershipTransfer The member who becomes the owner of the workspace
 type OwnershipTransfer struct {
 	// NewOwnerMemberId The member ID of the new owner, a member of the same workspace
@@ -3095,10 +4116,28 @@ type PendingSignIn struct {
 	PendingSignInId openapi_types.UUID `json:"pendingSignInId"`
 }
 
+// PhysicalBackupCopy A physical backup artifact, or a WAL range folded over its segments, in one storage
+type PhysicalBackupCopy struct {
+	// Status `STORED` once the file is in the storage; `PENDING` while the copy waits or is being copied and no attempt has failed; `FAILING` after a failed attempt until an attempt stores it
+	Status PhysicalBackupCopyStatus `json:"status"`
+
+	// StorageId The storage that holds or receives the copy
+	StorageId openapi_types.UUID `json:"storageId"`
+}
+
+// PhysicalBackupCopyStatus `STORED` once the file is in the storage; `PENDING` while the copy waits or is being copied and no attempt has failed; `FAILING` after a failed attempt until an attempt stores it
+type PhysicalBackupCopyStatus string
+
+// PhysicalBackupKind The kind of a physical backup whose completion can start a verification
+type PhysicalBackupKind string
+
 // PhysicalBackupListRow physical backup list row
 type PhysicalBackupListRow struct {
 	// CompletedAt completed at
 	CompletedAt *time.Time `json:"completedAt,omitempty"`
+
+	// Copies The copies of the row in the order of the config's current list, then the others. A completed full or incremental backup lists its copies; a WAL range lists one entry per storage of the current list, folded over its segments: `FAILING` when a copy of any segment fails, otherwise `PENDING` when any waits, otherwise `STORED`. Running, failed and canceled backups list none.
+	Copies []PhysicalBackupCopy `json:"copies"`
 
 	// CreatedAt created at
 	CreatedAt time.Time `json:"createdAt"`
@@ -3114,6 +4153,9 @@ type PhysicalBackupListRow struct {
 
 	// Id id
 	Id openapi_types.UUID `json:"id"`
+
+	// LastWalSegmentId The last WAL segment of a WAL range, which a manual verification of the range names. Absent on backups
+	LastWalSegmentId *openapi_types.UUID `json:"lastWalSegmentId,omitempty"`
 
 	// ParentIncrementalBackupId parent incremental backup id
 	ParentIncrementalBackupId *openapi_types.UUID `json:"parentIncrementalBackupId,omitempty"`
@@ -3258,6 +4300,18 @@ type PhysicalRetention struct {
 
 // PhysicalRetentionPolicy `CHAINS` keeps chains, `FULL_BACKUPS` keeps full backups, and `CHAINS_AND_FULL_BACKUPS` keeps both; a backup type without incremental backups takes only `FULL_BACKUPS`, and one with them takes the other two
 type PhysicalRetentionPolicy string
+
+// PhysicalVerificationDetails What a physical verification restored and what the restored cluster showed
+type PhysicalVerificationDetails struct {
+	// ChecksumsStatus `VERIFIED` when the restored cluster read every page with data checksums on; `DISABLED_ON_SOURCE` when the source cluster has data checksums off, so pages were read without them
+	ChecksumsStatus *VerificationChecksumsStatus `json:"checksumsStatus,omitempty"`
+
+	// DatabaseCount The number of databases the restored cluster holds, templates excluded
+	DatabaseCount *int `json:"databaseCount,omitempty"`
+
+	// RestoredToAt The moment the cluster is restored to. A verification of a WAL range knows it from its start, the others once the agent starts restoring
+	RestoredToAt *time.Time `json:"restoredToAt,omitempty"`
+}
 
 // PostgresqlLogicalSettings One PostgreSQL database backed up with pg_dump
 type PostgresqlLogicalSettings struct {
@@ -3445,6 +4499,12 @@ type Problem struct {
 // ProblemCode The cause of the error for programs; a value never changes its meaning
 type ProblemCode string
 
+// RecoveryCodes A new set of recovery codes
+type RecoveryCodes struct {
+	// RecoveryCodes Ten single-use codes that replace an app code, returned only in this response
+	RecoveryCodes []string `json:"recoveryCodes"`
+}
+
 // ResendSignInCodeRequest A request for a new code
 type ResendSignInCodeRequest struct {
 	// CloudflareTurnstileToken The answer to the human-verification challenge, required when the instance has one
@@ -3561,6 +4621,12 @@ type Schedule struct {
 // ScheduleType How often a schedule runs
 type ScheduleType string
 
+// SecondFactorProof A current second factor of the signed-in user
+type SecondFactorProof struct {
+	// Code A current app code or an unused recovery code
+	Code *string `json:"code,omitempty"`
+}
+
 // Session A session of a signed-in user. The operation that creates it returns the token once; no other operation returns it
 type Session struct {
 	// Email The address of the signed-in user
@@ -3609,6 +4675,39 @@ type SftpStorageSettings struct {
 // SftpStorageSettingsType Always `SFTP`
 type SftpStorageSettingsType string
 
+// SignInAuthenticatorCodeRequired The password was correct, and the user's authenticator app proves the second factor
+type SignInAuthenticatorCodeRequired struct {
+	// Outcome Always `AUTHENTICATOR_CODE_REQUIRED`
+	Outcome SignInAuthenticatorCodeRequiredOutcome `json:"outcome"`
+
+	// PendingSignInId The pending sign-in that an app code or a recovery code completes
+	PendingSignInId openapi_types.UUID `json:"pendingSignInId"`
+}
+
+// SignInAuthenticatorCodeRequiredOutcome Always `AUTHENTICATOR_CODE_REQUIRED`
+type SignInAuthenticatorCodeRequiredOutcome string
+
+// SignInAuthenticatorSetupRequired The password was correct, and the instance requires an authenticator app the user has not connected yet; the user connects one before signing in
+type SignInAuthenticatorSetupRequired struct {
+	// ExpiresAt When the setup stops being confirmable
+	ExpiresAt time.Time `json:"expiresAt"`
+
+	// OtpauthUri The `otpauth://totp/` address of the secret, for the QR code, returned only in this response
+	OtpauthUri string `json:"otpauthUri"`
+
+	// Outcome Always `AUTHENTICATOR_SETUP_REQUIRED`
+	Outcome SignInAuthenticatorSetupRequiredOutcome `json:"outcome"`
+
+	// PendingSignInId The pending sign-in that confirming the setup completes
+	PendingSignInId openapi_types.UUID `json:"pendingSignInId"`
+
+	// Secret The base32 secret to type into the app, returned only in this response
+	Secret string `json:"secret"`
+}
+
+// SignInAuthenticatorSetupRequiredOutcome Always `AUTHENTICATOR_SETUP_REQUIRED`
+type SignInAuthenticatorSetupRequiredOutcome string
+
 // SignInCodeRequired The password was correct, and a code went to the user's address
 type SignInCodeRequired struct {
 	// Email The address the code went to
@@ -3648,7 +4747,7 @@ type SignInOptions struct {
 	HasAnyUser bool `json:"hasAnyUser"`
 }
 
-// SignInOutcome The session, or the pending sign-in that waits for the emailed code
+// SignInOutcome The session, or the pending sign-in that waits for the second factor
 type SignInOutcome struct {
 	union json.RawMessage
 }
@@ -3698,12 +4797,51 @@ type SlackNotifierSettingsType string
 // SmtpSecurity How the connection to the SMTP server is encrypted
 type SmtpSecurity string
 
-// SshAuthType How Databasus signs in to the bastion
+// SqliteSettings One SQLite database, backed up over SSH as a consistent copy of its file. Databasus does not restore it; the backup downloads as the `.db` file
+type SqliteSettings struct {
+	// FilePath The absolute path of the database file on the server, without control characters. Any other character is part of the file name
+	FilePath string `json:"filePath"`
+
+	// SshConnection The SSH login to the server that holds a SQLite database. Databasus runs its SQLite reader there for each check and backup, and the reader leaves nothing behind
+	SshConnection SshConnectionSettings `json:"sshConnection"`
+
+	// Type Always `SQLITE`
+	Type SqliteSettingsType `json:"type"`
+}
+
+// SqliteSettingsType Always `SQLITE`
+type SqliteSettingsType string
+
+// SshAuthType How Databasus signs in over SSH
 type SshAuthType string
+
+// SshConnectionSettings The SSH login to the server that holds a SQLite database. Databasus runs its SQLite reader there for each check and backup, and the reader leaves nothing behind
+type SshConnectionSettings struct {
+	// AuthType How Databasus signs in over SSH
+	AuthType SshAuthType `json:"authType"`
+
+	// Host The host of the server
+	Host string `json:"host"`
+
+	// Password The password, with `PASSWORD` authentication
+	Password *string `json:"password,omitempty"`
+
+	// Port The SSH port of the server
+	Port int `json:"port"`
+
+	// PrivateKey The private key, with `PRIVATE_KEY` authentication
+	PrivateKey *string `json:"privateKey,omitempty"`
+
+	// PrivateKeyPassphrase The passphrase of the private key, absent for a key without one
+	PrivateKeyPassphrase *string `json:"privateKeyPassphrase,omitempty"`
+
+	// Username The user name on the server
+	Username string `json:"username"`
+}
 
 // SshTunnelSettings The SSH bastion a database is reached through. When it is enabled, the host and the port of the database address it as the bastion sees it
 type SshTunnelSettings struct {
-	// AuthType How Databasus signs in to the bastion
+	// AuthType How Databasus signs in over SSH
 	AuthType *SshAuthType `json:"authType,omitempty"`
 
 	// Host The host of the bastion
@@ -3728,9 +4866,10 @@ type SshTunnelSettings struct {
 	Username *string `json:"username,omitempty"`
 }
 
-// StartVerificationInput Start Verification Input
+// StartVerificationInput What a manual verification restores: exactly one of a backup, logical or physical, and a WAL segment of a physical database. A WAL segment restores the database to the last transaction WAL holds up to the segment's end
 type StartVerificationInput struct {
-	BackupId openapi_types.UUID `json:"backupId"`
+	BackupId     *openapi_types.UUID `json:"backupId,omitempty"`
+	WalSegmentId *openapi_types.UUID `json:"walSegmentId,omitempty"`
 }
 
 // Storage A place backups of a workspace are kept, without its secrets
@@ -3766,7 +4905,7 @@ type StorageCreate struct {
 	WorkspaceId openapi_types.UUID `json:"workspaceId"`
 }
 
-// StorageMovedWithDatabase The database's storage moves to the target workspace too; no other database may back up into it
+// StorageMovedWithDatabase Every storage of the database's list moves to the target workspace too; no other database may list one of them or have a copy of its backup in one of them
 type StorageMovedWithDatabase struct {
 	// Type Always `MOVE_WITH_DATABASE`
 	Type StorageMovedWithDatabaseType `json:"type"`
@@ -3801,7 +4940,7 @@ type StorageSettingsTest struct {
 	WorkspaceId openapi_types.UUID `json:"workspaceId"`
 }
 
-// StorageSwitchedOnTransfer The database switches to a storage of the target workspace; the backups in its previous storage are removed from the catalog and their files are deleted in the background
+// StorageSwitchedOnTransfer The database's storage list is replaced by one storage of the target workspace; the copies in the previous storages and the backups left without a stored copy are removed from the catalog, and their files are deleted in the background
 type StorageSwitchedOnTransfer struct {
 	// StorageId The storage of the target workspace
 	StorageId openapi_types.UUID `json:"storageId"`
@@ -3827,6 +4966,9 @@ type StorageTransfer struct {
 	// TargetWorkspaceId The ID of the target workspace
 	TargetWorkspaceId openapi_types.UUID `json:"targetWorkspaceId"`
 }
+
+// StorageType The provider of a storage
+type StorageType string
 
 // StorageUpdate The editable fields of a storage
 type StorageUpdate struct {
@@ -3888,8 +5030,14 @@ type TestEmail struct {
 	RecipientEmail string `json:"recipientEmail"`
 }
 
+// TwoFactorRequirement The second factor a password sign-in needs: none, a code emailed to the user, or a code from an authenticator app the user connects at the next sign-in. A user with a connected app presents the app under every value. Requiring `EMAIL` needs a mail server and a usable address on every active administrator.
+type TwoFactorRequirement string
+
 // User A user of the instance
 type User struct {
+	// AuthenticatorAppConnectedAt When the user's authenticator app was connected; null without an app
+	AuthenticatorAppConnectedAt *time.Time `json:"authenticatorAppConnectedAt"`
+
 	// CreatedAt When the user was created
 	CreatedAt time.Time `json:"createdAt"`
 
@@ -3899,6 +5047,9 @@ type User struct {
 	// Id The ID of the user
 	Id openapi_types.UUID `json:"id"`
 
+	// IsRootAdmin Whether the user is root admin, the instance's bootstrap administrator who alone manages Databasus backups, master-key export and recovery; the role `ADMIN` alone does not grant it
+	IsRootAdmin bool `json:"isRootAdmin"`
+
 	// Name The name other users see
 	Name string `json:"name"`
 
@@ -3907,6 +5058,9 @@ type User struct {
 
 	// Status `INVITED` for a user who was invited and has not finished sign-up, `ACTIVE`, or `INACTIVE` for a deactivated user
 	Status UserStatus `json:"status"`
+
+	// UnusedRecoveryCodeCount How many recovery codes the user has not used yet; null without an app
+	UnusedRecoveryCodeCount *int `json:"unusedRecoveryCodeCount"`
 }
 
 // UserPage One page of users, the newest first
@@ -3941,19 +5095,27 @@ type UserUpdate struct {
 
 // Verification Verification
 type Verification struct {
-	AgentId                   *openapi_types.UUID `json:"agentId,omitempty"`
-	AttemptCount              int                 `json:"attemptCount"`
-	BackupId                  openapi_types.UUID  `json:"backupId"`
-	CreatedAt                 time.Time           `json:"createdAt"`
-	DatabaseId                openapi_types.UUID  `json:"databaseId"`
-	FailMessage               *string             `json:"failMessage,omitempty"`
-	FinishedAt                *time.Time          `json:"finishedAt,omitempty"`
-	Id                        openapi_types.UUID  `json:"id"`
-	PgRestoreExitCode         *int                `json:"pgRestoreExitCode,omitempty"`
-	RestoreDurationMs         *int64              `json:"restoreDurationMs,omitempty"`
-	RestoredDatabaseSizeBytes *int64              `json:"restoredDatabaseSizeBytes,omitempty"`
-	SchemaCount               *int                `json:"schemaCount,omitempty"`
-	StartedAt                 *time.Time          `json:"startedAt,omitempty"`
+	AgentId      *openapi_types.UUID `json:"agentId,omitempty"`
+	AttemptCount int                 `json:"attemptCount"`
+
+	// BackupId The restored backup: the logical backup of a logical verification or the chosen backup of a manual physical one. Null for a physical verification that restores the latest moment or a WAL range
+	BackupId    *openapi_types.UUID `json:"backupId"`
+	CreatedAt   time.Time           `json:"createdAt"`
+	DatabaseId  openapi_types.UUID  `json:"databaseId"`
+	FailMessage *string             `json:"failMessage,omitempty"`
+	FinishedAt  *time.Time          `json:"finishedAt,omitempty"`
+	Id          openapi_types.UUID  `json:"id"`
+
+	// Method How the verified database is backed up, which decides what a verification restores: `LOGICAL` restores one logical backup, `PHYSICAL` restores a set of full, incremental and WAL backups into a cluster
+	Method            VerificationMethod `json:"method"`
+	PgRestoreExitCode *int               `json:"pgRestoreExitCode,omitempty"`
+
+	// Physical What a physical verification restored and what the restored cluster showed
+	Physical                  *PhysicalVerificationDetails `json:"physical,omitempty"`
+	RestoreDurationMs         *int64                       `json:"restoreDurationMs,omitempty"`
+	RestoredDatabaseSizeBytes *int64                       `json:"restoredDatabaseSizeBytes,omitempty"`
+	SchemaCount               *int                         `json:"schemaCount,omitempty"`
+	StartedAt                 *time.Time                   `json:"startedAt,omitempty"`
 
 	// Status Verification Status
 	Status     VerificationStatus `json:"status"`
@@ -3997,8 +5159,13 @@ type VerificationAgentToken struct {
 	Token string `json:"token"`
 }
 
+// VerificationChecksumsStatus `VERIFIED` when the restored cluster read every page with data checksums on; `DISABLED_ON_SOURCE` when the source cluster has data checksums off, so pages were read without them
+type VerificationChecksumsStatus string
+
 // VerificationConfig Verification Config
 type VerificationConfig struct {
+	// AfterBackupKinds The kinds of physical backups whose completion starts an automatic verification when it runs after each backup. Empty for a logical database
+	AfterBackupKinds               []PhysicalBackupKind              `json:"afterBackupKinds"`
 	DatabaseId                     openapi_types.UUID                `json:"databaseId"`
 	IsAutomaticVerificationEnabled bool                              `json:"isAutomaticVerificationEnabled"`
 	NotificationTriggers           []VerificationNotificationTrigger `json:"notificationTriggers"`
@@ -4012,6 +5179,8 @@ type VerificationConfig struct {
 
 // VerificationConfigInput Verification Config Input
 type VerificationConfigInput struct {
+	// AfterBackupKinds The kinds of physical backups whose completion starts an automatic verification when it runs after each backup. Empty for a logical database
+	AfterBackupKinds               []PhysicalBackupKind              `json:"afterBackupKinds"`
 	IsAutomaticVerificationEnabled bool                              `json:"isAutomaticVerificationEnabled"`
 	NotificationTriggers           []VerificationNotificationTrigger `json:"notificationTriggers"`
 
@@ -4026,20 +5195,28 @@ type VerificationConfigInput struct {
 type VerificationDetails struct {
 	AgentId      *openapi_types.UUID `json:"agentId,omitempty"`
 	AttemptCount int                 `json:"attemptCount"`
-	BackupId     openapi_types.UUID  `json:"backupId"`
-	CreatedAt    time.Time           `json:"createdAt"`
-	DatabaseId   openapi_types.UUID  `json:"databaseId"`
-	FailMessage  *string             `json:"failMessage,omitempty"`
+
+	// BackupId The restored backup: the logical backup of a logical verification or the chosen backup of a manual physical one. Null for a physical verification that restores the latest moment or a WAL range
+	BackupId    *openapi_types.UUID `json:"backupId"`
+	CreatedAt   time.Time           `json:"createdAt"`
+	DatabaseId  openapi_types.UUID  `json:"databaseId"`
+	FailMessage *string             `json:"failMessage,omitempty"`
 
 	// FailureDiagnostic Sanitized output of the final failed attempt, available only in verification details.
-	FailureDiagnostic         *VerificationFailureDiagnostic `json:"failureDiagnostic,omitempty"`
-	FinishedAt                *time.Time                     `json:"finishedAt,omitempty"`
-	Id                        openapi_types.UUID             `json:"id"`
-	PgRestoreExitCode         *int                           `json:"pgRestoreExitCode,omitempty"`
-	RestoreDurationMs         *int64                         `json:"restoreDurationMs,omitempty"`
-	RestoredDatabaseSizeBytes *int64                         `json:"restoredDatabaseSizeBytes,omitempty"`
-	SchemaCount               *int                           `json:"schemaCount,omitempty"`
-	StartedAt                 *time.Time                     `json:"startedAt,omitempty"`
+	FailureDiagnostic *VerificationFailureDiagnostic `json:"failureDiagnostic,omitempty"`
+	FinishedAt        *time.Time                     `json:"finishedAt,omitempty"`
+	Id                openapi_types.UUID             `json:"id"`
+
+	// Method How the verified database is backed up, which decides what a verification restores: `LOGICAL` restores one logical backup, `PHYSICAL` restores a set of full, incremental and WAL backups into a cluster
+	Method            VerificationMethod `json:"method"`
+	PgRestoreExitCode *int               `json:"pgRestoreExitCode,omitempty"`
+
+	// Physical What a physical verification restored and what the restored cluster showed
+	Physical                  *PhysicalVerificationDetails `json:"physical,omitempty"`
+	RestoreDurationMs         *int64                       `json:"restoreDurationMs,omitempty"`
+	RestoredDatabaseSizeBytes *int64                       `json:"restoredDatabaseSizeBytes,omitempty"`
+	SchemaCount               *int                         `json:"schemaCount,omitempty"`
+	StartedAt                 *time.Time                   `json:"startedAt,omitempty"`
 
 	// Status Verification Status
 	Status     VerificationStatus      `json:"status"`
@@ -4058,6 +5235,9 @@ type VerificationFailureDiagnostic struct {
 	// Output At most 65536 decoded UTF-8 bytes, including an omission marker when truncated.
 	Output string `json:"output"`
 }
+
+// VerificationMethod How the verified database is backed up, which decides what a verification restores: `LOGICAL` restores one logical backup, `PHYSICAL` restores a set of full, incremental and WAL backups into a cluster
+type VerificationMethod string
 
 // VerificationNotificationTrigger Verification Notification Trigger
 type VerificationNotificationTrigger string
@@ -4084,12 +5264,12 @@ type VerificationTableStat struct {
 // VerificationTrigger Verification Trigger
 type VerificationTrigger string
 
-// VerifySignInCodeRequest The code emailed for a pending sign-in
+// VerifySignInCodeRequest The code that completes a pending sign-in
 type VerifySignInCodeRequest struct {
 	// CloudflareTurnstileToken The answer to the human-verification challenge, required when the instance has one
 	CloudflareTurnstileToken *string `json:"cloudflareTurnstileToken,omitempty"`
 
-	// Code The six digits from the message
+	// Code The six digits from the message or the app, or an unused recovery code
 	Code *string `json:"code,omitempty"`
 }
 
@@ -4413,14 +5593,17 @@ type WalStreamStatistics struct {
 	// KeepingUp wal stream keeping up
 	KeepingUp WalStreamKeepingUp `json:"keepingUp"`
 
-	// LatestRestorableAt latest restorable at
+	// LatestRestorableAt The newest reachable time. Archive WAL replay above timeline 1 requires published history; without it, this is the newest included completed backup time.
 	LatestRestorableAt *time.Time `json:"latestRestorableAt"`
 
-	// RestorableRanges restorable ranges
+	// RestorableRanges Reachable intervals using the same prerequisites as restore downloads. Without required timeline history, ranges contain only completed backup points; missing history alone is not a WAL gap.
 	RestorableRanges []WalStreamTimeRange `json:"restorableRanges"`
 
 	// Series wal stream series
 	Series WalStreamSeries `json:"series"`
+
+	// StorageRestorability For each storage of the config's current list, in list order, the newest time a restore from that storage alone reaches
+	StorageRestorability []WalStreamStorageRestorability `json:"storageRestorability"`
 
 	// Streamer wal stream streamer
 	Streamer WalStreamStreamer `json:"streamer"`
@@ -4428,6 +5611,18 @@ type WalStreamStatistics struct {
 
 // WalStreamStatisticsPeriod wal stream statistics period
 type WalStreamStatisticsPeriod string
+
+// WalStreamStorageRestorability How far a restore from one storage alone reaches
+type WalStreamStorageRestorability struct {
+	// LatestRestorableAt The newest time reachable from the stored copies in this storage alone; null when this storage alone cannot restore the database
+	LatestRestorableAt *time.Time `json:"latestRestorableAt"`
+
+	// SecondsBehindLatestRestorable How many seconds `latestRestorableAt` of this storage lies before the overall `latestRestorableAt`; null when this storage alone cannot restore the database
+	SecondsBehindLatestRestorable *int64 `json:"secondsBehindLatestRestorable"`
+
+	// StorageId The storage
+	StorageId openapi_types.UUID `json:"storageId"`
+}
 
 // WalStreamStreamer wal stream streamer
 type WalStreamStreamer struct {
@@ -4585,6 +5780,9 @@ type WorkspaceUpdate struct {
 	Name string `json:"name"`
 }
 
+// AuthenticatorAppSetupId defines model for AuthenticatorAppSetupId.
+type AuthenticatorAppSetupId = openapi_types.UUID
+
 // BackupConfigDatabaseId defines model for BackupConfigDatabaseId.
 type BackupConfigDatabaseId = openapi_types.UUID
 
@@ -4593,6 +5791,12 @@ type BackupId = openapi_types.UUID
 
 // DatabaseId defines model for DatabaseId.
 type DatabaseId = openapi_types.UUID
+
+// InstanceBackupId defines model for InstanceBackupId.
+type InstanceBackupId = openapi_types.UUID
+
+// InstanceRecoveryId defines model for InstanceRecoveryId.
+type InstanceRecoveryId = openapi_types.UUID
 
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID
@@ -4638,7 +5842,7 @@ type ListBackupConfigsParams struct {
 	// WorkspaceId The workspace whose databases' configs to list
 	WorkspaceId *openapi_types.UUID `form:"workspaceId,omitempty" json:"workspaceId,omitempty"`
 
-	// StorageId The storage whose configs to list, the ones that back up into it
+	// StorageId The storage whose configs to list, the ones whose storage list holds it
 	StorageId *openapi_types.UUID `form:"storageId,omitempty" json:"storageId,omitempty"`
 
 	// Limit The largest number of configs on the page
@@ -4646,6 +5850,12 @@ type ListBackupConfigsParams struct {
 
 	// After The `nextCursor` of the previous page
 	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
+// GetBackupConfigStorageRemovalImpactParams defines parameters for GetBackupConfigStorageRemovalImpact.
+type GetBackupConfigStorageRemovalImpactParams struct {
+	// StorageId A storage the save would drop from the list; repeat it to name several
+	StorageId []openapi_types.UUID `form:"storageId" json:"storageId"`
 }
 
 // ListDatabasesParams defines parameters for ListDatabases.
@@ -4678,6 +5888,33 @@ type ListHealthcheckAttemptsParams struct {
 	After *string `form:"after,omitempty" json:"after,omitempty"`
 }
 
+// ListInstanceBackupDestinationsParams defines parameters for ListInstanceBackupDestinations.
+type ListInstanceBackupDestinationsParams struct {
+	// Limit The largest number of choices on the page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// After The `nextCursor` of the previous page
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+
+	// Query The text the storage name or the workspace name contains
+	Query *string `form:"query,omitempty" json:"query,omitempty"`
+}
+
+// DownloadInstanceBackupParams defines parameters for DownloadInstanceBackup.
+type DownloadInstanceBackupParams struct {
+	// Token The download token issued for the copy
+	Token string `form:"token" json:"token"`
+}
+
+// ListInstanceBackupsParams defines parameters for ListInstanceBackups.
+type ListInstanceBackupsParams struct {
+	// Limit The largest number of backups on the page
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// After The `nextCursor` of the previous page
+	After *string `form:"after,omitempty" json:"after,omitempty"`
+}
+
 // ListLogicalBackupsParams defines parameters for ListLogicalBackups.
 type ListLogicalBackupsParams struct {
 	// DatabaseId The database whose backups to list
@@ -4699,6 +5936,12 @@ type ListLogicalBackupsParams struct {
 // DownloadLogicalBackupParams defines parameters for DownloadLogicalBackup.
 type DownloadLogicalBackupParams struct {
 	// Token The download token issued for this backup
+	Token string `form:"token" json:"token"`
+}
+
+// DownloadMasterKeyParams defines parameters for DownloadMasterKey.
+type DownloadMasterKeyParams struct {
+	// Token The token issued by `createMasterKeyExport`
 	Token string `form:"token" json:"token"`
 }
 
@@ -4864,6 +6107,18 @@ type SignInWithGoogleJSONRequestBody = OAuthSignInRequest
 // UpdateHealthcheckConfigJSONRequestBody defines body for UpdateHealthcheckConfig for application/json ContentType.
 type UpdateHealthcheckConfigJSONRequestBody = HealthcheckConfigInput
 
+// UpdateInstanceBackupSettingsJSONRequestBody defines body for UpdateInstanceBackupSettings for application/json ContentType.
+type UpdateInstanceBackupSettingsJSONRequestBody = InstanceBackupSettings
+
+// CreateInstanceBackupDownloadTokenJSONRequestBody defines body for CreateInstanceBackupDownloadToken for application/json ContentType.
+type CreateInstanceBackupDownloadTokenJSONRequestBody = InstanceBackupDownloadTokenCreate
+
+// CreateInstanceRecoveryMultipartRequestBody defines body for CreateInstanceRecovery for multipart/form-data ContentType.
+type CreateInstanceRecoveryMultipartRequestBody = InstanceRecoveryUpload
+
+// ApplyInstanceRecoveryJSONRequestBody defines body for ApplyInstanceRecovery for application/json ContentType.
+type ApplyInstanceRecoveryJSONRequestBody = InstanceRecoveryApply
+
 // UpdateInstanceSettingsJSONRequestBody defines body for UpdateInstanceSettings for application/json ContentType.
 type UpdateInstanceSettingsJSONRequestBody = InstanceSettingsUpdate
 
@@ -4875,6 +6130,9 @@ type CreateLimitedUserJSONRequestBody = DatabaseSettingsTarget
 
 // StartLogicalBackupJSONRequestBody defines body for StartLogicalBackup for application/json ContentType.
 type StartLogicalBackupJSONRequestBody = LogicalBackupStart
+
+// CreateMasterKeyExportJSONRequestBody defines body for CreateMasterKeyExport for application/json ContentType.
+type CreateMasterKeyExportJSONRequestBody = MasterKeyExportCreate
 
 // TestNotifierSettingsJSONRequestBody defines body for TestNotifierSettings for application/json ContentType.
 type TestNotifierSettingsJSONRequestBody = NotifierSettingsTest
@@ -4888,11 +6146,17 @@ type UpdateNotifierJSONRequestBody = NotifierUpdate
 // TransferNotifierJSONRequestBody defines body for TransferNotifier for application/json ContentType.
 type TransferNotifierJSONRequestBody = NotifierTransfer
 
+// CompleteOnboardingStepJSONRequestBody defines body for CompleteOnboardingStep for application/json ContentType.
+type CompleteOnboardingStepJSONRequestBody = OnboardingStepCompletion
+
 // CompletePasswordResetJSONRequestBody defines body for CompletePasswordReset for application/json ContentType.
 type CompletePasswordResetJSONRequestBody = PasswordResetCompletion
 
 // RequestPasswordResetJSONRequestBody defines body for RequestPasswordReset for application/json ContentType.
 type RequestPasswordResetJSONRequestBody = PasswordResetRequest
+
+// ConfirmSignInAuthenticatorAppSetupJSONRequestBody defines body for ConfirmSignInAuthenticatorAppSetup for application/json ContentType.
+type ConfirmSignInAuthenticatorAppSetupJSONRequestBody = VerifySignInCodeRequest
 
 // ResendSignInCodeJSONRequestBody defines body for ResendSignInCode for application/json ContentType.
 type ResendSignInCodeJSONRequestBody = ResendSignInCodeRequest
@@ -4930,8 +6194,20 @@ type SignUpJSONRequestBody = SignUpRequest
 // UpdateUserJSONRequestBody defines body for UpdateUser for application/json ContentType.
 type UpdateUserJSONRequestBody = UserUpdate
 
+// StartAuthenticatorAppSetupJSONRequestBody defines body for StartAuthenticatorAppSetup for application/json ContentType.
+type StartAuthenticatorAppSetupJSONRequestBody = SecondFactorProof
+
+// ConfirmAuthenticatorAppSetupJSONRequestBody defines body for ConfirmAuthenticatorAppSetup for application/json ContentType.
+type ConfirmAuthenticatorAppSetupJSONRequestBody = AuthenticatorAppCode
+
+// DisconnectAuthenticatorAppJSONRequestBody defines body for DisconnectAuthenticatorApp for application/json ContentType.
+type DisconnectAuthenticatorAppJSONRequestBody = SecondFactorProof
+
 // ChangeUserPasswordJSONRequestBody defines body for ChangeUserPassword for application/json ContentType.
 type ChangeUserPasswordJSONRequestBody = PasswordChange
+
+// RegenerateRecoveryCodesJSONRequestBody defines body for RegenerateRecoveryCodes for application/json ContentType.
+type RegenerateRecoveryCodesJSONRequestBody = SecondFactorProof
 
 // ChangeUserRoleJSONRequestBody defines body for ChangeUserRole for application/json ContentType.
 type ChangeUserRoleJSONRequestBody = UserRoleChange
@@ -5231,6 +6507,40 @@ func (t *DatabaseSettings) MergeMongodbSettings(v MongodbSettings) error {
 	return err
 }
 
+// AsSqliteSettings returns the union data inside the DatabaseSettings as a SqliteSettings
+func (t DatabaseSettings) AsSqliteSettings() (SqliteSettings, error) {
+	var body SqliteSettings
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqliteSettings overwrites any union data inside the DatabaseSettings as the provided SqliteSettings
+func (t *DatabaseSettings) FromSqliteSettings(v SqliteSettings) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"SQLITE"}`))
+	t.union = b
+	return err
+}
+
+// MergeSqliteSettings performs a merge with any union data inside the DatabaseSettings, using the provided SqliteSettings
+func (t *DatabaseSettings) MergeSqliteSettings(v SqliteSettings) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"SQLITE"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t DatabaseSettings) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -5255,6 +6565,8 @@ func (t DatabaseSettings) ValueByDiscriminator() (interface{}, error) {
 		return t.AsPostgresqlLogicalSettings()
 	case "POSTGRES_PHYSICAL":
 		return t.AsPostgresqlPhysicalSettings()
+	case "SQLITE":
+		return t.AsSqliteSettings()
 	default:
 		return nil, errors.New("unknown discriminator value: " + discriminator)
 	}
@@ -5994,6 +7306,74 @@ func (t *SignInOutcome) MergeSignInCodeRequired(v SignInCodeRequired) error {
 	return err
 }
 
+// AsSignInAuthenticatorCodeRequired returns the union data inside the SignInOutcome as a SignInAuthenticatorCodeRequired
+func (t SignInOutcome) AsSignInAuthenticatorCodeRequired() (SignInAuthenticatorCodeRequired, error) {
+	var body SignInAuthenticatorCodeRequired
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSignInAuthenticatorCodeRequired overwrites any union data inside the SignInOutcome as the provided SignInAuthenticatorCodeRequired
+func (t *SignInOutcome) FromSignInAuthenticatorCodeRequired(v SignInAuthenticatorCodeRequired) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"outcome":"AUTHENTICATOR_CODE_REQUIRED"}`))
+	t.union = b
+	return err
+}
+
+// MergeSignInAuthenticatorCodeRequired performs a merge with any union data inside the SignInOutcome, using the provided SignInAuthenticatorCodeRequired
+func (t *SignInOutcome) MergeSignInAuthenticatorCodeRequired(v SignInAuthenticatorCodeRequired) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"outcome":"AUTHENTICATOR_CODE_REQUIRED"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSignInAuthenticatorSetupRequired returns the union data inside the SignInOutcome as a SignInAuthenticatorSetupRequired
+func (t SignInOutcome) AsSignInAuthenticatorSetupRequired() (SignInAuthenticatorSetupRequired, error) {
+	var body SignInAuthenticatorSetupRequired
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSignInAuthenticatorSetupRequired overwrites any union data inside the SignInOutcome as the provided SignInAuthenticatorSetupRequired
+func (t *SignInOutcome) FromSignInAuthenticatorSetupRequired(v SignInAuthenticatorSetupRequired) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"outcome":"AUTHENTICATOR_SETUP_REQUIRED"}`))
+	t.union = b
+	return err
+}
+
+// MergeSignInAuthenticatorSetupRequired performs a merge with any union data inside the SignInOutcome, using the provided SignInAuthenticatorSetupRequired
+func (t *SignInOutcome) MergeSignInAuthenticatorSetupRequired(v SignInAuthenticatorSetupRequired) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"outcome":"AUTHENTICATOR_SETUP_REQUIRED"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t SignInOutcome) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"outcome"`
@@ -6008,6 +7388,10 @@ func (t SignInOutcome) ValueByDiscriminator() (interface{}, error) {
 		return nil, err
 	}
 	switch discriminator {
+	case "AUTHENTICATOR_CODE_REQUIRED":
+		return t.AsSignInAuthenticatorCodeRequired()
+	case "AUTHENTICATOR_SETUP_REQUIRED":
+		return t.AsSignInAuthenticatorSetupRequired()
 	case "CODE_REQUIRED":
 		return t.AsSignInCodeRequired()
 	case "COMPLETED":
@@ -6369,7 +7753,7 @@ type ClientInterface interface {
 
 	// UpdateBackupConfigWithBody Save the backup config of a database
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6378,12 +7762,19 @@ type ClientInterface interface {
 
 	// UpdateBackupConfig Save the backup config of a database
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PUT /backup-configs/{databaseId} (the `UpdateBackupConfig` operationId).
 	UpdateBackupConfig(ctx context.Context, databaseId BackupConfigDatabaseId, body UpdateBackupConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetBackupConfigStorageRemovalImpact Count the backups that removing storages from a config's list would delete
+	//
+	// Needs the role `WORKSPACE_VIEWER` or higher. Counts what a save that drops all the named storages from the list deletes. For a logical config these are the completed backups whose every stored copy lies in the named storages. For a physical config these are the full and incremental backups without a stored copy in the remaining storages, together with every incremental backup built on them, and the WAL segments without such a copy. The read changes nothing. A user who is not a member of the database's workspace gets 404 `not_found`.
+	//
+	// Corresponds with GET /backup-configs/{databaseId}/storage-removal-impacts (the `GetBackupConfigStorageRemovalImpact` operationId).
+	GetBackupConfigStorageRemovalImpact(ctx context.Context, databaseId BackupConfigDatabaseId, params *GetBackupConfigStorageRemovalImpactParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TestDatabaseSettingsWithBody Test the connection with settings that are not saved
 	//
@@ -6444,7 +7835,7 @@ type ClientInterface interface {
 
 	// UpdateDatabaseWithBody Replace the name, the settings and the notifiers of a database
 	//
-	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6453,7 +7844,7 @@ type ClientInterface interface {
 
 	// UpdateDatabase Replace the name, the settings and the notifiers of a database
 	//
-	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6476,7 +7867,7 @@ type ClientInterface interface {
 
 	// TransferDatabaseWithBody Move a database to another workspace
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6485,7 +7876,7 @@ type ClientInterface interface {
 
 	// TransferDatabase Move a database to another workspace
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6572,6 +7963,139 @@ type ClientInterface interface {
 	// Corresponds with PUT /healthcheck-configs/{databaseId} (the `UpdateHealthcheckConfig` operationId).
 	UpdateHealthcheckConfig(ctx context.Context, databaseId openapi_types.UUID, body UpdateHealthcheckConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListInstanceBackupDestinations List the storages root admin can select or exclude as destinations
+	//
+	// Only root admin lists them. Every storage of every workspace is a choice, ordered by workspace name, then storage name, then storage ID. `query` keeps the storages whose name or workspace name contains it, ignoring case. No provider settings or secrets are returned.
+	//
+	// Corresponds with GET /instance-backup-destinations (the `ListInstanceBackupDestinations` operationId).
+	ListInstanceBackupDestinations(ctx context.Context, params *ListInstanceBackupDestinationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DownloadInstanceBackup Download the encrypted file of a Databasus backup copy
+	//
+	// Public, because a browser link cannot carry the session: the single-use `token` from `createInstanceBackupDownloadToken` is the credential. The file stays encrypted with the master key and needs no separate metadata to be recovered. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. Streams the file without HTTP gzip, even when the client accepts gzip.
+	//
+	// Corresponds with GET /instance-backup-downloads (the `DownloadInstanceBackup` operationId).
+	DownloadInstanceBackup(ctx context.Context, params *DownloadInstanceBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstanceBackupSettings Get the Databasus backup settings
+	//
+	// Only root admin reads them; another instance admin gets 403 `permission_denied`. A new installation backs up to every storage with no exclusions, an hourly schedule and 30-day retention.
+	//
+	// Corresponds with GET /instance-backup-settings (the `GetInstanceBackupSettings` operationId).
+	GetInstanceBackupSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateInstanceBackupSettingsWithBody Replace the Databasus backup settings
+	//
+	// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+	UpdateInstanceBackupSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateInstanceBackupSettings Replace the Databasus backup settings
+	//
+	// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+	UpdateInstanceBackupSettings(ctx context.Context, body UpdateInstanceBackupSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstanceBackupStatus Get the protection state of the instance
+	//
+	// Only root admin reads it. It combines Databasus backup health per destination, the open incident and its mail delivery, whether the system mail server and root admin's address can carry incident mail, the onboarding steps root admin has not completed yet, the setup reminder and the latest recovery.
+	//
+	// Corresponds with GET /instance-backup-statuses (the `GetInstanceBackupStatus` operationId).
+	GetInstanceBackupStatus(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListInstanceBackups List the Databasus backups
+	//
+	// Only root admin lists them. The newest snapshot comes first, then the higher ID; a backup whose dump has not finished sorts by its start time.
+	//
+	// Corresponds with GET /instance-backups (the `ListInstanceBackups` operationId).
+	ListInstanceBackups(ctx context.Context, params *ListInstanceBackupsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartInstanceBackup Start a Databasus backup now
+	//
+	// Only root admin starts one. Answers at once with the backup in progress. Without a selected destination the answer is 400 `invalid_request`; while another Databasus backup is being produced it is 409 `already_running`.
+	//
+	// Corresponds with POST /instance-backups (the `StartInstanceBackup` operationId).
+	StartInstanceBackup(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstanceBackup Get a Databasus backup with the outcome of each copy
+	//
+	// Only root admin reads it.
+	//
+	// Corresponds with GET /instance-backups/{instanceBackupId} (the `GetInstanceBackup` operationId).
+	GetInstanceBackup(ctx context.Context, instanceBackupId InstanceBackupId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateInstanceBackupDownloadTokenWithBody Issue a single-use token to download a stored copy
+	//
+	// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+	CreateInstanceBackupDownloadTokenWithBody(ctx context.Context, instanceBackupId InstanceBackupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateInstanceBackupDownloadToken Issue a single-use token to download a stored copy
+	//
+	// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+	CreateInstanceBackupDownloadToken(ctx context.Context, instanceBackupId InstanceBackupId, body CreateInstanceBackupDownloadTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateInstanceRecoveryWithBody Upload a Databasus backup file and its master key to prepare a replacement
+	//
+	// Only root admin of this installation uploads; another administrator gets 403 `permission_denied` before any byte is staged. The multipart body carries the encrypted `archive` file and the source installation's master key as the text field `masterKey`, whose exact UTF-8 bytes are kept without trimming. Neither a matching history entry, a destination nor this installation's own key is needed. The archive is streamed into private staging and refused with 413 `archive_too_large` beyond the configured limit, 10 GiB by default, even without a declared length; the key is limited to 64 KiB. Missing disk space gets 409 `insufficient_disk_space`, another pending recovery gets 409 `already_running`. The answer is 202 with the recovery validating; the active installation stays usable until an explicit apply. A prepared recovery expires after one hour.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /instance-recoveries (the `CreateInstanceRecovery` operationId).
+	CreateInstanceRecoveryWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetInstanceRecovery Get a recovery from the local recovery journal
+	//
+	// Only the current root admin reads it, including root admin restored by this recovery. It exposes the authenticated snapshot time and source release, the archive fingerprint and a safe failure reason, never the key or the decrypted dump.
+	//
+	// Corresponds with GET /instance-recoveries/{instanceRecoveryId} (the `GetInstanceRecovery` operationId).
+	GetInstanceRecovery(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyInstanceRecoveryWithBody Replace this installation with the prepared recovery
+	//
+	// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+	ApplyInstanceRecoveryWithBody(ctx context.Context, instanceRecoveryId InstanceRecoveryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ApplyInstanceRecovery Replace this installation with the prepared recovery
+	//
+	// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+	ApplyInstanceRecovery(ctx context.Context, instanceRecoveryId InstanceRecoveryId, body ApplyInstanceRecoveryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CancelInstanceRecovery Cancel a recovery that was not applied
+	//
+	// Only root admin cancels. The answer comes after the staged archive, key and staging database are released, with the recovery `CANCELLED`; cancelling it again returns the same answer. Once apply was accepted, or for a recovery that already failed or completed, the answer is 409 `recovery_not_ready`.
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/cancel (the `CancelInstanceRecovery` operationId).
+	CancelInstanceRecovery(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RequestInstanceRecoveryConfirmation Ask root admin's second factor to confirm applying this recovery
+	//
+	// Only root admin requests one. While the instance does not require two-factor sign-in the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: apply then takes a current app code or an unused recovery code. Otherwise an emailed code expires after five minutes and confirms only this recovery with its archive fingerprint, for the current session; without a system mail server or a usable address the answer is 409 `identity_proof_unavailable`. A recovery that is not ready gets 409 `recovery_not_ready`. One code a minute.
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/confirmations (the `RequestInstanceRecoveryConfirmation` operationId).
+	RequestInstanceRecoveryConfirmation(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetInstanceSettings Get the instance settings
 	//
 	// Every signed-in user reads them, because the interface offers registration, invitations and new workspaces by them. `isEmailConfigured` is the instance's own judgement about its mail server.
@@ -6599,7 +8123,7 @@ type ClientInterface interface {
 
 	// CheckLimitedUserWithBody Check whether the connecting user may do more than a backup needs
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6608,7 +8132,7 @@ type ClientInterface interface {
 
 	// CheckLimitedUser Check whether the connecting user may do more than a backup needs
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6617,7 +8141,7 @@ type ClientInterface interface {
 
 	// CreateLimitedUserWithBody Create a limited user on the database's server
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6626,7 +8150,7 @@ type ClientInterface interface {
 
 	// CreateLimitedUser Create a limited user on the database's server
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6660,7 +8184,7 @@ type ClientInterface interface {
 
 	// DeleteLogicalBackup Delete a logical backup and its file
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of its file and its metadata file in one step. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
+	// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of the file of each of its copies in one step, and stops a copy that is being written. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
 	//
 	// Corresponds with DELETE /logical-backups/{backupId} (the `DeleteLogicalBackup` operationId).
 	DeleteLogicalBackup(ctx context.Context, backupId BackupId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -6681,10 +8205,42 @@ type ClientInterface interface {
 
 	// DownloadLogicalBackup Download the file of a logical backup
 	//
-	// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length.
+	// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length. A SQLite backup is also decompressed and downloads as the `.db` file, with Content-Length equal to the size of the database. A file its storage no longer holds gets 404 `not_found`.
 	//
 	// Corresponds with GET /logical-backups/{backupId}/file (the `DownloadLogicalBackup` operationId).
 	DownloadLogicalBackup(ctx context.Context, backupId BackupId, params *DownloadLogicalBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RequestMasterKeyConfirmation Ask root admin's second factor to confirm a master-key export
+	//
+	// Only root admin requests one, and only an instance that requires two-factor sign-in needs it; without the requirement the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: the export then takes a current app code or an unused recovery code. Otherwise a code is emailed: without a system mail server or a usable address on root admin's account the answer is 409 `identity_proof_unavailable`, and the interface explains how to copy the key from the host. The emailed code is bound to the requesting session, expires after five minutes and confirms only a master-key export. One code a minute.
+	//
+	// Corresponds with POST /master-key-confirmations (the `RequestMasterKeyConfirmation` operationId).
+	RequestMasterKeyConfirmation(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DownloadMasterKey Download the master key once
+	//
+	// Public, because a browser link cannot carry the session: the single-use `token` from `createMasterKeyExport` is the credential. Returns exactly the bytes of the existing master key as an attachment with `Cache-Control: no-store`. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. The download records no acknowledgment; completing the `MASTER_KEY` step with `completeOnboardingStep` does. Returns the key without HTTP gzip, even when the client accepts gzip.
+	//
+	// Corresponds with GET /master-key-downloads (the `DownloadMasterKey` operationId).
+	DownloadMasterKey(ctx context.Context, params *DownloadMasterKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMasterKeyExportWithBody Get a single-use token that downloads the master key
+	//
+	// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+	CreateMasterKeyExportWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateMasterKeyExport Get a single-use token that downloads the master key
+	//
+	// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+	CreateMasterKeyExport(ctx context.Context, body CreateMasterKeyExportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// TestNotifierSettingsWithBody Send a test message with settings that are not saved
 	//
@@ -6786,6 +8342,24 @@ type ClientInterface interface {
 	// Corresponds with POST /notifiers/{notifierId}/transfer (the `TransferNotifier` operationId).
 	TransferNotifier(ctx context.Context, notifierId NotifierId, body TransferNotifierJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CompleteOnboardingStepWithBody Record that root admin completed an onboarding step
+	//
+	// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+	CompleteOnboardingStepWithBody(ctx context.Context, onboardingStep OnboardingStep, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CompleteOnboardingStep Record that root admin completed an onboarding step
+	//
+	// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+	CompleteOnboardingStep(ctx context.Context, onboardingStep OnboardingStep, body CompleteOnboardingStepJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CompletePasswordResetWithBody Replace the password with a mailed reset code
 	//
 	// Public, because the caller cannot sign in. Only the newest code of a user works, and it accepts five attempts. A wrong, used, expired, exhausted or older code and an address without an active user all get 400 `invalid_reset_code`. Every session issued before the reset stops working.
@@ -6822,9 +8396,27 @@ type ClientInterface interface {
 	// Corresponds with POST /password-resets (the `RequestPasswordReset` operationId).
 	RequestPasswordReset(ctx context.Context, body RequestPasswordResetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ConfirmSignInAuthenticatorAppSetupWithBody Complete a pending sign-in by connecting the required authenticator app
+	//
+	// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+	ConfirmSignInAuthenticatorAppSetupWithBody(ctx context.Context, pendingSignInId PendingSignInId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmSignInAuthenticatorAppSetup Complete a pending sign-in by connecting the required authenticator app
+	//
+	// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+	ConfirmSignInAuthenticatorAppSetup(ctx context.Context, pendingSignInId PendingSignInId, body ConfirmSignInAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ResendSignInCodeWithBody Send a new code that replaces the pending sign-in
 	//
-	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6833,25 +8425,25 @@ type ClientInterface interface {
 
 	// ResendSignInCode Send a new code that replaces the pending sign-in
 	//
-	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/resend (the `ResendSignInCode` operationId).
 	ResendSignInCode(ctx context.Context, pendingSignInId PendingSignInId, body ResendSignInCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// VerifySignInCodeWithBody Complete a pending sign-in with the emailed code
+	// VerifySignInCodeWithBody Complete a pending sign-in with the emailed code or the authenticator app code
 	//
-	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/verify (the `VerifySignInCode` operationId).
 	VerifySignInCodeWithBody(ctx context.Context, pendingSignInId PendingSignInId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// VerifySignInCode Complete a pending sign-in with the emailed code
+	// VerifySignInCode Complete a pending sign-in with the emailed code or the authenticator app code
 	//
-	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6906,14 +8498,14 @@ type ClientInterface interface {
 
 	// DownloadPhysicalRestoreSet Download a physical restore set
 	//
-	// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
+	// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. The restore set and its required timeline history are checked again before streaming. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
 	//
 	// Corresponds with GET /physical-restore-sets (the `DownloadPhysicalRestoreSet` operationId).
 	DownloadPhysicalRestoreSet(ctx context.Context, params *DownloadPhysicalRestoreSetParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CreatePhysicalRestoreTokenWithBody Issue a token for one physical restore set
 	//
-	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6922,7 +8514,7 @@ type ClientInterface interface {
 
 	// CreatePhysicalRestoreToken Issue a token for one physical restore set
 	//
-	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6938,7 +8530,7 @@ type ClientInterface interface {
 
 	// StartRestoreWithBody Restore a logical backup into a target database
 	//
-	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6947,7 +8539,7 @@ type ClientInterface interface {
 
 	// StartRestore Restore a logical backup into a target database
 	//
-	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -6970,7 +8562,7 @@ type ClientInterface interface {
 
 	// SignInWithBody Sign in with an email address and a password
 	//
-	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -6979,7 +8571,7 @@ type ClientInterface interface {
 
 	// SignIn Sign in with an email address and a password
 	//
-	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7038,7 +8630,7 @@ type ClientInterface interface {
 
 	// DeleteStorage Delete a storage
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. A storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
+	// Needs the role `WORKSPACE_MEMBER` or higher. Deleting the last Databasus backup destination gets 409 `databasus_backup_in_use`, even when database backups also use it; one of several destinations is deleted like any other storage and leaves the Databasus backup selection and exclusions. Otherwise a storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
 	//
 	// Corresponds with DELETE /storages/{storageId} (the `DeleteStorage` operationId).
 	DeleteStorage(ctx context.Context, storageId StorageId, params *DeleteStorageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7070,7 +8662,7 @@ type ClientInterface interface {
 
 	// GetStorageBackupUsage Get the recorded backup usage of a storage
 	//
-	// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads, metadata sidecars and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
+	// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
 	//
 	// Corresponds with GET /storages/{storageId}/backup-usage (the `GetStorageBackupUsage` operationId).
 	GetStorageBackupUsage(ctx context.Context, storageId StorageId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7192,12 +8784,66 @@ type ClientInterface interface {
 	// Corresponds with POST /users/{userId}/activate (the `ActivateUser` operationId).
 	ActivateUser(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// StartAuthenticatorAppSetupWithBody Start connecting an authenticator app to the signed-in user
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+	StartAuthenticatorAppSetupWithBody(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// StartAuthenticatorAppSetup Start connecting an authenticator app to the signed-in user
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+	StartAuthenticatorAppSetup(ctx context.Context, userId UserId, body StartAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmAuthenticatorAppSetupWithBody Connect the authenticator app with a code it generated
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+	ConfirmAuthenticatorAppSetupWithBody(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConfirmAuthenticatorAppSetup Connect the authenticator app with a code it generated
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+	ConfirmAuthenticatorAppSetup(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, body ConfirmAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// DeactivateUser Deactivate a user
 	//
 	// Every session of the user stops working, and sign-in answers `user_deactivated`. Deactivating yourself or the bootstrap administrator gets 403 `permission_denied`, and so does deactivating an instance admin for anyone but the bootstrap administrator.
 	//
 	// Corresponds with POST /users/{userId}/deactivate (the `DeactivateUser` operationId).
 	DeactivateUser(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DisconnectAuthenticatorAppWithBody Disconnect the signed-in user's authenticator app
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+	DisconnectAuthenticatorAppWithBody(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DisconnectAuthenticatorApp Disconnect the signed-in user's authenticator app
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+	DisconnectAuthenticatorApp(ctx context.Context, userId UserId, body DisconnectAuthenticatorAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChangeUserPasswordWithBody Replace the password of the signed-in user
 	//
@@ -7216,6 +8862,31 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /users/{userId}/password (the `ChangeUserPassword` operationId).
 	ChangeUserPassword(ctx context.Context, userId UserId, body ChangeUserPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RegenerateRecoveryCodesWithBody Replace the signed-in user's recovery codes with a new set
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+	RegenerateRecoveryCodesWithBody(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RegenerateRecoveryCodes Replace the signed-in user's recovery codes with a new set
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+	RegenerateRecoveryCodes(ctx context.Context, userId UserId, body RegenerateRecoveryCodesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ResetAuthenticatorApp Remove a user's authenticator app and recovery codes
+	//
+	// For a user who lost the app. The same rules as deactivation decide who may reset whom: resetting yourself or the bootstrap administrator gets 403 `permission_denied`, and so does resetting an instance admin for anyone but the bootstrap administrator. Pending sign-ins that wait for the app's code stop working; sessions survive. A user without an app is answered unchanged.
+	//
+	// Corresponds with POST /users/{userId}/reset-authenticator-app (the `ResetAuthenticatorApp` operationId).
+	ResetAuthenticatorApp(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChangeUserRoleWithBody Replace the global role of a user
 	//
@@ -7309,12 +8980,16 @@ type ClientInterface interface {
 
 	// StartVerificationWithBody Start a manual backup verification
 	//
+	// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
+	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /verifications (the `StartVerification` operationId).
 	StartVerificationWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// StartVerification Start a manual backup verification
+	//
+	// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -7422,7 +9097,7 @@ type ClientInterface interface {
 
 	// DeleteWorkspace Delete a workspace with its notifiers, storages and members
 	//
-	// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
+	// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Next, a deletion that would remove the last Databasus backup destination, because the workspace's storages hold every current destination, gets 409 `databasus_backup_in_use`. Its storages leave the Databasus backup selection and exclusions when the deletion succeeds. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
 	//
 	// Corresponds with DELETE /workspaces/{workspaceId} (the `DeleteWorkspace` operationId).
 	DeleteWorkspace(ctx context.Context, workspaceId WorkspaceId, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -7524,7 +9199,7 @@ func (c *Client) GetBackupConfig(ctx context.Context, databaseId BackupConfigDat
 
 // UpdateBackupConfigWithBody Save the backup config of a database
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 //
 // Takes any type of body and a specified content type.
 //
@@ -7543,13 +9218,30 @@ func (c *Client) UpdateBackupConfigWithBody(ctx context.Context, databaseId Back
 
 // UpdateBackupConfig Save the backup config of a database
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with PUT /backup-configs/{databaseId} (the `UpdateBackupConfig` operationId).
 func (c *Client) UpdateBackupConfig(ctx context.Context, databaseId BackupConfigDatabaseId, body UpdateBackupConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateBackupConfigRequest(c.Server, databaseId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetBackupConfigStorageRemovalImpact Count the backups that removing storages from a config's list would delete
+//
+// Needs the role `WORKSPACE_VIEWER` or higher. Counts what a save that drops all the named storages from the list deletes. For a logical config these are the completed backups whose every stored copy lies in the named storages. For a physical config these are the full and incremental backups without a stored copy in the remaining storages, together with every incremental backup built on them, and the WAL segments without such a copy. The read changes nothing. A user who is not a member of the database's workspace gets 404 `not_found`.
+//
+// Corresponds with GET /backup-configs/{databaseId}/storage-removal-impacts (the `GetBackupConfigStorageRemovalImpact` operationId).
+func (c *Client) GetBackupConfigStorageRemovalImpact(ctx context.Context, databaseId BackupConfigDatabaseId, params *GetBackupConfigStorageRemovalImpactParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetBackupConfigStorageRemovalImpactRequest(c.Server, databaseId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -7689,7 +9381,7 @@ func (c *Client) GetDatabase(ctx context.Context, databaseId DatabaseId, reqEdit
 
 // UpdateDatabaseWithBody Replace the name, the settings and the notifiers of a database
 //
-// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 //
 // Takes any type of body and a specified content type.
 //
@@ -7708,7 +9400,7 @@ func (c *Client) UpdateDatabaseWithBody(ctx context.Context, databaseId Database
 
 // UpdateDatabase Replace the name, the settings and the notifiers of a database
 //
-// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7761,7 +9453,7 @@ func (c *Client) TestDatabase(ctx context.Context, databaseId DatabaseId, reqEdi
 
 // TransferDatabaseWithBody Move a database to another workspace
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 //
 // Takes any type of body and a specified content type.
 //
@@ -7780,7 +9472,7 @@ func (c *Client) TransferDatabaseWithBody(ctx context.Context, databaseId Databa
 
 // TransferDatabase Move a database to another workspace
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -7977,6 +9669,309 @@ func (c *Client) UpdateHealthcheckConfig(ctx context.Context, databaseId openapi
 	return c.Client.Do(req)
 }
 
+// ListInstanceBackupDestinations List the storages root admin can select or exclude as destinations
+//
+// Only root admin lists them. Every storage of every workspace is a choice, ordered by workspace name, then storage name, then storage ID. `query` keeps the storages whose name or workspace name contains it, ignoring case. No provider settings or secrets are returned.
+//
+// Corresponds with GET /instance-backup-destinations (the `ListInstanceBackupDestinations` operationId).
+func (c *Client) ListInstanceBackupDestinations(ctx context.Context, params *ListInstanceBackupDestinationsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListInstanceBackupDestinationsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DownloadInstanceBackup Download the encrypted file of a Databasus backup copy
+//
+// Public, because a browser link cannot carry the session: the single-use `token` from `createInstanceBackupDownloadToken` is the credential. The file stays encrypted with the master key and needs no separate metadata to be recovered. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. Streams the file without HTTP gzip, even when the client accepts gzip.
+//
+// Corresponds with GET /instance-backup-downloads (the `DownloadInstanceBackup` operationId).
+func (c *Client) DownloadInstanceBackup(ctx context.Context, params *DownloadInstanceBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDownloadInstanceBackupRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInstanceBackupSettings Get the Databasus backup settings
+//
+// Only root admin reads them; another instance admin gets 403 `permission_denied`. A new installation backs up to every storage with no exclusions, an hourly schedule and 30-day retention.
+//
+// Corresponds with GET /instance-backup-settings (the `GetInstanceBackupSettings` operationId).
+func (c *Client) GetInstanceBackupSettings(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstanceBackupSettingsRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateInstanceBackupSettingsWithBody Replace the Databasus backup settings
+//
+// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+func (c *Client) UpdateInstanceBackupSettingsWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateInstanceBackupSettingsRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// UpdateInstanceBackupSettings Replace the Databasus backup settings
+//
+// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+func (c *Client) UpdateInstanceBackupSettings(ctx context.Context, body UpdateInstanceBackupSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateInstanceBackupSettingsRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInstanceBackupStatus Get the protection state of the instance
+//
+// Only root admin reads it. It combines Databasus backup health per destination, the open incident and its mail delivery, whether the system mail server and root admin's address can carry incident mail, the onboarding steps root admin has not completed yet, the setup reminder and the latest recovery.
+//
+// Corresponds with GET /instance-backup-statuses (the `GetInstanceBackupStatus` operationId).
+func (c *Client) GetInstanceBackupStatus(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstanceBackupStatusRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListInstanceBackups List the Databasus backups
+//
+// Only root admin lists them. The newest snapshot comes first, then the higher ID; a backup whose dump has not finished sorts by its start time.
+//
+// Corresponds with GET /instance-backups (the `ListInstanceBackups` operationId).
+func (c *Client) ListInstanceBackups(ctx context.Context, params *ListInstanceBackupsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListInstanceBackupsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartInstanceBackup Start a Databasus backup now
+//
+// Only root admin starts one. Answers at once with the backup in progress. Without a selected destination the answer is 400 `invalid_request`; while another Databasus backup is being produced it is 409 `already_running`.
+//
+// Corresponds with POST /instance-backups (the `StartInstanceBackup` operationId).
+func (c *Client) StartInstanceBackup(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartInstanceBackupRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInstanceBackup Get a Databasus backup with the outcome of each copy
+//
+// Only root admin reads it.
+//
+// Corresponds with GET /instance-backups/{instanceBackupId} (the `GetInstanceBackup` operationId).
+func (c *Client) GetInstanceBackup(ctx context.Context, instanceBackupId InstanceBackupId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstanceBackupRequest(c.Server, instanceBackupId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateInstanceBackupDownloadTokenWithBody Issue a single-use token to download a stored copy
+//
+// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+func (c *Client) CreateInstanceBackupDownloadTokenWithBody(ctx context.Context, instanceBackupId InstanceBackupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateInstanceBackupDownloadTokenRequestWithBody(c.Server, instanceBackupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateInstanceBackupDownloadToken Issue a single-use token to download a stored copy
+//
+// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+func (c *Client) CreateInstanceBackupDownloadToken(ctx context.Context, instanceBackupId InstanceBackupId, body CreateInstanceBackupDownloadTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateInstanceBackupDownloadTokenRequest(c.Server, instanceBackupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateInstanceRecoveryWithBody Upload a Databasus backup file and its master key to prepare a replacement
+//
+// Only root admin of this installation uploads; another administrator gets 403 `permission_denied` before any byte is staged. The multipart body carries the encrypted `archive` file and the source installation's master key as the text field `masterKey`, whose exact UTF-8 bytes are kept without trimming. Neither a matching history entry, a destination nor this installation's own key is needed. The archive is streamed into private staging and refused with 413 `archive_too_large` beyond the configured limit, 10 GiB by default, even without a declared length; the key is limited to 64 KiB. Missing disk space gets 409 `insufficient_disk_space`, another pending recovery gets 409 `already_running`. The answer is 202 with the recovery validating; the active installation stays usable until an explicit apply. A prepared recovery expires after one hour.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /instance-recoveries (the `CreateInstanceRecovery` operationId).
+func (c *Client) CreateInstanceRecoveryWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateInstanceRecoveryRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetInstanceRecovery Get a recovery from the local recovery journal
+//
+// Only the current root admin reads it, including root admin restored by this recovery. It exposes the authenticated snapshot time and source release, the archive fingerprint and a safe failure reason, never the key or the decrypted dump.
+//
+// Corresponds with GET /instance-recoveries/{instanceRecoveryId} (the `GetInstanceRecovery` operationId).
+func (c *Client) GetInstanceRecovery(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetInstanceRecoveryRequest(c.Server, instanceRecoveryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyInstanceRecoveryWithBody Replace this installation with the prepared recovery
+//
+// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+func (c *Client) ApplyInstanceRecoveryWithBody(ctx context.Context, instanceRecoveryId InstanceRecoveryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyInstanceRecoveryRequestWithBody(c.Server, instanceRecoveryId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ApplyInstanceRecovery Replace this installation with the prepared recovery
+//
+// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+func (c *Client) ApplyInstanceRecovery(ctx context.Context, instanceRecoveryId InstanceRecoveryId, body ApplyInstanceRecoveryJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewApplyInstanceRecoveryRequest(c.Server, instanceRecoveryId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CancelInstanceRecovery Cancel a recovery that was not applied
+//
+// Only root admin cancels. The answer comes after the staged archive, key and staging database are released, with the recovery `CANCELLED`; cancelling it again returns the same answer. Once apply was accepted, or for a recovery that already failed or completed, the answer is 409 `recovery_not_ready`.
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/cancel (the `CancelInstanceRecovery` operationId).
+func (c *Client) CancelInstanceRecovery(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCancelInstanceRecoveryRequest(c.Server, instanceRecoveryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RequestInstanceRecoveryConfirmation Ask root admin's second factor to confirm applying this recovery
+//
+// Only root admin requests one. While the instance does not require two-factor sign-in the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: apply then takes a current app code or an unused recovery code. Otherwise an emailed code expires after five minutes and confirms only this recovery with its archive fingerprint, for the current session; without a system mail server or a usable address the answer is 409 `identity_proof_unavailable`. A recovery that is not ready gets 409 `recovery_not_ready`. One code a minute.
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/confirmations (the `RequestInstanceRecoveryConfirmation` operationId).
+func (c *Client) RequestInstanceRecoveryConfirmation(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRequestInstanceRecoveryConfirmationRequest(c.Server, instanceRecoveryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetInstanceSettings Get the instance settings
 //
 // Every signed-in user reads them, because the interface offers registration, invitations and new workspaces by them. `isEmailConfigured` is the instance's own judgement about its mail server.
@@ -8034,7 +10029,7 @@ func (c *Client) UpdateInstanceSettings(ctx context.Context, body UpdateInstance
 
 // CheckLimitedUserWithBody Check whether the connecting user may do more than a backup needs
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8053,7 +10048,7 @@ func (c *Client) CheckLimitedUserWithBody(ctx context.Context, contentType strin
 
 // CheckLimitedUser Check whether the connecting user may do more than a backup needs
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8072,7 +10067,7 @@ func (c *Client) CheckLimitedUser(ctx context.Context, body CheckLimitedUserJSON
 
 // CreateLimitedUserWithBody Create a limited user on the database's server
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8091,7 +10086,7 @@ func (c *Client) CreateLimitedUserWithBody(ctx context.Context, contentType stri
 
 // CreateLimitedUser Create a limited user on the database's server
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8165,7 +10160,7 @@ func (c *Client) StartLogicalBackup(ctx context.Context, body StartLogicalBackup
 
 // DeleteLogicalBackup Delete a logical backup and its file
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of its file and its metadata file in one step. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
+// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of the file of each of its copies in one step, and stops a copy that is being written. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
 //
 // Corresponds with DELETE /logical-backups/{backupId} (the `DeleteLogicalBackup` operationId).
 func (c *Client) DeleteLogicalBackup(ctx context.Context, backupId BackupId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8216,11 +10211,83 @@ func (c *Client) CancelLogicalBackup(ctx context.Context, backupId BackupId, req
 
 // DownloadLogicalBackup Download the file of a logical backup
 //
-// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length.
+// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length. A SQLite backup is also decompressed and downloads as the `.db` file, with Content-Length equal to the size of the database. A file its storage no longer holds gets 404 `not_found`.
 //
 // Corresponds with GET /logical-backups/{backupId}/file (the `DownloadLogicalBackup` operationId).
 func (c *Client) DownloadLogicalBackup(ctx context.Context, backupId BackupId, params *DownloadLogicalBackupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDownloadLogicalBackupRequest(c.Server, backupId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RequestMasterKeyConfirmation Ask root admin's second factor to confirm a master-key export
+//
+// Only root admin requests one, and only an instance that requires two-factor sign-in needs it; without the requirement the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: the export then takes a current app code or an unused recovery code. Otherwise a code is emailed: without a system mail server or a usable address on root admin's account the answer is 409 `identity_proof_unavailable`, and the interface explains how to copy the key from the host. The emailed code is bound to the requesting session, expires after five minutes and confirms only a master-key export. One code a minute.
+//
+// Corresponds with POST /master-key-confirmations (the `RequestMasterKeyConfirmation` operationId).
+func (c *Client) RequestMasterKeyConfirmation(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRequestMasterKeyConfirmationRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DownloadMasterKey Download the master key once
+//
+// Public, because a browser link cannot carry the session: the single-use `token` from `createMasterKeyExport` is the credential. Returns exactly the bytes of the existing master key as an attachment with `Cache-Control: no-store`. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. The download records no acknowledgment; completing the `MASTER_KEY` step with `completeOnboardingStep` does. Returns the key without HTTP gzip, even when the client accepts gzip.
+//
+// Corresponds with GET /master-key-downloads (the `DownloadMasterKey` operationId).
+func (c *Client) DownloadMasterKey(ctx context.Context, params *DownloadMasterKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDownloadMasterKeyRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMasterKeyExportWithBody Get a single-use token that downloads the master key
+//
+// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+func (c *Client) CreateMasterKeyExportWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMasterKeyExportRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CreateMasterKeyExport Get a single-use token that downloads the master key
+//
+// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+func (c *Client) CreateMasterKeyExport(ctx context.Context, body CreateMasterKeyExportJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMasterKeyExportRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -8451,6 +10518,44 @@ func (c *Client) TransferNotifier(ctx context.Context, notifierId NotifierId, bo
 	return c.Client.Do(req)
 }
 
+// CompleteOnboardingStepWithBody Record that root admin completed an onboarding step
+//
+// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+func (c *Client) CompleteOnboardingStepWithBody(ctx context.Context, onboardingStep OnboardingStep, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteOnboardingStepRequestWithBody(c.Server, onboardingStep, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// CompleteOnboardingStep Record that root admin completed an onboarding step
+//
+// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+func (c *Client) CompleteOnboardingStep(ctx context.Context, onboardingStep OnboardingStep, body CompleteOnboardingStepJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCompleteOnboardingStepRequest(c.Server, onboardingStep, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // CompletePasswordResetWithBody Replace the password with a mailed reset code
 //
 // Public, because the caller cannot sign in. Only the newest code of a user works, and it accepts five attempts. A wrong, used, expired, exhausted or older code and an address without an active user all get 400 `invalid_reset_code`. Every session issued before the reset stops working.
@@ -8527,9 +10632,47 @@ func (c *Client) RequestPasswordReset(ctx context.Context, body RequestPasswordR
 	return c.Client.Do(req)
 }
 
+// ConfirmSignInAuthenticatorAppSetupWithBody Complete a pending sign-in by connecting the required authenticator app
+//
+// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+func (c *Client) ConfirmSignInAuthenticatorAppSetupWithBody(ctx context.Context, pendingSignInId PendingSignInId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmSignInAuthenticatorAppSetupRequestWithBody(c.Server, pendingSignInId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmSignInAuthenticatorAppSetup Complete a pending sign-in by connecting the required authenticator app
+//
+// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+func (c *Client) ConfirmSignInAuthenticatorAppSetup(ctx context.Context, pendingSignInId PendingSignInId, body ConfirmSignInAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmSignInAuthenticatorAppSetupRequest(c.Server, pendingSignInId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // ResendSignInCodeWithBody Send a new code that replaces the pending sign-in
 //
-// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8548,7 +10691,7 @@ func (c *Client) ResendSignInCodeWithBody(ctx context.Context, pendingSignInId P
 
 // ResendSignInCode Send a new code that replaces the pending sign-in
 //
-// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8565,9 +10708,9 @@ func (c *Client) ResendSignInCode(ctx context.Context, pendingSignInId PendingSi
 	return c.Client.Do(req)
 }
 
-// VerifySignInCodeWithBody Complete a pending sign-in with the emailed code
+// VerifySignInCodeWithBody Complete a pending sign-in with the emailed code or the authenticator app code
 //
-// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8584,9 +10727,9 @@ func (c *Client) VerifySignInCodeWithBody(ctx context.Context, pendingSignInId P
 	return c.Client.Do(req)
 }
 
-// VerifySignInCode Complete a pending sign-in with the emailed code
+// VerifySignInCode Complete a pending sign-in with the emailed code or the authenticator app code
 //
-// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8711,7 +10854,7 @@ func (c *Client) GetRecoveryScript(ctx context.Context, reqEditors ...RequestEdi
 
 // DownloadPhysicalRestoreSet Download a physical restore set
 //
-// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
+// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. The restore set and its required timeline history are checked again before streaming. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
 //
 // Corresponds with GET /physical-restore-sets (the `DownloadPhysicalRestoreSet` operationId).
 func (c *Client) DownloadPhysicalRestoreSet(ctx context.Context, params *DownloadPhysicalRestoreSetParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -8728,7 +10871,7 @@ func (c *Client) DownloadPhysicalRestoreSet(ctx context.Context, params *Downloa
 
 // CreatePhysicalRestoreTokenWithBody Issue a token for one physical restore set
 //
-// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8747,7 +10890,7 @@ func (c *Client) CreatePhysicalRestoreTokenWithBody(ctx context.Context, content
 
 // CreatePhysicalRestoreToken Issue a token for one physical restore set
 //
-// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8783,7 +10926,7 @@ func (c *Client) ListRestores(ctx context.Context, params *ListRestoresParams, r
 
 // StartRestoreWithBody Restore a logical backup into a target database
 //
-// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8802,7 +10945,7 @@ func (c *Client) StartRestoreWithBody(ctx context.Context, contentType string, b
 
 // StartRestore Restore a logical backup into a target database
 //
-// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -8855,7 +10998,7 @@ func (c *Client) CancelRestore(ctx context.Context, restoreId RestoreId, reqEdit
 
 // SignInWithBody Sign in with an email address and a password
 //
-// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 //
 // Takes any type of body and a specified content type.
 //
@@ -8874,7 +11017,7 @@ func (c *Client) SignInWithBody(ctx context.Context, contentType string, body io
 
 // SignIn Sign in with an email address and a password
 //
-// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9003,7 +11146,7 @@ func (c *Client) CreateStorage(ctx context.Context, body CreateStorageJSONReques
 
 // DeleteStorage Delete a storage
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. A storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
+// Needs the role `WORKSPACE_MEMBER` or higher. Deleting the last Databasus backup destination gets 409 `databasus_backup_in_use`, even when database backups also use it; one of several destinations is deleted like any other storage and leaves the Databasus backup selection and exclusions. Otherwise a storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
 //
 // Corresponds with DELETE /storages/{storageId} (the `DeleteStorage` operationId).
 func (c *Client) DeleteStorage(ctx context.Context, storageId StorageId, params *DeleteStorageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -9075,7 +11218,7 @@ func (c *Client) UpdateStorage(ctx context.Context, storageId StorageId, body Up
 
 // GetStorageBackupUsage Get the recorded backup usage of a storage
 //
-// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads, metadata sidecars and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
+// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
 //
 // Corresponds with GET /storages/{storageId}/backup-usage (the `GetStorageBackupUsage` operationId).
 func (c *Client) GetStorageBackupUsage(ctx context.Context, storageId StorageId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -9357,6 +11500,82 @@ func (c *Client) ActivateUser(ctx context.Context, userId UserId, reqEditors ...
 	return c.Client.Do(req)
 }
 
+// StartAuthenticatorAppSetupWithBody Start connecting an authenticator app to the signed-in user
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+func (c *Client) StartAuthenticatorAppSetupWithBody(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartAuthenticatorAppSetupRequestWithBody(c.Server, userId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// StartAuthenticatorAppSetup Start connecting an authenticator app to the signed-in user
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+func (c *Client) StartAuthenticatorAppSetup(ctx context.Context, userId UserId, body StartAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewStartAuthenticatorAppSetupRequest(c.Server, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmAuthenticatorAppSetupWithBody Connect the authenticator app with a code it generated
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+func (c *Client) ConfirmAuthenticatorAppSetupWithBody(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmAuthenticatorAppSetupRequestWithBody(c.Server, userId, authenticatorAppSetupId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ConfirmAuthenticatorAppSetup Connect the authenticator app with a code it generated
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+func (c *Client) ConfirmAuthenticatorAppSetup(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, body ConfirmAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConfirmAuthenticatorAppSetupRequest(c.Server, userId, authenticatorAppSetupId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // DeactivateUser Deactivate a user
 //
 // Every session of the user stops working, and sign-in answers `user_deactivated`. Deactivating yourself or the bootstrap administrator gets 403 `permission_denied`, and so does deactivating an instance admin for anyone but the bootstrap administrator.
@@ -9364,6 +11583,44 @@ func (c *Client) ActivateUser(ctx context.Context, userId UserId, reqEditors ...
 // Corresponds with POST /users/{userId}/deactivate (the `DeactivateUser` operationId).
 func (c *Client) DeactivateUser(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeactivateUserRequest(c.Server, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DisconnectAuthenticatorAppWithBody Disconnect the signed-in user's authenticator app
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+func (c *Client) DisconnectAuthenticatorAppWithBody(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDisconnectAuthenticatorAppRequestWithBody(c.Server, userId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DisconnectAuthenticatorApp Disconnect the signed-in user's authenticator app
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+func (c *Client) DisconnectAuthenticatorApp(ctx context.Context, userId UserId, body DisconnectAuthenticatorAppJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDisconnectAuthenticatorAppRequest(c.Server, userId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -9402,6 +11659,61 @@ func (c *Client) ChangeUserPasswordWithBody(ctx context.Context, userId UserId, 
 // Corresponds with PUT /users/{userId}/password (the `ChangeUserPassword` operationId).
 func (c *Client) ChangeUserPassword(ctx context.Context, userId UserId, body ChangeUserPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewChangeUserPasswordRequest(c.Server, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RegenerateRecoveryCodesWithBody Replace the signed-in user's recovery codes with a new set
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+func (c *Client) RegenerateRecoveryCodesWithBody(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRegenerateRecoveryCodesRequestWithBody(c.Server, userId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// RegenerateRecoveryCodes Replace the signed-in user's recovery codes with a new set
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+func (c *Client) RegenerateRecoveryCodes(ctx context.Context, userId UserId, body RegenerateRecoveryCodesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRegenerateRecoveryCodesRequest(c.Server, userId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ResetAuthenticatorApp Remove a user's authenticator app and recovery codes
+//
+// For a user who lost the app. The same rules as deactivation decide who may reset whom: resetting yourself or the bootstrap administrator gets 403 `permission_denied`, and so does resetting an instance admin for anyone but the bootstrap administrator. Pending sign-ins that wait for the app's code stop working; sessions survive. A user without an app is answered unchanged.
+//
+// Corresponds with POST /users/{userId}/reset-authenticator-app (the `ResetAuthenticatorApp` operationId).
+func (c *Client) ResetAuthenticatorApp(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewResetAuthenticatorAppRequest(c.Server, userId)
 	if err != nil {
 		return nil, err
 	}
@@ -9624,6 +11936,8 @@ func (c *Client) ListVerifications(ctx context.Context, params *ListVerification
 
 // StartVerificationWithBody Start a manual backup verification
 //
+// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
+//
 // Takes any type of body and a specified content type.
 //
 // Corresponds with POST /verifications (the `StartVerification` operationId).
@@ -9640,6 +11954,8 @@ func (c *Client) StartVerificationWithBody(ctx context.Context, contentType stri
 }
 
 // StartVerification Start a manual backup verification
+//
+// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -9887,7 +12203,7 @@ func (c *Client) CreateWorkspace(ctx context.Context, body CreateWorkspaceJSONRe
 
 // DeleteWorkspace Delete a workspace with its notifiers, storages and members
 //
-// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
+// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Next, a deletion that would remove the last Databasus backup destination, because the workspace's storages hold every current destination, gets 409 `databasus_backup_in_use`. Its storages leave the Databasus backup selection and exclusions when the deletion succeeds. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
 //
 // Corresponds with DELETE /workspaces/{workspaceId} (the `DeleteWorkspace` operationId).
 func (c *Client) DeleteWorkspace(ctx context.Context, workspaceId WorkspaceId, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -10252,6 +12568,67 @@ func NewUpdateBackupConfigRequestWithBody(server string, databaseId BackupConfig
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetBackupConfigStorageRemovalImpactRequest constructs an http.Request for the GetBackupConfigStorageRemovalImpact method
+func NewGetBackupConfigStorageRemovalImpactRequest(server string, databaseId BackupConfigDatabaseId, params *GetBackupConfigStorageRemovalImpactParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "databaseId", databaseId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/backup-configs/%s/storage-removal-impacts", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.StorageId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "storageId", params.StorageId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -10935,6 +13312,580 @@ func NewUpdateHealthcheckConfigRequestWithBody(server string, databaseId openapi
 	return req, nil
 }
 
+// NewListInstanceBackupDestinationsRequest constructs an http.Request for the ListInstanceBackupDestinations method
+func NewListInstanceBackupDestinationsRequest(server string, params *ListInstanceBackupDestinationsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backup-destinations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Query != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "query", *params.Query, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDownloadInstanceBackupRequest constructs an http.Request for the DownloadInstanceBackup method
+func NewDownloadInstanceBackupRequest(server string, params *DownloadInstanceBackupParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backup-downloads")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "token", params.Token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetInstanceBackupSettingsRequest constructs an http.Request for the GetInstanceBackupSettings method
+func NewGetInstanceBackupSettingsRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backup-settings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateInstanceBackupSettingsRequest calls the generic UpdateInstanceBackupSettings builder with application/json body
+func NewUpdateInstanceBackupSettingsRequest(server string, body UpdateInstanceBackupSettingsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateInstanceBackupSettingsRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewUpdateInstanceBackupSettingsRequestWithBody constructs an http.Request for the UpdateInstanceBackupSettings method, with any body, and a specified content type
+func NewUpdateInstanceBackupSettingsRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backup-settings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetInstanceBackupStatusRequest constructs an http.Request for the GetInstanceBackupStatus method
+func NewGetInstanceBackupStatusRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backup-statuses")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListInstanceBackupsRequest constructs an http.Request for the ListInstanceBackups method
+func NewListInstanceBackupsRequest(server string, params *ListInstanceBackupsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.After != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "after", *params.After, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewStartInstanceBackupRequest constructs an http.Request for the StartInstanceBackup method
+func NewStartInstanceBackupRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backups")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetInstanceBackupRequest constructs an http.Request for the GetInstanceBackup method
+func NewGetInstanceBackupRequest(server string, instanceBackupId InstanceBackupId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instanceBackupId", instanceBackupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backups/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateInstanceBackupDownloadTokenRequest calls the generic CreateInstanceBackupDownloadToken builder with application/json body
+func NewCreateInstanceBackupDownloadTokenRequest(server string, instanceBackupId InstanceBackupId, body CreateInstanceBackupDownloadTokenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateInstanceBackupDownloadTokenRequestWithBody(server, instanceBackupId, "application/json", bodyReader)
+}
+
+// NewCreateInstanceBackupDownloadTokenRequestWithBody constructs an http.Request for the CreateInstanceBackupDownloadToken method, with any body, and a specified content type
+func NewCreateInstanceBackupDownloadTokenRequestWithBody(server string, instanceBackupId InstanceBackupId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instanceBackupId", instanceBackupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-backups/%s/download-tokens", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCreateInstanceRecoveryRequestWithBody constructs an http.Request for the CreateInstanceRecovery method, with any body, and a specified content type
+func NewCreateInstanceRecoveryRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-recoveries")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetInstanceRecoveryRequest constructs an http.Request for the GetInstanceRecovery method
+func NewGetInstanceRecoveryRequest(server string, instanceRecoveryId InstanceRecoveryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instanceRecoveryId", instanceRecoveryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-recoveries/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewApplyInstanceRecoveryRequest calls the generic ApplyInstanceRecovery builder with application/json body
+func NewApplyInstanceRecoveryRequest(server string, instanceRecoveryId InstanceRecoveryId, body ApplyInstanceRecoveryJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewApplyInstanceRecoveryRequestWithBody(server, instanceRecoveryId, "application/json", bodyReader)
+}
+
+// NewApplyInstanceRecoveryRequestWithBody constructs an http.Request for the ApplyInstanceRecovery method, with any body, and a specified content type
+func NewApplyInstanceRecoveryRequestWithBody(server string, instanceRecoveryId InstanceRecoveryId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instanceRecoveryId", instanceRecoveryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-recoveries/%s/apply", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCancelInstanceRecoveryRequest constructs an http.Request for the CancelInstanceRecovery method
+func NewCancelInstanceRecoveryRequest(server string, instanceRecoveryId InstanceRecoveryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instanceRecoveryId", instanceRecoveryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-recoveries/%s/cancel", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewRequestInstanceRecoveryConfirmationRequest constructs an http.Request for the RequestInstanceRecoveryConfirmation method
+func NewRequestInstanceRecoveryConfirmationRequest(server string, instanceRecoveryId InstanceRecoveryId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "instanceRecoveryId", instanceRecoveryId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/instance-recoveries/%s/confirmations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetInstanceSettingsRequest constructs an http.Request for the GetInstanceSettings method
 func NewGetInstanceSettingsRequest(server string) (*http.Request, error) {
 	var err error
@@ -11379,6 +14330,123 @@ func NewDownloadLogicalBackupRequest(server string, backupId BackupId, params *D
 	return req, nil
 }
 
+// NewRequestMasterKeyConfirmationRequest constructs an http.Request for the RequestMasterKeyConfirmation method
+func NewRequestMasterKeyConfirmationRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/master-key-confirmations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDownloadMasterKeyRequest constructs an http.Request for the DownloadMasterKey method
+func NewDownloadMasterKeyRequest(server string, params *DownloadMasterKeyParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/master-key-downloads")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "token", params.Token, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateMasterKeyExportRequest calls the generic CreateMasterKeyExport builder with application/json body
+func NewCreateMasterKeyExportRequest(server string, body CreateMasterKeyExportJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMasterKeyExportRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateMasterKeyExportRequestWithBody constructs an http.Request for the CreateMasterKeyExport method, with any body, and a specified content type
+func NewCreateMasterKeyExportRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/master-key-exports")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewTestNotifierSettingsRequest calls the generic TestNotifierSettings builder with application/json body
 func NewTestNotifierSettingsRequest(server string, body TestNotifierSettingsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -11729,6 +14797,53 @@ func NewTransferNotifierRequestWithBody(server string, notifierId NotifierId, co
 	return req, nil
 }
 
+// NewCompleteOnboardingStepRequest calls the generic CompleteOnboardingStep builder with application/json body
+func NewCompleteOnboardingStepRequest(server string, onboardingStep OnboardingStep, body CompleteOnboardingStepJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCompleteOnboardingStepRequestWithBody(server, onboardingStep, "application/json", bodyReader)
+}
+
+// NewCompleteOnboardingStepRequestWithBody constructs an http.Request for the CompleteOnboardingStep method, with any body, and a specified content type
+func NewCompleteOnboardingStepRequestWithBody(server string, onboardingStep OnboardingStep, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "onboardingStep", onboardingStep, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/onboarding-steps/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewCompletePasswordResetRequest calls the generic CompletePasswordReset builder with application/json body
 func NewCompletePasswordResetRequest(server string, body CompletePasswordResetJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -11790,6 +14905,53 @@ func NewRequestPasswordResetRequestWithBody(server string, contentType string, b
 	}
 
 	operationPath := fmt.Sprintf("/password-resets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewConfirmSignInAuthenticatorAppSetupRequest calls the generic ConfirmSignInAuthenticatorAppSetup builder with application/json body
+func NewConfirmSignInAuthenticatorAppSetupRequest(server string, pendingSignInId PendingSignInId, body ConfirmSignInAuthenticatorAppSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmSignInAuthenticatorAppSetupRequestWithBody(server, pendingSignInId, "application/json", bodyReader)
+}
+
+// NewConfirmSignInAuthenticatorAppSetupRequestWithBody constructs an http.Request for the ConfirmSignInAuthenticatorAppSetup method, with any body, and a specified content type
+func NewConfirmSignInAuthenticatorAppSetupRequestWithBody(server string, pendingSignInId PendingSignInId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "pendingSignInId", pendingSignInId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/pending-sign-ins/%s/confirm-authenticator-app-setup", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -13289,6 +16451,107 @@ func NewActivateUserRequest(server string, userId UserId) (*http.Request, error)
 	return req, nil
 }
 
+// NewStartAuthenticatorAppSetupRequest calls the generic StartAuthenticatorAppSetup builder with application/json body
+func NewStartAuthenticatorAppSetupRequest(server string, userId UserId, body StartAuthenticatorAppSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewStartAuthenticatorAppSetupRequestWithBody(server, userId, "application/json", bodyReader)
+}
+
+// NewStartAuthenticatorAppSetupRequestWithBody constructs an http.Request for the StartAuthenticatorAppSetup method, with any body, and a specified content type
+func NewStartAuthenticatorAppSetupRequestWithBody(server string, userId UserId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/users/%s/authenticator-app-setups", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewConfirmAuthenticatorAppSetupRequest calls the generic ConfirmAuthenticatorAppSetup builder with application/json body
+func NewConfirmAuthenticatorAppSetupRequest(server string, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, body ConfirmAuthenticatorAppSetupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConfirmAuthenticatorAppSetupRequestWithBody(server, userId, authenticatorAppSetupId, "application/json", bodyReader)
+}
+
+// NewConfirmAuthenticatorAppSetupRequestWithBody constructs an http.Request for the ConfirmAuthenticatorAppSetup method, with any body, and a specified content type
+func NewConfirmAuthenticatorAppSetupRequestWithBody(server string, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "authenticatorAppSetupId", authenticatorAppSetupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/users/%s/authenticator-app-setups/%s/confirm", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewDeactivateUserRequest constructs an http.Request for the DeactivateUser method
 func NewDeactivateUserRequest(server string, userId UserId) (*http.Request, error) {
 	var err error
@@ -13319,6 +16582,53 @@ func NewDeactivateUserRequest(server string, userId UserId) (*http.Request, erro
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewDisconnectAuthenticatorAppRequest calls the generic DisconnectAuthenticatorApp builder with application/json body
+func NewDisconnectAuthenticatorAppRequest(server string, userId UserId, body DisconnectAuthenticatorAppJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDisconnectAuthenticatorAppRequestWithBody(server, userId, "application/json", bodyReader)
+}
+
+// NewDisconnectAuthenticatorAppRequestWithBody constructs an http.Request for the DisconnectAuthenticatorApp method, with any body, and a specified content type
+func NewDisconnectAuthenticatorAppRequestWithBody(server string, userId UserId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/users/%s/disconnect-authenticator-app", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -13366,6 +16676,87 @@ func NewChangeUserPasswordRequestWithBody(server string, userId UserId, contentT
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRegenerateRecoveryCodesRequest calls the generic RegenerateRecoveryCodes builder with application/json body
+func NewRegenerateRecoveryCodesRequest(server string, userId UserId, body RegenerateRecoveryCodesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewRegenerateRecoveryCodesRequestWithBody(server, userId, "application/json", bodyReader)
+}
+
+// NewRegenerateRecoveryCodesRequestWithBody constructs an http.Request for the RegenerateRecoveryCodes method, with any body, and a specified content type
+func NewRegenerateRecoveryCodesRequestWithBody(server string, userId UserId, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/users/%s/recovery-codes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewResetAuthenticatorAppRequest constructs an http.Request for the ResetAuthenticatorApp method
+func NewResetAuthenticatorAppRequest(server string, userId UserId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/users/%s/reset-authenticator-app", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -14508,7 +17899,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateBackupConfigWithBodyWithResponse Save the backup config of a database
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14517,12 +17908,21 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateBackupConfigWithResponse Save the backup config of a database
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+	// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PUT /backup-configs/{databaseId} (the `UpdateBackupConfig` operationId).
 	UpdateBackupConfigWithResponse(ctx context.Context, databaseId BackupConfigDatabaseId, body UpdateBackupConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateBackupConfigResponse, error)
+
+	// GetBackupConfigStorageRemovalImpactWithResponse Count the backups that removing storages from a config's list would delete
+	//
+	// Needs the role `WORKSPACE_VIEWER` or higher. Counts what a save that drops all the named storages from the list deletes. For a logical config these are the completed backups whose every stored copy lies in the named storages. For a physical config these are the full and incremental backups without a stored copy in the remaining storages, together with every incremental backup built on them, and the WAL segments without such a copy. The read changes nothing. A user who is not a member of the database's workspace gets 404 `not_found`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /backup-configs/{databaseId}/storage-removal-impacts (the `GetBackupConfigStorageRemovalImpact` operationId).
+	GetBackupConfigStorageRemovalImpactWithResponse(ctx context.Context, databaseId BackupConfigDatabaseId, params *GetBackupConfigStorageRemovalImpactParams, reqEditors ...RequestEditorFn) (*GetBackupConfigStorageRemovalImpactResponse, error)
 
 	// TestDatabaseSettingsWithBodyWithResponse Test the connection with settings that are not saved
 	//
@@ -14589,7 +17989,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateDatabaseWithBodyWithResponse Replace the name, the settings and the notifiers of a database
 	//
-	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14598,7 +17998,7 @@ type ClientWithResponsesInterface interface {
 
 	// UpdateDatabaseWithResponse Replace the name, the settings and the notifiers of a database
 	//
-	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+	// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14625,7 +18025,7 @@ type ClientWithResponsesInterface interface {
 
 	// TransferDatabaseWithBodyWithResponse Move a database to another workspace
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14634,7 +18034,7 @@ type ClientWithResponsesInterface interface {
 
 	// TransferDatabaseWithResponse Move a database to another workspace
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+	// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14725,6 +18125,159 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /healthcheck-configs/{databaseId} (the `UpdateHealthcheckConfig` operationId).
 	UpdateHealthcheckConfigWithResponse(ctx context.Context, databaseId openapi_types.UUID, body UpdateHealthcheckConfigJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateHealthcheckConfigResponse, error)
 
+	// ListInstanceBackupDestinationsWithResponse List the storages root admin can select or exclude as destinations
+	//
+	// Only root admin lists them. Every storage of every workspace is a choice, ordered by workspace name, then storage name, then storage ID. `query` keeps the storages whose name or workspace name contains it, ignoring case. No provider settings or secrets are returned.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-backup-destinations (the `ListInstanceBackupDestinations` operationId).
+	ListInstanceBackupDestinationsWithResponse(ctx context.Context, params *ListInstanceBackupDestinationsParams, reqEditors ...RequestEditorFn) (*ListInstanceBackupDestinationsResponse, error)
+
+	// DownloadInstanceBackupWithResponse Download the encrypted file of a Databasus backup copy
+	//
+	// Public, because a browser link cannot carry the session: the single-use `token` from `createInstanceBackupDownloadToken` is the credential. The file stays encrypted with the master key and needs no separate metadata to be recovered. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. Streams the file without HTTP gzip, even when the client accepts gzip.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-backup-downloads (the `DownloadInstanceBackup` operationId).
+	DownloadInstanceBackupWithResponse(ctx context.Context, params *DownloadInstanceBackupParams, reqEditors ...RequestEditorFn) (*DownloadInstanceBackupResponse, error)
+
+	// GetInstanceBackupSettingsWithResponse Get the Databasus backup settings
+	//
+	// Only root admin reads them; another instance admin gets 403 `permission_denied`. A new installation backs up to every storage with no exclusions, an hourly schedule and 30-day retention.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-backup-settings (the `GetInstanceBackupSettings` operationId).
+	GetInstanceBackupSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstanceBackupSettingsResponse, error)
+
+	// UpdateInstanceBackupSettingsWithBodyWithResponse Replace the Databasus backup settings
+	//
+	// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+	UpdateInstanceBackupSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateInstanceBackupSettingsResponse, error)
+
+	// UpdateInstanceBackupSettingsWithResponse Replace the Databasus backup settings
+	//
+	// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+	UpdateInstanceBackupSettingsWithResponse(ctx context.Context, body UpdateInstanceBackupSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateInstanceBackupSettingsResponse, error)
+
+	// GetInstanceBackupStatusWithResponse Get the protection state of the instance
+	//
+	// Only root admin reads it. It combines Databasus backup health per destination, the open incident and its mail delivery, whether the system mail server and root admin's address can carry incident mail, the onboarding steps root admin has not completed yet, the setup reminder and the latest recovery.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-backup-statuses (the `GetInstanceBackupStatus` operationId).
+	GetInstanceBackupStatusWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstanceBackupStatusResponse, error)
+
+	// ListInstanceBackupsWithResponse List the Databasus backups
+	//
+	// Only root admin lists them. The newest snapshot comes first, then the higher ID; a backup whose dump has not finished sorts by its start time.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-backups (the `ListInstanceBackups` operationId).
+	ListInstanceBackupsWithResponse(ctx context.Context, params *ListInstanceBackupsParams, reqEditors ...RequestEditorFn) (*ListInstanceBackupsResponse, error)
+
+	// StartInstanceBackupWithResponse Start a Databasus backup now
+	//
+	// Only root admin starts one. Answers at once with the backup in progress. Without a selected destination the answer is 400 `invalid_request`; while another Databasus backup is being produced it is 409 `already_running`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-backups (the `StartInstanceBackup` operationId).
+	StartInstanceBackupWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*StartInstanceBackupResponse, error)
+
+	// GetInstanceBackupWithResponse Get a Databasus backup with the outcome of each copy
+	//
+	// Only root admin reads it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-backups/{instanceBackupId} (the `GetInstanceBackup` operationId).
+	GetInstanceBackupWithResponse(ctx context.Context, instanceBackupId InstanceBackupId, reqEditors ...RequestEditorFn) (*GetInstanceBackupResponse, error)
+
+	// CreateInstanceBackupDownloadTokenWithBodyWithResponse Issue a single-use token to download a stored copy
+	//
+	// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+	CreateInstanceBackupDownloadTokenWithBodyWithResponse(ctx context.Context, instanceBackupId InstanceBackupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateInstanceBackupDownloadTokenResponse, error)
+
+	// CreateInstanceBackupDownloadTokenWithResponse Issue a single-use token to download a stored copy
+	//
+	// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+	CreateInstanceBackupDownloadTokenWithResponse(ctx context.Context, instanceBackupId InstanceBackupId, body CreateInstanceBackupDownloadTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateInstanceBackupDownloadTokenResponse, error)
+
+	// CreateInstanceRecoveryWithBodyWithResponse Upload a Databasus backup file and its master key to prepare a replacement
+	//
+	// Only root admin of this installation uploads; another administrator gets 403 `permission_denied` before any byte is staged. The multipart body carries the encrypted `archive` file and the source installation's master key as the text field `masterKey`, whose exact UTF-8 bytes are kept without trimming. Neither a matching history entry, a destination nor this installation's own key is needed. The archive is streamed into private staging and refused with 413 `archive_too_large` beyond the configured limit, 10 GiB by default, even without a declared length; the key is limited to 64 KiB. Missing disk space gets 409 `insufficient_disk_space`, another pending recovery gets 409 `already_running`. The answer is 202 with the recovery validating; the active installation stays usable until an explicit apply. A prepared recovery expires after one hour.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-recoveries (the `CreateInstanceRecovery` operationId).
+	CreateInstanceRecoveryWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateInstanceRecoveryResponse, error)
+
+	// GetInstanceRecoveryWithResponse Get a recovery from the local recovery journal
+	//
+	// Only the current root admin reads it, including root admin restored by this recovery. It exposes the authenticated snapshot time and source release, the archive fingerprint and a safe failure reason, never the key or the decrypted dump.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /instance-recoveries/{instanceRecoveryId} (the `GetInstanceRecovery` operationId).
+	GetInstanceRecoveryWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*GetInstanceRecoveryResponse, error)
+
+	// ApplyInstanceRecoveryWithBodyWithResponse Replace this installation with the prepared recovery
+	//
+	// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+	ApplyInstanceRecoveryWithBodyWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApplyInstanceRecoveryResponse, error)
+
+	// ApplyInstanceRecoveryWithResponse Replace this installation with the prepared recovery
+	//
+	// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+	ApplyInstanceRecoveryWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, body ApplyInstanceRecoveryJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyInstanceRecoveryResponse, error)
+
+	// CancelInstanceRecoveryWithResponse Cancel a recovery that was not applied
+	//
+	// Only root admin cancels. The answer comes after the staged archive, key and staging database are released, with the recovery `CANCELLED`; cancelling it again returns the same answer. Once apply was accepted, or for a recovery that already failed or completed, the answer is 409 `recovery_not_ready`.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/cancel (the `CancelInstanceRecovery` operationId).
+	CancelInstanceRecoveryWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*CancelInstanceRecoveryResponse, error)
+
+	// RequestInstanceRecoveryConfirmationWithResponse Ask root admin's second factor to confirm applying this recovery
+	//
+	// Only root admin requests one. While the instance does not require two-factor sign-in the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: apply then takes a current app code or an unused recovery code. Otherwise an emailed code expires after five minutes and confirms only this recovery with its archive fingerprint, for the current session; without a system mail server or a usable address the answer is 409 `identity_proof_unavailable`. A recovery that is not ready gets 409 `recovery_not_ready`. One code a minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/confirmations (the `RequestInstanceRecoveryConfirmation` operationId).
+	RequestInstanceRecoveryConfirmationWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*RequestInstanceRecoveryConfirmationResponse, error)
+
 	// GetInstanceSettingsWithResponse Get the instance settings
 	//
 	// Every signed-in user reads them, because the interface offers registration, invitations and new workspaces by them. `isEmailConfigured` is the instance's own judgement about its mail server.
@@ -14754,7 +18307,7 @@ type ClientWithResponsesInterface interface {
 
 	// CheckLimitedUserWithBodyWithResponse Check whether the connecting user may do more than a backup needs
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14763,7 +18316,7 @@ type ClientWithResponsesInterface interface {
 
 	// CheckLimitedUserWithResponse Check whether the connecting user may do more than a backup needs
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14772,7 +18325,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateLimitedUserWithBodyWithResponse Create a limited user on the database's server
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14781,7 +18334,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateLimitedUserWithResponse Create a limited user on the database's server
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+	// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -14817,7 +18370,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteLogicalBackupWithResponse Delete a logical backup and its file
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of its file and its metadata file in one step. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
+	// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of the file of each of its copies in one step, and stops a copy that is being written. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -14844,12 +18397,48 @@ type ClientWithResponsesInterface interface {
 
 	// DownloadLogicalBackupWithResponse Download the file of a logical backup
 	//
-	// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length.
+	// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length. A SQLite backup is also decompressed and downloads as the `.db` file, with Content-Length equal to the size of the database. A file its storage no longer holds gets 404 `not_found`.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /logical-backups/{backupId}/file (the `DownloadLogicalBackup` operationId).
 	DownloadLogicalBackupWithResponse(ctx context.Context, backupId BackupId, params *DownloadLogicalBackupParams, reqEditors ...RequestEditorFn) (*DownloadLogicalBackupResponse, error)
+
+	// RequestMasterKeyConfirmationWithResponse Ask root admin's second factor to confirm a master-key export
+	//
+	// Only root admin requests one, and only an instance that requires two-factor sign-in needs it; without the requirement the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: the export then takes a current app code or an unused recovery code. Otherwise a code is emailed: without a system mail server or a usable address on root admin's account the answer is 409 `identity_proof_unavailable`, and the interface explains how to copy the key from the host. The emailed code is bound to the requesting session, expires after five minutes and confirms only a master-key export. One code a minute.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /master-key-confirmations (the `RequestMasterKeyConfirmation` operationId).
+	RequestMasterKeyConfirmationWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*RequestMasterKeyConfirmationResponse, error)
+
+	// DownloadMasterKeyWithResponse Download the master key once
+	//
+	// Public, because a browser link cannot carry the session: the single-use `token` from `createMasterKeyExport` is the credential. Returns exactly the bytes of the existing master key as an attachment with `Cache-Control: no-store`. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. The download records no acknowledgment; completing the `MASTER_KEY` step with `completeOnboardingStep` does. Returns the key without HTTP gzip, even when the client accepts gzip.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /master-key-downloads (the `DownloadMasterKey` operationId).
+	DownloadMasterKeyWithResponse(ctx context.Context, params *DownloadMasterKeyParams, reqEditors ...RequestEditorFn) (*DownloadMasterKeyResponse, error)
+
+	// CreateMasterKeyExportWithBodyWithResponse Get a single-use token that downloads the master key
+	//
+	// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+	CreateMasterKeyExportWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMasterKeyExportResponse, error)
+
+	// CreateMasterKeyExportWithResponse Get a single-use token that downloads the master key
+	//
+	// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+	CreateMasterKeyExportWithResponse(ctx context.Context, body CreateMasterKeyExportJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMasterKeyExportResponse, error)
 
 	// TestNotifierSettingsWithBodyWithResponse Send a test message with settings that are not saved
 	//
@@ -14959,6 +18548,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /notifiers/{notifierId}/transfer (the `TransferNotifier` operationId).
 	TransferNotifierWithResponse(ctx context.Context, notifierId NotifierId, body TransferNotifierJSONRequestBody, reqEditors ...RequestEditorFn) (*TransferNotifierResponse, error)
 
+	// CompleteOnboardingStepWithBodyWithResponse Record that root admin completed an onboarding step
+	//
+	// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+	CompleteOnboardingStepWithBodyWithResponse(ctx context.Context, onboardingStep OnboardingStep, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteOnboardingStepResponse, error)
+
+	// CompleteOnboardingStepWithResponse Record that root admin completed an onboarding step
+	//
+	// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+	CompleteOnboardingStepWithResponse(ctx context.Context, onboardingStep OnboardingStep, body CompleteOnboardingStepJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteOnboardingStepResponse, error)
+
 	// CompletePasswordResetWithBodyWithResponse Replace the password with a mailed reset code
 	//
 	// Public, because the caller cannot sign in. Only the newest code of a user works, and it accepts five attempts. A wrong, used, expired, exhausted or older code and an address without an active user all get 400 `invalid_reset_code`. Every session issued before the reset stops working.
@@ -14995,9 +18602,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /password-resets (the `RequestPasswordReset` operationId).
 	RequestPasswordResetWithResponse(ctx context.Context, body RequestPasswordResetJSONRequestBody, reqEditors ...RequestEditorFn) (*RequestPasswordResetResponse, error)
 
+	// ConfirmSignInAuthenticatorAppSetupWithBodyWithResponse Complete a pending sign-in by connecting the required authenticator app
+	//
+	// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+	ConfirmSignInAuthenticatorAppSetupWithBodyWithResponse(ctx context.Context, pendingSignInId PendingSignInId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmSignInAuthenticatorAppSetupResponse, error)
+
+	// ConfirmSignInAuthenticatorAppSetupWithResponse Complete a pending sign-in by connecting the required authenticator app
+	//
+	// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+	ConfirmSignInAuthenticatorAppSetupWithResponse(ctx context.Context, pendingSignInId PendingSignInId, body ConfirmSignInAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmSignInAuthenticatorAppSetupResponse, error)
+
 	// ResendSignInCodeWithBodyWithResponse Send a new code that replaces the pending sign-in
 	//
-	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15006,25 +18631,25 @@ type ClientWithResponsesInterface interface {
 
 	// ResendSignInCodeWithResponse Send a new code that replaces the pending sign-in
 	//
-	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+	// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/resend (the `ResendSignInCode` operationId).
 	ResendSignInCodeWithResponse(ctx context.Context, pendingSignInId PendingSignInId, body ResendSignInCodeJSONRequestBody, reqEditors ...RequestEditorFn) (*ResendSignInCodeResponse, error)
 
-	// VerifySignInCodeWithBodyWithResponse Complete a pending sign-in with the emailed code
+	// VerifySignInCodeWithBodyWithResponse Complete a pending sign-in with the emailed code or the authenticator app code
 	//
-	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /pending-sign-ins/{pendingSignInId}/verify (the `VerifySignInCode` operationId).
 	VerifySignInCodeWithBodyWithResponse(ctx context.Context, pendingSignInId PendingSignInId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VerifySignInCodeResponse, error)
 
-	// VerifySignInCodeWithResponse Complete a pending sign-in with the emailed code
+	// VerifySignInCodeWithResponse Complete a pending sign-in with the emailed code or the authenticator app code
 	//
-	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+	// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15087,7 +18712,7 @@ type ClientWithResponsesInterface interface {
 
 	// DownloadPhysicalRestoreSetWithResponse Download a physical restore set
 	//
-	// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
+	// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. The restore set and its required timeline history are checked again before streaming. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -15096,7 +18721,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreatePhysicalRestoreTokenWithBodyWithResponse Issue a token for one physical restore set
 	//
-	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15105,7 +18730,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreatePhysicalRestoreTokenWithResponse Issue a token for one physical restore set
 	//
-	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+	// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15123,7 +18748,7 @@ type ClientWithResponsesInterface interface {
 
 	// StartRestoreWithBodyWithResponse Restore a logical backup into a target database
 	//
-	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15132,7 +18757,7 @@ type ClientWithResponsesInterface interface {
 
 	// StartRestoreWithResponse Restore a logical backup into a target database
 	//
-	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+	// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15159,7 +18784,7 @@ type ClientWithResponsesInterface interface {
 
 	// SignInWithBodyWithResponse Sign in with an email address and a password
 	//
-	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15168,7 +18793,7 @@ type ClientWithResponsesInterface interface {
 
 	// SignInWithResponse Sign in with an email address and a password
 	//
-	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+	// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15231,7 +18856,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteStorageWithResponse Delete a storage
 	//
-	// Needs the role `WORKSPACE_MEMBER` or higher. A storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
+	// Needs the role `WORKSPACE_MEMBER` or higher. Deleting the last Databasus backup destination gets 409 `databasus_backup_in_use`, even when database backups also use it; one of several destinations is deleted like any other storage and leaves the Databasus backup selection and exclusions. Otherwise a storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -15267,7 +18892,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetStorageBackupUsageWithResponse Get the recorded backup usage of a storage
 	//
-	// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads, metadata sidecars and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
+	// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -15409,6 +19034,42 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /users/{userId}/activate (the `ActivateUser` operationId).
 	ActivateUserWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*ActivateUserResponse, error)
 
+	// StartAuthenticatorAppSetupWithBodyWithResponse Start connecting an authenticator app to the signed-in user
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+	StartAuthenticatorAppSetupWithBodyWithResponse(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartAuthenticatorAppSetupResponse, error)
+
+	// StartAuthenticatorAppSetupWithResponse Start connecting an authenticator app to the signed-in user
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+	StartAuthenticatorAppSetupWithResponse(ctx context.Context, userId UserId, body StartAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*StartAuthenticatorAppSetupResponse, error)
+
+	// ConfirmAuthenticatorAppSetupWithBodyWithResponse Connect the authenticator app with a code it generated
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+	ConfirmAuthenticatorAppSetupWithBodyWithResponse(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmAuthenticatorAppSetupResponse, error)
+
+	// ConfirmAuthenticatorAppSetupWithResponse Connect the authenticator app with a code it generated
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+	ConfirmAuthenticatorAppSetupWithResponse(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, body ConfirmAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmAuthenticatorAppSetupResponse, error)
+
 	// DeactivateUserWithResponse Deactivate a user
 	//
 	// Every session of the user stops working, and sign-in answers `user_deactivated`. Deactivating yourself or the bootstrap administrator gets 403 `permission_denied`, and so does deactivating an instance admin for anyone but the bootstrap administrator.
@@ -15417,6 +19078,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /users/{userId}/deactivate (the `DeactivateUser` operationId).
 	DeactivateUserWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*DeactivateUserResponse, error)
+
+	// DisconnectAuthenticatorAppWithBodyWithResponse Disconnect the signed-in user's authenticator app
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+	DisconnectAuthenticatorAppWithBodyWithResponse(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DisconnectAuthenticatorAppResponse, error)
+
+	// DisconnectAuthenticatorAppWithResponse Disconnect the signed-in user's authenticator app
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+	DisconnectAuthenticatorAppWithResponse(ctx context.Context, userId UserId, body DisconnectAuthenticatorAppJSONRequestBody, reqEditors ...RequestEditorFn) (*DisconnectAuthenticatorAppResponse, error)
 
 	// ChangeUserPasswordWithBodyWithResponse Replace the password of the signed-in user
 	//
@@ -15435,6 +19114,33 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /users/{userId}/password (the `ChangeUserPassword` operationId).
 	ChangeUserPasswordWithResponse(ctx context.Context, userId UserId, body ChangeUserPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*ChangeUserPasswordResponse, error)
+
+	// RegenerateRecoveryCodesWithBodyWithResponse Replace the signed-in user's recovery codes with a new set
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+	RegenerateRecoveryCodesWithBodyWithResponse(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RegenerateRecoveryCodesResponse, error)
+
+	// RegenerateRecoveryCodesWithResponse Replace the signed-in user's recovery codes with a new set
+	//
+	// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+	RegenerateRecoveryCodesWithResponse(ctx context.Context, userId UserId, body RegenerateRecoveryCodesJSONRequestBody, reqEditors ...RequestEditorFn) (*RegenerateRecoveryCodesResponse, error)
+
+	// ResetAuthenticatorAppWithResponse Remove a user's authenticator app and recovery codes
+	//
+	// For a user who lost the app. The same rules as deactivation decide who may reset whom: resetting yourself or the bootstrap administrator gets 403 `permission_denied`, and so does resetting an instance admin for anyone but the bootstrap administrator. Pending sign-ins that wait for the app's code stop working; sessions survive. A user without an app is answered unchanged.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /users/{userId}/reset-authenticator-app (the `ResetAuthenticatorApp` operationId).
+	ResetAuthenticatorAppWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*ResetAuthenticatorAppResponse, error)
 
 	// ChangeUserRoleWithBodyWithResponse Replace the global role of a user
 	//
@@ -15540,12 +19246,16 @@ type ClientWithResponsesInterface interface {
 
 	// StartVerificationWithBodyWithResponse Start a manual backup verification
 	//
+	// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
+	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /verifications (the `StartVerification` operationId).
 	StartVerificationWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartVerificationResponse, error)
 
 	// StartVerificationWithResponse Start a manual backup verification
+	//
+	// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -15667,7 +19377,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteWorkspaceWithResponse Delete a workspace with its notifiers, storages and members
 	//
-	// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
+	// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Next, a deletion that would remove the last Databasus backup destination, because the workspace's storages hold every current destination, gets 409 `databasus_backup_in_use`. Its storages leave the Databasus backup selection and exclusions when the deletion succeeds. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -16011,6 +19721,75 @@ func (r UpdateBackupConfigResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateBackupConfigResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetBackupConfigStorageRemovalImpactResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *BackupConfigStorageRemovalImpact
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetBackupConfigStorageRemovalImpactResponse) GetJSON200() *BackupConfigStorageRemovalImpact {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetBackupConfigStorageRemovalImpactResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetBackupConfigStorageRemovalImpactResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetBackupConfigStorageRemovalImpactResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r GetBackupConfigStorageRemovalImpactResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetBackupConfigStorageRemovalImpactResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetBackupConfigStorageRemovalImpactResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetBackupConfigStorageRemovalImpactResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetBackupConfigStorageRemovalImpactResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -17122,6 +20901,1071 @@ func (r UpdateHealthcheckConfigResponse) ContentType() string {
 	return ""
 }
 
+type ListInstanceBackupDestinationsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceBackupDestinationPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListInstanceBackupDestinationsResponse) GetJSON200() *InstanceBackupDestinationPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListInstanceBackupDestinationsResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListInstanceBackupDestinationsResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListInstanceBackupDestinationsResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ListInstanceBackupDestinationsResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListInstanceBackupDestinationsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListInstanceBackupDestinationsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListInstanceBackupDestinationsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListInstanceBackupDestinationsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// DownloadInstanceBackupResponse200Headers the declared response headers of an HTTP 200 response for DownloadInstanceBackup
+type DownloadInstanceBackupResponse200Headers struct {
+	CacheControl       *string
+	ContentDisposition *string
+}
+
+type DownloadInstanceBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *DownloadInstanceBackupResponse200Headers
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r DownloadInstanceBackupResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r DownloadInstanceBackupResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r DownloadInstanceBackupResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r DownloadInstanceBackupResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DownloadInstanceBackupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DownloadInstanceBackupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DownloadInstanceBackupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DownloadInstanceBackupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInstanceBackupSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceBackupSettings
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInstanceBackupSettingsResponse) GetJSON200() *InstanceBackupSettings {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetInstanceBackupSettingsResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetInstanceBackupSettingsResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r GetInstanceBackupSettingsResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInstanceBackupSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInstanceBackupSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInstanceBackupSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInstanceBackupSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateInstanceBackupSettingsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceBackupSettings
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r UpdateInstanceBackupSettingsResponse) GetJSON200() *InstanceBackupSettings {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r UpdateInstanceBackupSettingsResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r UpdateInstanceBackupSettingsResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r UpdateInstanceBackupSettingsResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r UpdateInstanceBackupSettingsResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r UpdateInstanceBackupSettingsResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r UpdateInstanceBackupSettingsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateInstanceBackupSettingsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateInstanceBackupSettingsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateInstanceBackupSettingsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInstanceBackupStatusResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceBackupStatus
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInstanceBackupStatusResponse) GetJSON200() *InstanceBackupStatus {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetInstanceBackupStatusResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetInstanceBackupStatusResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r GetInstanceBackupStatusResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInstanceBackupStatusResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInstanceBackupStatusResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInstanceBackupStatusResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInstanceBackupStatusResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListInstanceBackupsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceBackupPage
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListInstanceBackupsResponse) GetJSON200() *InstanceBackupPage {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ListInstanceBackupsResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListInstanceBackupsResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListInstanceBackupsResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ListInstanceBackupsResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ListInstanceBackupsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListInstanceBackupsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListInstanceBackupsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListInstanceBackupsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type StartInstanceBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *InstanceBackup
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r StartInstanceBackupResponse) GetJSON202() *InstanceBackup {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r StartInstanceBackupResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r StartInstanceBackupResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r StartInstanceBackupResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r StartInstanceBackupResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r StartInstanceBackupResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StartInstanceBackupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartInstanceBackupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartInstanceBackupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartInstanceBackupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInstanceBackupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceBackup
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInstanceBackupResponse) GetJSON200() *InstanceBackup {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetInstanceBackupResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetInstanceBackupResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetInstanceBackupResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetInstanceBackupResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r GetInstanceBackupResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInstanceBackupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInstanceBackupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInstanceBackupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInstanceBackupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateInstanceBackupDownloadTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *InstanceBackupDownloadToken
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetJSON201() *InstanceBackupDownloadToken {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CreateInstanceBackupDownloadTokenResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateInstanceBackupDownloadTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateInstanceBackupDownloadTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateInstanceBackupDownloadTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateInstanceBackupDownloadTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateInstanceRecoveryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *InstanceRecovery
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSON413 the response for an HTTP 413 `application/problem+json` response
+	ApplicationproblemJSON413 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r CreateInstanceRecoveryResponse) GetJSON202() *InstanceRecovery {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CreateInstanceRecoveryResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CreateInstanceRecoveryResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CreateInstanceRecoveryResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CreateInstanceRecoveryResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON413 returns the response for an HTTP 413 `application/problem+json` response
+func (r CreateInstanceRecoveryResponse) GetApplicationproblemJSON413() *Problem {
+	return r.ApplicationproblemJSON413
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CreateInstanceRecoveryResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateInstanceRecoveryResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateInstanceRecoveryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateInstanceRecoveryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateInstanceRecoveryResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetInstanceRecoveryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceRecovery
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetInstanceRecoveryResponse) GetJSON200() *InstanceRecovery {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetInstanceRecoveryResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetInstanceRecoveryResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetInstanceRecoveryResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetInstanceRecoveryResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r GetInstanceRecoveryResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r GetInstanceRecoveryResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetInstanceRecoveryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetInstanceRecoveryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetInstanceRecoveryResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ApplyInstanceRecoveryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *InstanceRecovery
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r ApplyInstanceRecoveryResponse) GetJSON202() *InstanceRecovery {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ApplyInstanceRecoveryResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ApplyInstanceRecoveryResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ApplyInstanceRecoveryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ApplyInstanceRecoveryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ApplyInstanceRecoveryResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CancelInstanceRecoveryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *InstanceRecovery
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CancelInstanceRecoveryResponse) GetJSON200() *InstanceRecovery {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CancelInstanceRecoveryResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CancelInstanceRecoveryResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CancelInstanceRecoveryResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r CancelInstanceRecoveryResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CancelInstanceRecoveryResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CancelInstanceRecoveryResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CancelInstanceRecoveryResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CancelInstanceRecoveryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CancelInstanceRecoveryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CancelInstanceRecoveryResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RequestInstanceRecoveryConfirmationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *IdentityConfirmation
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetJSON201() *IdentityConfirmation {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r RequestInstanceRecoveryConfirmationResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RequestInstanceRecoveryConfirmationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RequestInstanceRecoveryConfirmationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RequestInstanceRecoveryConfirmationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RequestInstanceRecoveryConfirmationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetInstanceSettingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -17335,6 +22179,8 @@ type CreateLimitedUserResponse struct {
 	ApplicationproblemJSON403 *Problem
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problem
 }
@@ -17362,6 +22208,11 @@ func (r CreateLimitedUserResponse) GetApplicationproblemJSON403() *Problem {
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r CreateLimitedUserResponse) GetApplicationproblemJSON404() *Problem {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CreateLimitedUserResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -17790,6 +22641,8 @@ type DownloadLogicalBackupResponse struct {
 	ApplicationproblemJSON400 *Problem
 	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
 	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
 	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
 	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
@@ -17806,6 +22659,11 @@ func (r DownloadLogicalBackupResponse) GetApplicationproblemJSON400() *Problem {
 // GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
 func (r DownloadLogicalBackupResponse) GetApplicationproblemJSON401() *Problem {
 	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r DownloadLogicalBackupResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
 }
 
 // GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
@@ -17847,6 +22705,221 @@ func (r DownloadLogicalBackupResponse) ContentType() string {
 	return ""
 }
 
+type RequestMasterKeyConfirmationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *IdentityConfirmation
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r RequestMasterKeyConfirmationResponse) GetJSON201() *IdentityConfirmation {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r RequestMasterKeyConfirmationResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r RequestMasterKeyConfirmationResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r RequestMasterKeyConfirmationResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r RequestMasterKeyConfirmationResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r RequestMasterKeyConfirmationResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RequestMasterKeyConfirmationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RequestMasterKeyConfirmationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RequestMasterKeyConfirmationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RequestMasterKeyConfirmationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// DownloadMasterKeyResponse200Headers the declared response headers of an HTTP 200 response for DownloadMasterKey
+type DownloadMasterKeyResponse200Headers struct {
+	CacheControl       *string
+	ContentDisposition *string
+}
+
+type DownloadMasterKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *DownloadMasterKeyResponse200Headers
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r DownloadMasterKeyResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r DownloadMasterKeyResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r DownloadMasterKeyResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DownloadMasterKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DownloadMasterKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DownloadMasterKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DownloadMasterKeyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateMasterKeyExportResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *MasterKeyExport
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r CreateMasterKeyExportResponse) GetJSON201() *MasterKeyExport {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CreateMasterKeyExportResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CreateMasterKeyExportResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CreateMasterKeyExportResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r CreateMasterKeyExportResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CreateMasterKeyExportResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CreateMasterKeyExportResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMasterKeyExportResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMasterKeyExportResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMasterKeyExportResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type TestNotifierSettingsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -17860,6 +22933,8 @@ type TestNotifierSettingsResponse struct {
 	ApplicationproblemJSON403 *Problem
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problem
 }
@@ -17887,6 +22962,11 @@ func (r TestNotifierSettingsResponse) GetApplicationproblemJSON403() *Problem {
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r TestNotifierSettingsResponse) GetApplicationproblemJSON404() *Problem {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r TestNotifierSettingsResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -18300,6 +23380,8 @@ type TestNotifierResponse struct {
 	ApplicationproblemJSON401 *Problem
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problem
 }
@@ -18322,6 +23404,11 @@ func (r TestNotifierResponse) GetApplicationproblemJSON401() *Problem {
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r TestNotifierResponse) GetApplicationproblemJSON404() *Problem {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r TestNotifierResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -18434,6 +23521,82 @@ func (r TransferNotifierResponse) ContentType() string {
 	return ""
 }
 
+type CompleteOnboardingStepResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *OnboardingStepCompletion
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r CompleteOnboardingStepResponse) GetJSON200() *OnboardingStepCompletion {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r CompleteOnboardingStepResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r CompleteOnboardingStepResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r CompleteOnboardingStepResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r CompleteOnboardingStepResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r CompleteOnboardingStepResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r CompleteOnboardingStepResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r CompleteOnboardingStepResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CompleteOnboardingStepResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CompleteOnboardingStepResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type CompletePasswordResetResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -18537,6 +23700,75 @@ func (r RequestPasswordResetResponse) ContentType() string {
 	return ""
 }
 
+type ConfirmSignInAuthenticatorAppSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *AuthenticatorAppSetupSession
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON410 the response for an HTTP 410 `application/problem+json` response
+	ApplicationproblemJSON410 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ConfirmSignInAuthenticatorAppSetupResponse) GetJSON200() *AuthenticatorAppSetupSession {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ConfirmSignInAuthenticatorAppSetupResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON410 returns the response for an HTTP 410 `application/problem+json` response
+func (r ConfirmSignInAuthenticatorAppSetupResponse) GetApplicationproblemJSON410() *Problem {
+	return r.ApplicationproblemJSON410
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r ConfirmSignInAuthenticatorAppSetupResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ConfirmSignInAuthenticatorAppSetupResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmSignInAuthenticatorAppSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmSignInAuthenticatorAppSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmSignInAuthenticatorAppSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmSignInAuthenticatorAppSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ResendSignInCodeResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -18544,6 +23776,8 @@ type ResendSignInCodeResponse struct {
 	JSON200 *PendingSignIn
 	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
 	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSON410 the response for an HTTP 410 `application/problem+json` response
 	ApplicationproblemJSON410 *Problem
 	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
@@ -18562,6 +23796,11 @@ func (r ResendSignInCodeResponse) GetJSON200() *PendingSignIn {
 // GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
 func (r ResendSignInCodeResponse) GetApplicationproblemJSON400() *Problem {
 	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r ResendSignInCodeResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSON410 returns the response for an HTTP 410 `application/problem+json` response
@@ -18838,6 +24077,8 @@ type DeletePhysicalBackupResponse struct {
 	ApplicationproblemJSON403 *Problem
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problem
 }
@@ -18860,6 +24101,11 @@ func (r DeletePhysicalBackupResponse) GetApplicationproblemJSON403() *Problem {
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r DeletePhysicalBackupResponse) GetApplicationproblemJSON404() *Problem {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r DeletePhysicalBackupResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -19627,6 +24873,8 @@ type TestStorageSettingsResponse struct {
 	ApplicationproblemJSON403 *Problem
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problem
 }
@@ -19654,6 +24902,11 @@ func (r TestStorageSettingsResponse) GetApplicationproblemJSON403() *Problem {
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r TestStorageSettingsResponse) GetApplicationproblemJSON404() *Problem {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r TestStorageSettingsResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -20150,6 +25403,8 @@ type TestStorageResponse struct {
 	ApplicationproblemJSON401 *Problem
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
 	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
 	ApplicationproblemJSONDefault *Problem
 }
@@ -20172,6 +25427,11 @@ func (r TestStorageResponse) GetApplicationproblemJSON401() *Problem {
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r TestStorageResponse) GetApplicationproblemJSON404() *Problem {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r TestStorageResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
@@ -20933,6 +26193,158 @@ func (r ActivateUserResponse) ContentType() string {
 	return ""
 }
 
+type StartAuthenticatorAppSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *AuthenticatorAppSetup
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r StartAuthenticatorAppSetupResponse) GetJSON201() *AuthenticatorAppSetup {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r StartAuthenticatorAppSetupResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r StartAuthenticatorAppSetupResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r StartAuthenticatorAppSetupResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r StartAuthenticatorAppSetupResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r StartAuthenticatorAppSetupResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r StartAuthenticatorAppSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r StartAuthenticatorAppSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r StartAuthenticatorAppSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r StartAuthenticatorAppSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ConfirmAuthenticatorAppSetupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RecoveryCodes
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON410 the response for an HTTP 410 `application/problem+json` response
+	ApplicationproblemJSON410 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ConfirmAuthenticatorAppSetupResponse) GetJSON200() *RecoveryCodes {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r ConfirmAuthenticatorAppSetupResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ConfirmAuthenticatorAppSetupResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ConfirmAuthenticatorAppSetupResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON410 returns the response for an HTTP 410 `application/problem+json` response
+func (r ConfirmAuthenticatorAppSetupResponse) GetApplicationproblemJSON410() *Problem {
+	return r.ApplicationproblemJSON410
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ConfirmAuthenticatorAppSetupResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ConfirmAuthenticatorAppSetupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ConfirmAuthenticatorAppSetupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConfirmAuthenticatorAppSetupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ConfirmAuthenticatorAppSetupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type DeactivateUserResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -21002,6 +26414,89 @@ func (r DeactivateUserResponse) ContentType() string {
 	return ""
 }
 
+type DisconnectAuthenticatorAppResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *User
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r DisconnectAuthenticatorAppResponse) GetJSON200() *User {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r DisconnectAuthenticatorAppResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r DisconnectAuthenticatorAppResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r DisconnectAuthenticatorAppResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r DisconnectAuthenticatorAppResponse) GetApplicationproblemJSON409() *Problem {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r DisconnectAuthenticatorAppResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r DisconnectAuthenticatorAppResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r DisconnectAuthenticatorAppResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DisconnectAuthenticatorAppResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DisconnectAuthenticatorAppResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DisconnectAuthenticatorAppResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ChangeUserPasswordResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -21058,6 +26553,151 @@ func (r ChangeUserPasswordResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ChangeUserPasswordResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RegenerateRecoveryCodesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *RecoveryCodes
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r RegenerateRecoveryCodesResponse) GetJSON201() *RecoveryCodes {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r RegenerateRecoveryCodesResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r RegenerateRecoveryCodesResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r RegenerateRecoveryCodesResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r RegenerateRecoveryCodesResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r RegenerateRecoveryCodesResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r RegenerateRecoveryCodesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r RegenerateRecoveryCodesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RegenerateRecoveryCodesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RegenerateRecoveryCodesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ResetAuthenticatorAppResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *User
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSONDefault the response for an HTTP default `application/problem+json` response
+	ApplicationproblemJSONDefault *Problem
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ResetAuthenticatorAppResponse) GetJSON200() *User {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ResetAuthenticatorAppResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ResetAuthenticatorAppResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r ResetAuthenticatorAppResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSONDefault returns the response for an HTTP default `application/problem+json` response
+func (r ResetAuthenticatorAppResponse) GetApplicationproblemJSONDefault() *Problem {
+	return r.ApplicationproblemJSONDefault
+}
+
+// GetBody returns the raw response body bytes
+func (r ResetAuthenticatorAppResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ResetAuthenticatorAppResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ResetAuthenticatorAppResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ResetAuthenticatorAppResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -22879,7 +28519,7 @@ func (c *ClientWithResponses) GetBackupConfigWithResponse(ctx context.Context, d
 
 // UpdateBackupConfigWithBodyWithResponse Save the backup config of a database
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22894,7 +28534,7 @@ func (c *ClientWithResponses) UpdateBackupConfigWithBodyWithResponse(ctx context
 
 // UpdateBackupConfigWithResponse Save the backup config of a database
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace gets 400 `invalid_request`. A logical config saved with another storage removes the database's logical backups in the same step, and gets 409 `in_use` while one of them is running. Every successful save returns 200 with the saved config and computed current cleanup counts. File cleanup runs independently in the background.
+// Needs the role `WORKSPACE_MEMBER` or higher. The settings must be of the database's method, and a physical config must fit the database's physical backup type; otherwise the answer is 400 `invalid_request` with the field in `errors`. A storage that is not in the database's workspace or the same storage listed twice gets 400 `invalid_request`. A list that drops a storage deletes the copies in that storage and, in the same step, what is left without a stored copy: for a logical config the completed backups, for a physical config the full and incremental backups with every incremental backup built on them, the WAL segments and the timeline history files. A logical config gets 409 `in_use` while a running backup writes into the dropped storage or a restore of the database runs. A physical config gets 409 `in_use` while a restore set of the database is being downloaded; a physical backup or WAL stream writing into the dropped storage stops after the save instead. A storage added to the list gets a copy of every completed backup and, for a physical config, of every WAL segment and timeline history file. The first storage of the list is the primary storage, the one the dump, the physical backup, the WAL and the timeline history are written to. Every successful save returns 200 with the saved config, its sync summaries and computed current cleanup counts. File cleanup and copying run independently in the background.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -22905,6 +28545,21 @@ func (c *ClientWithResponses) UpdateBackupConfigWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseUpdateBackupConfigResponse(rsp)
+}
+
+// GetBackupConfigStorageRemovalImpactWithResponse Count the backups that removing storages from a config's list would delete
+//
+// Needs the role `WORKSPACE_VIEWER` or higher. Counts what a save that drops all the named storages from the list deletes. For a logical config these are the completed backups whose every stored copy lies in the named storages. For a physical config these are the full and incremental backups without a stored copy in the remaining storages, together with every incremental backup built on them, and the WAL segments without such a copy. The read changes nothing. A user who is not a member of the database's workspace gets 404 `not_found`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /backup-configs/{databaseId}/storage-removal-impacts (the `GetBackupConfigStorageRemovalImpact` operationId).
+func (c *ClientWithResponses) GetBackupConfigStorageRemovalImpactWithResponse(ctx context.Context, databaseId BackupConfigDatabaseId, params *GetBackupConfigStorageRemovalImpactParams, reqEditors ...RequestEditorFn) (*GetBackupConfigStorageRemovalImpactResponse, error) {
+	rsp, err := c.GetBackupConfigStorageRemovalImpact(ctx, databaseId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetBackupConfigStorageRemovalImpactResponse(rsp)
 }
 
 // TestDatabaseSettingsWithBodyWithResponse Test the connection with settings that are not saved
@@ -23014,7 +28669,7 @@ func (c *ClientWithResponses) GetDatabaseWithResponse(ctx context.Context, datab
 
 // UpdateDatabaseWithBodyWithResponse Replace the name, the settings and the notifiers of a database
 //
-// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23029,7 +28684,7 @@ func (c *ClientWithResponses) UpdateDatabaseWithBodyWithResponse(ctx context.Con
 
 // UpdateDatabaseWithResponse Replace the name, the settings and the notifiers of a database
 //
-// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
+// For logical PostgreSQL, validation rejects roles subject to row-level security (RLS) on included table data, accounting for effective ownership and RLS bypass privileges. Needs the role `WORKSPACE_MEMBER` or higher. A secret the request leaves out keeps its stored value while the address it is used at stays the stored one. The password and the PostgreSQL client key follow the database's resource address: its host, its port, the address of its SSH tunnel and, for MongoDB, the SRV flag. The SSH secrets follow the tunnel's resource address: whether it is enabled, and its host and port while it is. The SSH secrets of a SQLite database follow its SSH host and port; its user name and file path are not part of that address. At another address, a secret the settings use must be sent again or the answer is 400 `invalid_request` with a field error, and a secret they no longer use is removed. Settings of another type than the database's get 400 `invalid_request`. The backend connects with the resulting settings first; when that fails, the answer is 400 `database_connection_failed`, and the database keeps its stored settings.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23074,7 +28729,7 @@ func (c *ClientWithResponses) TestDatabaseWithResponse(ctx context.Context, data
 
 // TransferDatabaseWithBodyWithResponse Move a database to another workspace
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23089,7 +28744,7 @@ func (c *ClientWithResponses) TransferDatabaseWithBodyWithResponse(ctx context.C
 
 // TransferDatabaseWithResponse Move a database to another workspace
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes its storage along or switches to a storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving the storage gets 409 `in_use` while another database backs up into it. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the old backup history and queues file cleanup in the background. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
+// Needs the role `WORKSPACE_MEMBER` or higher in both workspaces, because the move gives the target workspace's members the database's stored secrets. The database either takes every storage of its list along or replaces the list with one storage of the target workspace; a database whose config was never saved then gets the default config of its method with that storage. Moving a storage gets 409 `in_use` while another database lists it or it holds a copy of another database's backup or physical backup artifact. The move happens completely or not at all. SWITCH_TO_STORAGE commits removal of the copies in the previous storages and of the backups and physical backup artifacts left without a stored copy, and queues file cleanup in the background; for a physical config it gets 409 `in_use` and moves nothing while a restore set of the database is being downloaded. MOVE_WITH_DATABASE preserves history. Both options return 204 after commit.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23246,6 +28901,261 @@ func (c *ClientWithResponses) UpdateHealthcheckConfigWithResponse(ctx context.Co
 	return ParseUpdateHealthcheckConfigResponse(rsp)
 }
 
+// ListInstanceBackupDestinationsWithResponse List the storages root admin can select or exclude as destinations
+//
+// Only root admin lists them. Every storage of every workspace is a choice, ordered by workspace name, then storage name, then storage ID. `query` keeps the storages whose name or workspace name contains it, ignoring case. No provider settings or secrets are returned.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-backup-destinations (the `ListInstanceBackupDestinations` operationId).
+func (c *ClientWithResponses) ListInstanceBackupDestinationsWithResponse(ctx context.Context, params *ListInstanceBackupDestinationsParams, reqEditors ...RequestEditorFn) (*ListInstanceBackupDestinationsResponse, error) {
+	rsp, err := c.ListInstanceBackupDestinations(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListInstanceBackupDestinationsResponse(rsp)
+}
+
+// DownloadInstanceBackupWithResponse Download the encrypted file of a Databasus backup copy
+//
+// Public, because a browser link cannot carry the session: the single-use `token` from `createInstanceBackupDownloadToken` is the credential. The file stays encrypted with the master key and needs no separate metadata to be recovered. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. Streams the file without HTTP gzip, even when the client accepts gzip.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-backup-downloads (the `DownloadInstanceBackup` operationId).
+func (c *ClientWithResponses) DownloadInstanceBackupWithResponse(ctx context.Context, params *DownloadInstanceBackupParams, reqEditors ...RequestEditorFn) (*DownloadInstanceBackupResponse, error) {
+	rsp, err := c.DownloadInstanceBackup(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDownloadInstanceBackupResponse(rsp)
+}
+
+// GetInstanceBackupSettingsWithResponse Get the Databasus backup settings
+//
+// Only root admin reads them; another instance admin gets 403 `permission_denied`. A new installation backs up to every storage with no exclusions, an hourly schedule and 30-day retention.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-backup-settings (the `GetInstanceBackupSettings` operationId).
+func (c *ClientWithResponses) GetInstanceBackupSettingsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstanceBackupSettingsResponse, error) {
+	rsp, err := c.GetInstanceBackupSettings(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInstanceBackupSettingsResponse(rsp)
+}
+
+// UpdateInstanceBackupSettingsWithBodyWithResponse Replace the Databasus backup settings
+//
+// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+func (c *ClientWithResponses) UpdateInstanceBackupSettingsWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateInstanceBackupSettingsResponse, error) {
+	rsp, err := c.UpdateInstanceBackupSettingsWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateInstanceBackupSettingsResponse(rsp)
+}
+
+// UpdateInstanceBackupSettingsWithResponse Replace the Databasus backup settings
+//
+// Only root admin may change them. With `shouldBackUpEveryStorage` every storage of every workspace except `excludedStorageIds` is a destination; otherwise `selectedStorageIds` are. Both lists are kept whichever mode is on. They are live references to existing storages; their provider settings are not copied, and workspace editors keep editing them under the ordinary rules. An unknown or repeated storage ID in either list gets 400 `invalid_request` and nothing changes. Adding destinations requests a backup at once. Leaving no destination reports stopped protection at once.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /instance-backup-settings (the `UpdateInstanceBackupSettings` operationId).
+func (c *ClientWithResponses) UpdateInstanceBackupSettingsWithResponse(ctx context.Context, body UpdateInstanceBackupSettingsJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateInstanceBackupSettingsResponse, error) {
+	rsp, err := c.UpdateInstanceBackupSettings(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateInstanceBackupSettingsResponse(rsp)
+}
+
+// GetInstanceBackupStatusWithResponse Get the protection state of the instance
+//
+// Only root admin reads it. It combines Databasus backup health per destination, the open incident and its mail delivery, whether the system mail server and root admin's address can carry incident mail, the onboarding steps root admin has not completed yet, the setup reminder and the latest recovery.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-backup-statuses (the `GetInstanceBackupStatus` operationId).
+func (c *ClientWithResponses) GetInstanceBackupStatusWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetInstanceBackupStatusResponse, error) {
+	rsp, err := c.GetInstanceBackupStatus(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInstanceBackupStatusResponse(rsp)
+}
+
+// ListInstanceBackupsWithResponse List the Databasus backups
+//
+// Only root admin lists them. The newest snapshot comes first, then the higher ID; a backup whose dump has not finished sorts by its start time.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-backups (the `ListInstanceBackups` operationId).
+func (c *ClientWithResponses) ListInstanceBackupsWithResponse(ctx context.Context, params *ListInstanceBackupsParams, reqEditors ...RequestEditorFn) (*ListInstanceBackupsResponse, error) {
+	rsp, err := c.ListInstanceBackups(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListInstanceBackupsResponse(rsp)
+}
+
+// StartInstanceBackupWithResponse Start a Databasus backup now
+//
+// Only root admin starts one. Answers at once with the backup in progress. Without a selected destination the answer is 400 `invalid_request`; while another Databasus backup is being produced it is 409 `already_running`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-backups (the `StartInstanceBackup` operationId).
+func (c *ClientWithResponses) StartInstanceBackupWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*StartInstanceBackupResponse, error) {
+	rsp, err := c.StartInstanceBackup(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartInstanceBackupResponse(rsp)
+}
+
+// GetInstanceBackupWithResponse Get a Databasus backup with the outcome of each copy
+//
+// Only root admin reads it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-backups/{instanceBackupId} (the `GetInstanceBackup` operationId).
+func (c *ClientWithResponses) GetInstanceBackupWithResponse(ctx context.Context, instanceBackupId InstanceBackupId, reqEditors ...RequestEditorFn) (*GetInstanceBackupResponse, error) {
+	rsp, err := c.GetInstanceBackup(ctx, instanceBackupId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInstanceBackupResponse(rsp)
+}
+
+// CreateInstanceBackupDownloadTokenWithBodyWithResponse Issue a single-use token to download a stored copy
+//
+// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+func (c *ClientWithResponses) CreateInstanceBackupDownloadTokenWithBodyWithResponse(ctx context.Context, instanceBackupId InstanceBackupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateInstanceBackupDownloadTokenResponse, error) {
+	rsp, err := c.CreateInstanceBackupDownloadTokenWithBody(ctx, instanceBackupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateInstanceBackupDownloadTokenResponse(rsp)
+}
+
+// CreateInstanceBackupDownloadTokenWithResponse Issue a single-use token to download a stored copy
+//
+// Only root admin gets one. The copy must have been stored successfully and its storage must still exist; otherwise the answer is 409 `storage_unavailable` or 404 `not_found` for an unknown copy. The token downloads the encrypted file once and expires after five minutes.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-backups/{instanceBackupId}/download-tokens (the `CreateInstanceBackupDownloadToken` operationId).
+func (c *ClientWithResponses) CreateInstanceBackupDownloadTokenWithResponse(ctx context.Context, instanceBackupId InstanceBackupId, body CreateInstanceBackupDownloadTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateInstanceBackupDownloadTokenResponse, error) {
+	rsp, err := c.CreateInstanceBackupDownloadToken(ctx, instanceBackupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateInstanceBackupDownloadTokenResponse(rsp)
+}
+
+// CreateInstanceRecoveryWithBodyWithResponse Upload a Databasus backup file and its master key to prepare a replacement
+//
+// Only root admin of this installation uploads; another administrator gets 403 `permission_denied` before any byte is staged. The multipart body carries the encrypted `archive` file and the source installation's master key as the text field `masterKey`, whose exact UTF-8 bytes are kept without trimming. Neither a matching history entry, a destination nor this installation's own key is needed. The archive is streamed into private staging and refused with 413 `archive_too_large` beyond the configured limit, 10 GiB by default, even without a declared length; the key is limited to 64 KiB. Missing disk space gets 409 `insufficient_disk_space`, another pending recovery gets 409 `already_running`. The answer is 202 with the recovery validating; the active installation stays usable until an explicit apply. A prepared recovery expires after one hour.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-recoveries (the `CreateInstanceRecovery` operationId).
+func (c *ClientWithResponses) CreateInstanceRecoveryWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateInstanceRecoveryResponse, error) {
+	rsp, err := c.CreateInstanceRecoveryWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateInstanceRecoveryResponse(rsp)
+}
+
+// GetInstanceRecoveryWithResponse Get a recovery from the local recovery journal
+//
+// Only the current root admin reads it, including root admin restored by this recovery. It exposes the authenticated snapshot time and source release, the archive fingerprint and a safe failure reason, never the key or the decrypted dump.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /instance-recoveries/{instanceRecoveryId} (the `GetInstanceRecovery` operationId).
+func (c *ClientWithResponses) GetInstanceRecoveryWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*GetInstanceRecoveryResponse, error) {
+	rsp, err := c.GetInstanceRecovery(ctx, instanceRecoveryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetInstanceRecoveryResponse(rsp)
+}
+
+// ApplyInstanceRecoveryWithBodyWithResponse Replace this installation with the prepared recovery
+//
+// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+func (c *ClientWithResponses) ApplyInstanceRecoveryWithBodyWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ApplyInstanceRecoveryResponse, error) {
+	rsp, err := c.ApplyInstanceRecoveryWithBody(ctx, instanceRecoveryId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyInstanceRecoveryResponse(rsp)
+}
+
+// ApplyInstanceRecoveryWithResponse Replace this installation with the prepared recovery
+//
+// Only root admin applies, with `isReplacementConfirmed`. While the instance requires two-factor sign-in the apply also needs the code emailed for this recovery in this session, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing or wrong code, a master-key export code or a code for another recovery gets 400 `identity_proof_invalid`. A recovery that is not ready gets 409 `recovery_not_ready`. The answer is 202 once the apply is recorded durably, before the service stops. Publication then drains all work, replaces the database and the master key, and serves the recovered installation in the same process with its schedules running; every session ends, and sign-in uses the accounts of the snapshot. Repeating apply for an accepted recovery returns its current state without a second publication.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/apply (the `ApplyInstanceRecovery` operationId).
+func (c *ClientWithResponses) ApplyInstanceRecoveryWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, body ApplyInstanceRecoveryJSONRequestBody, reqEditors ...RequestEditorFn) (*ApplyInstanceRecoveryResponse, error) {
+	rsp, err := c.ApplyInstanceRecovery(ctx, instanceRecoveryId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseApplyInstanceRecoveryResponse(rsp)
+}
+
+// CancelInstanceRecoveryWithResponse Cancel a recovery that was not applied
+//
+// Only root admin cancels. The answer comes after the staged archive, key and staging database are released, with the recovery `CANCELLED`; cancelling it again returns the same answer. Once apply was accepted, or for a recovery that already failed or completed, the answer is 409 `recovery_not_ready`.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/cancel (the `CancelInstanceRecovery` operationId).
+func (c *ClientWithResponses) CancelInstanceRecoveryWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*CancelInstanceRecoveryResponse, error) {
+	rsp, err := c.CancelInstanceRecovery(ctx, instanceRecoveryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCancelInstanceRecoveryResponse(rsp)
+}
+
+// RequestInstanceRecoveryConfirmationWithResponse Ask root admin's second factor to confirm applying this recovery
+//
+// Only root admin requests one. While the instance does not require two-factor sign-in the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: apply then takes a current app code or an unused recovery code. Otherwise an emailed code expires after five minutes and confirms only this recovery with its archive fingerprint, for the current session; without a system mail server or a usable address the answer is 409 `identity_proof_unavailable`. A recovery that is not ready gets 409 `recovery_not_ready`. One code a minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /instance-recoveries/{instanceRecoveryId}/confirmations (the `RequestInstanceRecoveryConfirmation` operationId).
+func (c *ClientWithResponses) RequestInstanceRecoveryConfirmationWithResponse(ctx context.Context, instanceRecoveryId InstanceRecoveryId, reqEditors ...RequestEditorFn) (*RequestInstanceRecoveryConfirmationResponse, error) {
+	rsp, err := c.RequestInstanceRecoveryConfirmation(ctx, instanceRecoveryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRequestInstanceRecoveryConfirmationResponse(rsp)
+}
+
 // GetInstanceSettingsWithResponse Get the instance settings
 //
 // Every signed-in user reads them, because the interface offers registration, invitations and new workspaces by them. `isEmailConfigured` is the instance's own judgement about its mail server.
@@ -23293,7 +29203,7 @@ func (c *ClientWithResponses) UpdateInstanceSettingsWithResponse(ctx context.Con
 
 // CheckLimitedUserWithBodyWithResponse Check whether the connecting user may do more than a backup needs
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23308,7 +29218,7 @@ func (c *ClientWithResponses) CheckLimitedUserWithBodyWithResponse(ctx context.C
 
 // CheckLimitedUserWithResponse Check whether the connecting user may do more than a backup needs
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A server that cannot be reached gets 400 `database_connection_failed`.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. For physical PostgreSQL the check is about a replication-only user, for the other types about a read-only user. A SQLite database has no users, so its check connects nowhere and answers that a limited user is not advisable, with no privileges. A server that cannot be reached gets 400 `database_connection_failed`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23323,7 +29233,7 @@ func (c *ClientWithResponses) CheckLimitedUserWithResponse(ctx context.Context, 
 
 // CreateLimitedUserWithBodyWithResponse Create a limited user on the database's server
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23338,7 +29248,7 @@ func (c *ClientWithResponses) CreateLimitedUserWithBodyWithResponse(ctx context.
 
 // CreateLimitedUserWithResponse Create a limited user on the database's server
 //
-// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed.
+// Needs the role `WORKSPACE_MEMBER` or higher in the workspace, for the reason `testDatabaseSettings` gives, and refuses the same requests, including a secret left out at another resource address, which gets 400 `invalid_request`. Creates a read-only user, or for physical PostgreSQL a replication-only user, with a generated name and password. The password is returned only in this answer; the database itself is not changed. A SQLite database has no users and gets 400 `invalid_request` without a connection.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23398,7 +29308,7 @@ func (c *ClientWithResponses) StartLogicalBackupWithResponse(ctx context.Context
 
 // DeleteLogicalBackupWithResponse Delete a logical backup and its file
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of its file and its metadata file in one step. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
+// Needs the role `WORKSPACE_MEMBER` or higher. Removes the backup and requests the deletion of the file of each of its copies in one step, and stops a copy that is being written. A running backup gets 409 `already_running`, and a backup a running restore reads gets 409 `in_use`; neither changes anything.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -23443,7 +29353,7 @@ func (c *ClientWithResponses) CancelLogicalBackupWithResponse(ctx context.Contex
 
 // DownloadLogicalBackupWithResponse Download the file of a logical backup
 //
-// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length.
+// Public, because a browser link cannot carry the session: the single-use `token` from `createDownloadToken` is the credential. Returns the decrypted file. An expired, used, unknown or mismatched token gets 401 `unauthenticated`. While another download or restore stream of the token's user runs, the request gets 409 `already_running` and the token stays usable. Streams the file without HTTP gzip, even when the client accepts gzip, and includes Content-Length equal to the decrypted file's exact byte count in its existing compression format. Encryption overhead in storage is not included in that length. A SQLite backup is also decompressed and downloads as the `.db` file, with Content-Length equal to the size of the database. A file its storage no longer holds gets 404 `not_found`.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -23454,6 +29364,66 @@ func (c *ClientWithResponses) DownloadLogicalBackupWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseDownloadLogicalBackupResponse(rsp)
+}
+
+// RequestMasterKeyConfirmationWithResponse Ask root admin's second factor to confirm a master-key export
+//
+// Only root admin requests one, and only an instance that requires two-factor sign-in needs it; without the requirement the answer is 409 `identity_proof_unavailable`. When root admin has a connected authenticator app, no mail is sent and the answer names the `AUTHENTICATOR_APP` method: the export then takes a current app code or an unused recovery code. Otherwise a code is emailed: without a system mail server or a usable address on root admin's account the answer is 409 `identity_proof_unavailable`, and the interface explains how to copy the key from the host. The emailed code is bound to the requesting session, expires after five minutes and confirms only a master-key export. One code a minute.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /master-key-confirmations (the `RequestMasterKeyConfirmation` operationId).
+func (c *ClientWithResponses) RequestMasterKeyConfirmationWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*RequestMasterKeyConfirmationResponse, error) {
+	rsp, err := c.RequestMasterKeyConfirmation(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRequestMasterKeyConfirmationResponse(rsp)
+}
+
+// DownloadMasterKeyWithResponse Download the master key once
+//
+// Public, because a browser link cannot carry the session: the single-use `token` from `createMasterKeyExport` is the credential. Returns exactly the bytes of the existing master key as an attachment with `Cache-Control: no-store`. An expired, used, unknown or wrong-purpose token gets 401 `unauthenticated`. The download records no acknowledgment; completing the `MASTER_KEY` step with `completeOnboardingStep` does. Returns the key without HTTP gzip, even when the client accepts gzip.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /master-key-downloads (the `DownloadMasterKey` operationId).
+func (c *ClientWithResponses) DownloadMasterKeyWithResponse(ctx context.Context, params *DownloadMasterKeyParams, reqEditors ...RequestEditorFn) (*DownloadMasterKeyResponse, error) {
+	rsp, err := c.DownloadMasterKey(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDownloadMasterKeyResponse(rsp)
+}
+
+// CreateMasterKeyExportWithBodyWithResponse Get a single-use token that downloads the master key
+//
+// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+func (c *ClientWithResponses) CreateMasterKeyExportWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMasterKeyExportResponse, error) {
+	rsp, err := c.CreateMasterKeyExportWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMasterKeyExportResponse(rsp)
+}
+
+// CreateMasterKeyExportWithResponse Get a single-use token that downloads the master key
+//
+// Only root admin exports the key. When the instance does not require two-factor sign-in, root admin's session is enough and `code` is ignored. When it does, the request carries the emailed `code` from `requestMasterKeyConfirmation`, or a current app code or an unused recovery code when root admin has a connected authenticator app; a missing, wrong, expired, used or wrong-purpose code gets 400 `identity_proof_invalid`, and wrong app or recovery codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. The token is returned only here, downloads the key once and expires after 60 seconds. This is the one operation chain that lets a stored secret leave the server: `downloadMasterKey` returns exactly the existing master key as an attachment, and no JSON response ever carries it. The audit log records the export without the code, the token or the key.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /master-key-exports (the `CreateMasterKeyExport` operationId).
+func (c *ClientWithResponses) CreateMasterKeyExportWithResponse(ctx context.Context, body CreateMasterKeyExportJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMasterKeyExportResponse, error) {
+	rsp, err := c.CreateMasterKeyExport(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMasterKeyExportResponse(rsp)
 }
 
 // TestNotifierSettingsWithBodyWithResponse Send a test message with settings that are not saved
@@ -23636,6 +29606,36 @@ func (c *ClientWithResponses) TransferNotifierWithResponse(ctx context.Context, 
 	return ParseTransferNotifierResponse(rsp)
 }
 
+// CompleteOnboardingStepWithBodyWithResponse Record that root admin completed an onboarding step
+//
+// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+func (c *ClientWithResponses) CompleteOnboardingStepWithBodyWithResponse(ctx context.Context, onboardingStep OnboardingStep, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CompleteOnboardingStepResponse, error) {
+	rsp, err := c.CompleteOnboardingStepWithBody(ctx, onboardingStep, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteOnboardingStepResponse(rsp)
+}
+
+// CompleteOnboardingStepWithResponse Record that root admin completed an onboarding step
+//
+// Only root admin completes steps, and only in the order `pendingOnboardingSteps` of the backup status lists them: a step with an earlier step still pending gets 409 `onboarding_step_out_of_order` and changes nothing. Completing a completed step succeeds without a change. Completing `MASTER_KEY` records the current master key as saved outside the server, so it stays completed only while that key is current. Every other step stays completed for the installation. Exporting or downloading the key alone never completes `MASTER_KEY`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /onboarding-steps/{onboardingStep} (the `CompleteOnboardingStep` operationId).
+func (c *ClientWithResponses) CompleteOnboardingStepWithResponse(ctx context.Context, onboardingStep OnboardingStep, body CompleteOnboardingStepJSONRequestBody, reqEditors ...RequestEditorFn) (*CompleteOnboardingStepResponse, error) {
+	rsp, err := c.CompleteOnboardingStep(ctx, onboardingStep, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCompleteOnboardingStepResponse(rsp)
+}
+
 // CompletePasswordResetWithBodyWithResponse Replace the password with a mailed reset code
 //
 // Public, because the caller cannot sign in. Only the newest code of a user works, and it accepts five attempts. A wrong, used, expired, exhausted or older code and an address without an active user all get 400 `invalid_reset_code`. Every session issued before the reset stops working.
@@ -23696,9 +29696,39 @@ func (c *ClientWithResponses) RequestPasswordResetWithResponse(ctx context.Conte
 	return ParseRequestPasswordResetResponse(rsp)
 }
 
+// ConfirmSignInAuthenticatorAppSetupWithBodyWithResponse Complete a pending sign-in by connecting the required authenticator app
+//
+// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+func (c *ClientWithResponses) ConfirmSignInAuthenticatorAppSetupWithBodyWithResponse(ctx context.Context, pendingSignInId PendingSignInId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmSignInAuthenticatorAppSetupResponse, error) {
+	rsp, err := c.ConfirmSignInAuthenticatorAppSetupWithBody(ctx, pendingSignInId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmSignInAuthenticatorAppSetupResponse(rsp)
+}
+
+// ConfirmSignInAuthenticatorAppSetupWithResponse Complete a pending sign-in by connecting the required authenticator app
+//
+// Public, because it creates the session the caller does not have yet. A code the setup secret generated connects the app, and the answer carries the session and ten recovery codes, returned only here. A wrong code gets 400 `sign_in_code_incorrect` and counts only toward the pending sign-in's five. A pending sign-in that expired thirty minutes after the password step, was destroyed by wrong codes, was replaced by a later password step or waits for something else answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /pending-sign-ins/{pendingSignInId}/confirm-authenticator-app-setup (the `ConfirmSignInAuthenticatorAppSetup` operationId).
+func (c *ClientWithResponses) ConfirmSignInAuthenticatorAppSetupWithResponse(ctx context.Context, pendingSignInId PendingSignInId, body ConfirmSignInAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmSignInAuthenticatorAppSetupResponse, error) {
+	rsp, err := c.ConfirmSignInAuthenticatorAppSetup(ctx, pendingSignInId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmSignInAuthenticatorAppSetupResponse(rsp)
+}
+
 // ResendSignInCodeWithBodyWithResponse Send a new code that replaces the pending sign-in
 //
-// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23713,7 +29743,7 @@ func (c *ClientWithResponses) ResendSignInCodeWithBodyWithResponse(ctx context.C
 
 // ResendSignInCodeWithResponse Send a new code that replaces the pending sign-in
 //
-// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user.
+// Public, because the caller is still signing in. The answer names the new pending sign-in, and the previous code stops working. One resend a minute and five codes an hour per user. A pending sign-in that waits for an authenticator app sends no mail and answers 409 `pending_sign_in_not_resendable`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23726,9 +29756,9 @@ func (c *ClientWithResponses) ResendSignInCodeWithResponse(ctx context.Context, 
 	return ParseResendSignInCodeResponse(rsp)
 }
 
-// VerifySignInCodeWithBodyWithResponse Complete a pending sign-in with the emailed code
+// VerifySignInCodeWithBodyWithResponse Complete a pending sign-in with the emailed code or the authenticator app code
 //
-// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23741,9 +29771,9 @@ func (c *ClientWithResponses) VerifySignInCodeWithBodyWithResponse(ctx context.C
 	return ParseVerifySignInCodeResponse(rsp)
 }
 
-// VerifySignInCodeWithResponse Complete a pending sign-in with the emailed code
+// VerifySignInCodeWithResponse Complete a pending sign-in with the emailed code or the authenticator app code
 //
-// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after its code was sent and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in.
+// Public, because it creates the session the caller does not have yet. A pending sign-in expires ten minutes after it was created and is destroyed by the fifth wrong code; then it answers 410 `pending_sign_in_not_usable`. Ten attempts a minute per pending sign-in. A pending sign-in that waits for an app code also accepts an unused recovery code; wrong ones count toward the user's limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes` without checking. A pending sign-in that waits for an app setup is completed by `confirmSignInAuthenticatorAppSetup` instead.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23848,7 +29878,7 @@ func (c *ClientWithResponses) GetRecoveryScriptWithResponse(ctx context.Context,
 
 // DownloadPhysicalRestoreSetWithResponse Download a physical restore set
 //
-// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
+// Public because the single-use restore token is the credential; a browser link cannot carry a session. Consumes the token before acquiring the user stream. Unknown, expired and used tokens get 401 unauthenticated. A running user stream gets 409 already_running and spends the token. The restore set and its required timeline history are checked again before streaming. A restore set that can no longer be built gets the same problem as at token issue. Streams the archive without HTTP gzip, even when the client accepts gzip. The complete archive length is not required in advance; Content-Length may be absent.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -23863,7 +29893,7 @@ func (c *ClientWithResponses) DownloadPhysicalRestoreSetWithResponse(ctx context
 
 // CreatePhysicalRestoreTokenWithBodyWithResponse Issue a token for one physical restore set
 //
-// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23878,7 +29908,7 @@ func (c *ClientWithResponses) CreatePhysicalRestoreTokenWithBodyWithResponse(ctx
 
 // CreatePhysicalRestoreTokenWithResponse Issue a token for one physical restore set
 //
-// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
+// Needs WORKSPACE_VIEWER. The token expires in 15 minutes. A database without a completed full backup or an unrestorable backup gets 409 no_restorable_backup. An unreachable target time gets 409 target_time_unreachable, with the latest restorable LSN in the detail for a WAL gap. Archive WAL replay on a timeline above 1 requires its published history in the selected storage. Without that history, latest recovery stops at the newest included completed backup and later target times get 409 target_time_unreachable. Explicit backup recovery does not require separate history. A running download or restore stream gets 409 already_running. A nonphysical database gets 400 invalid_request.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23908,7 +29938,7 @@ func (c *ClientWithResponses) ListRestoresWithResponse(ctx context.Context, para
 
 // StartRestoreWithBodyWithResponse Restore a logical backup into a target database
 //
-// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23923,7 +29953,7 @@ func (c *ClientWithResponses) StartRestoreWithBodyWithResponse(ctx context.Conte
 
 // StartRestoreWithResponse Restore a logical backup into a target database
 //
-// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
+// Needs the role `WORKSPACE_VIEWER` or higher. Connects to the target and detects its version before it answers, then answers at once with the restore in `IN_PROGRESS`; `getRestore` follows it. A backup that is not completed, a backup of a SQLite database, a target of another engine or a target whose version cannot take the backup gets 400 `invalid_request`; a SQLite backup is refused before any connection, because it is restored by downloading it. A target that cannot be reached or refuses the credentials gets 400 `database_connection_failed`. A restore into the same database that is already running gets 409 `already_running`. A PostgreSQL restore that needs the archive as a file and lacks disk space gets 409 `insufficient_disk_space`, whose `detail` names the bytes needed and free. The target's secrets are used only by the running restore and are never stored.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23968,7 +29998,7 @@ func (c *ClientWithResponses) CancelRestoreWithResponse(ctx context.Context, res
 
 // SignInWithBodyWithResponse Sign in with an email address and a password
 //
-// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -23983,7 +30013,7 @@ func (c *ClientWithResponses) SignInWithBodyWithResponse(ctx context.Context, co
 
 // SignInWithResponse Sign in with an email address and a password
 //
-// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. When the instance requires the second factor, a successful password step names a pending sign-in and sends its code. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
+// Public, because it creates the session the caller does not have yet. Refusals answer 401 with `email_not_found`, `password_incorrect`, `registration_incomplete` or `password_not_set`. Accounts without a password recommend linked, configured providers through `password_not_set_google`, `password_not_set_github` or `password_not_set_google_github`. A deactivated user gets 403 `user_deactivated` only after the correct password; otherwise its refusal matches an equivalent active account. Human verification and the per-address rate limit run before these refusals. After a correct password the answer names the second factor that follows: a user with a connected authenticator app gets `AUTHENTICATOR_CODE_REQUIRED` and no mail; otherwise the emailed code method mails a code and answers `CODE_REQUIRED`, the authenticator app method starts a new app setup and answers `AUTHENTICATOR_SETUP_REQUIRED` with its secret, returned only here, and without a requirement the session is issued. A refused step sends no code, creates no new pending sign-in and leaves existing pending sign-ins unchanged.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -24088,7 +30118,7 @@ func (c *ClientWithResponses) CreateStorageWithResponse(ctx context.Context, bod
 
 // DeleteStorageWithResponse Delete a storage
 //
-// Needs the role `WORKSPACE_MEMBER` or higher. A storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
+// Needs the role `WORKSPACE_MEMBER` or higher. Deleting the last Databasus backup destination gets 409 `databasus_backup_in_use`, even when database backups also use it; one of several destinations is deleted like any other storage and leaves the Databasus backup selection and exclusions. Otherwise a storage that a backup config uses or that still holds backups gets 409 `in_use`, even with explicit abandonment. Otherwise pending file cleanup returns 409 `cleanup_pending` unless shouldAbandonCleanup is true. Explicit abandonment atomically removes the storage and its queue, recording a bounded audit snapshot. This request never contacts the provider or deletes its bucket or directory. Outsiders get 404 `not_found`, viewers get 403 `permission_denied`; instance admins retain workspace access.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -24148,7 +30178,7 @@ func (c *ClientWithResponses) UpdateStorageWithResponse(ctx context.Context, sto
 
 // GetStorageBackupUsageWithResponse Get the recorded backup usage of a storage
 //
-// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads, metadata sidecars and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
+// Needs WORKSPACE_VIEWER. Sums retained completed logical and physical backup stored sizes and committed archived WAL sizes recorded for this storage, counting each WAL segment once. This is catalog usage, not actual provider consumption; unfinished uploads and pending file deletions are excluded. No provider or source database is contacted. An outsider or missing storage gets 404 not_found; insufficient viewing permission gets 403 permission_denied. Existing administrator workspace privileges apply.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -24386,6 +30416,66 @@ func (c *ClientWithResponses) ActivateUserWithResponse(ctx context.Context, user
 	return ParseActivateUserResponse(rsp)
 }
 
+// StartAuthenticatorAppSetupWithBodyWithResponse Start connecting an authenticator app to the signed-in user
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+func (c *ClientWithResponses) StartAuthenticatorAppSetupWithBodyWithResponse(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*StartAuthenticatorAppSetupResponse, error) {
+	rsp, err := c.StartAuthenticatorAppSetupWithBody(ctx, userId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartAuthenticatorAppSetupResponse(rsp)
+}
+
+// StartAuthenticatorAppSetupWithResponse Start connecting an authenticator app to the signed-in user
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The answer carries a new secret and its `otpauth://` address, returned only here; no later answer returns them. The setup replaces the user's earlier unconfirmed setup and stops being confirmable thirty minutes later or after five wrong codes. A user who already has an app replaces it this way and sends a current app code or an unused recovery code in `code`; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. The connected app keeps working until the new one is confirmed.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups (the `StartAuthenticatorAppSetup` operationId).
+func (c *ClientWithResponses) StartAuthenticatorAppSetupWithResponse(ctx context.Context, userId UserId, body StartAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*StartAuthenticatorAppSetupResponse, error) {
+	rsp, err := c.StartAuthenticatorAppSetup(ctx, userId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseStartAuthenticatorAppSetupResponse(rsp)
+}
+
+// ConfirmAuthenticatorAppSetupWithBodyWithResponse Connect the authenticator app with a code it generated
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+func (c *ClientWithResponses) ConfirmAuthenticatorAppSetupWithBodyWithResponse(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConfirmAuthenticatorAppSetupResponse, error) {
+	rsp, err := c.ConfirmAuthenticatorAppSetupWithBody(ctx, userId, authenticatorAppSetupId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmAuthenticatorAppSetupResponse(rsp)
+}
+
+// ConfirmAuthenticatorAppSetupWithResponse Connect the authenticator app with a code it generated
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. A code the setup secret generated connects the app, replaces any app connected before together with its recovery codes, and answers ten new recovery codes, returned only here. A wrong code gets 400 `second_factor_invalid` and counts only toward the setup's five. A setup that expired, was replaced or was destroyed by wrong codes gets 410 `authenticator_setup_not_usable`.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/authenticator-app-setups/{authenticatorAppSetupId}/confirm (the `ConfirmAuthenticatorAppSetup` operationId).
+func (c *ClientWithResponses) ConfirmAuthenticatorAppSetupWithResponse(ctx context.Context, userId UserId, authenticatorAppSetupId AuthenticatorAppSetupId, body ConfirmAuthenticatorAppSetupJSONRequestBody, reqEditors ...RequestEditorFn) (*ConfirmAuthenticatorAppSetupResponse, error) {
+	rsp, err := c.ConfirmAuthenticatorAppSetup(ctx, userId, authenticatorAppSetupId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfirmAuthenticatorAppSetupResponse(rsp)
+}
+
 // DeactivateUserWithResponse Deactivate a user
 //
 // Every session of the user stops working, and sign-in answers `user_deactivated`. Deactivating yourself or the bootstrap administrator gets 403 `permission_denied`, and so does deactivating an instance admin for anyone but the bootstrap administrator.
@@ -24399,6 +30489,36 @@ func (c *ClientWithResponses) DeactivateUserWithResponse(ctx context.Context, us
 		return nil, err
 	}
 	return ParseDeactivateUserResponse(rsp)
+}
+
+// DisconnectAuthenticatorAppWithBodyWithResponse Disconnect the signed-in user's authenticator app
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+func (c *ClientWithResponses) DisconnectAuthenticatorAppWithBodyWithResponse(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DisconnectAuthenticatorAppResponse, error) {
+	rsp, err := c.DisconnectAuthenticatorAppWithBody(ctx, userId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDisconnectAuthenticatorAppResponse(rsp)
+}
+
+// DisconnectAuthenticatorAppWithResponse Disconnect the signed-in user's authenticator app
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one gets 400 `second_factor_invalid` and counts toward the limit of ten wrong codes an hour, beyond which the answer is 429 `too_many_wrong_codes`. While the instance requires the authenticator app method the answer is 409 `authenticator_app_required`. The app and its recovery codes are removed, and pending sign-ins that wait for its code stop working.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/disconnect-authenticator-app (the `DisconnectAuthenticatorApp` operationId).
+func (c *ClientWithResponses) DisconnectAuthenticatorAppWithResponse(ctx context.Context, userId UserId, body DisconnectAuthenticatorAppJSONRequestBody, reqEditors ...RequestEditorFn) (*DisconnectAuthenticatorAppResponse, error) {
+	rsp, err := c.DisconnectAuthenticatorApp(ctx, userId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDisconnectAuthenticatorAppResponse(rsp)
 }
 
 // ChangeUserPasswordWithBodyWithResponse Replace the password of the signed-in user
@@ -24429,6 +30549,51 @@ func (c *ClientWithResponses) ChangeUserPasswordWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseChangeUserPasswordResponse(rsp)
+}
+
+// RegenerateRecoveryCodesWithBodyWithResponse Replace the signed-in user's recovery codes with a new set
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+func (c *ClientWithResponses) RegenerateRecoveryCodesWithBodyWithResponse(ctx context.Context, userId UserId, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RegenerateRecoveryCodesResponse, error) {
+	rsp, err := c.RegenerateRecoveryCodesWithBody(ctx, userId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRegenerateRecoveryCodesResponse(rsp)
+}
+
+// RegenerateRecoveryCodesWithResponse Replace the signed-in user's recovery codes with a new set
+//
+// Only the user's own ID is accepted; any other gets 403 `permission_denied`. The request carries a current app code or an unused recovery code; a wrong or missing one, or a user without an app, gets 400 `second_factor_invalid`, and wrong codes count toward the limit of ten an hour, beyond which the answer is 429 `too_many_wrong_codes`. Every earlier recovery code stops working, and the ten new codes are returned only here.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/recovery-codes (the `RegenerateRecoveryCodes` operationId).
+func (c *ClientWithResponses) RegenerateRecoveryCodesWithResponse(ctx context.Context, userId UserId, body RegenerateRecoveryCodesJSONRequestBody, reqEditors ...RequestEditorFn) (*RegenerateRecoveryCodesResponse, error) {
+	rsp, err := c.RegenerateRecoveryCodes(ctx, userId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRegenerateRecoveryCodesResponse(rsp)
+}
+
+// ResetAuthenticatorAppWithResponse Remove a user's authenticator app and recovery codes
+//
+// For a user who lost the app. The same rules as deactivation decide who may reset whom: resetting yourself or the bootstrap administrator gets 403 `permission_denied`, and so does resetting an instance admin for anyone but the bootstrap administrator. Pending sign-ins that wait for the app's code stop working; sessions survive. A user without an app is answered unchanged.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /users/{userId}/reset-authenticator-app (the `ResetAuthenticatorApp` operationId).
+func (c *ClientWithResponses) ResetAuthenticatorAppWithResponse(ctx context.Context, userId UserId, reqEditors ...RequestEditorFn) (*ResetAuthenticatorAppResponse, error) {
+	rsp, err := c.ResetAuthenticatorApp(ctx, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseResetAuthenticatorAppResponse(rsp)
 }
 
 // ChangeUserRoleWithBodyWithResponse Replace the global role of a user
@@ -24607,6 +30772,8 @@ func (c *ClientWithResponses) ListVerificationsWithResponse(ctx context.Context,
 
 // StartVerificationWithBodyWithResponse Start a manual backup verification
 //
+// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
+//
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /verifications (the `StartVerification` operationId).
@@ -24619,6 +30786,8 @@ func (c *ClientWithResponses) StartVerificationWithBodyWithResponse(ctx context.
 }
 
 // StartVerificationWithResponse Start a manual backup verification
+//
+// Queues a verification of a completed logical backup for an agent to claim. A backup that is not completed gets 409 `backup_not_completed`, and a database that already has a pending or running manual verification gets 409 `already_running`.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -24824,7 +30993,7 @@ func (c *ClientWithResponses) CreateWorkspaceWithResponse(ctx context.Context, b
 
 // DeleteWorkspaceWithResponse Delete a workspace with its notifiers, storages and members
 //
-// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
+// Needs the role `WORKSPACE_OWNER`. A workspace that still has databases gets 409 `workspace_not_empty`. Next, a deletion that would remove the last Databasus backup destination, because the workspace's storages hold every current destination, gets 409 `databasus_backup_in_use`. Its storages leave the Databasus backup selection and exclusions when the deletion succeeds. Retained storage references take priority over cleanup and get 409 `in_use`. Otherwise outstanding file cleanup on any affected storage gets 409 `cleanup_pending`; wait for cleanup or explicitly delete those storages individually. No bulk abandonment is available. Outsiders get 404 `not_found`, insufficient roles get 403 `permission_denied`. Instance admins retain workspace access. The deletion happens completely or not at all.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -25136,6 +31305,60 @@ func ParseUpdateBackupConfigResponse(rsp *http.Response) (*UpdateBackupConfigRes
 			return nil, err
 		}
 		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetBackupConfigStorageRemovalImpactResponse parses an HTTP response from a GetBackupConfigStorageRemovalImpactWithResponse call
+func ParseGetBackupConfigStorageRemovalImpactResponse(rsp *http.Response) (*GetBackupConfigStorageRemovalImpactResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetBackupConfigStorageRemovalImpactResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest BackupConfigStorageRemovalImpact
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
@@ -26035,6 +32258,873 @@ func ParseUpdateHealthcheckConfigResponse(rsp *http.Response) (*UpdateHealthchec
 	return response, nil
 }
 
+// ParseListInstanceBackupDestinationsResponse parses an HTTP response from a ListInstanceBackupDestinationsWithResponse call
+func ParseListInstanceBackupDestinationsResponse(rsp *http.Response) (*ListInstanceBackupDestinationsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListInstanceBackupDestinationsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceBackupDestinationPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDownloadInstanceBackupResponse parses an HTTP response from a DownloadInstanceBackupWithResponse call
+func ParseDownloadInstanceBackupResponse(rsp *http.Response) (*DownloadInstanceBackupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DownloadInstanceBackupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers DownloadInstanceBackupResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		if values := rsp.Header.Values("Content-Disposition"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Disposition", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentDisposition = &value
+		}
+		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetInstanceBackupSettingsResponse parses an HTTP response from a GetInstanceBackupSettingsWithResponse call
+func ParseGetInstanceBackupSettingsResponse(rsp *http.Response) (*GetInstanceBackupSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInstanceBackupSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceBackupSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateInstanceBackupSettingsResponse parses an HTTP response from a UpdateInstanceBackupSettingsWithResponse call
+func ParseUpdateInstanceBackupSettingsResponse(rsp *http.Response) (*UpdateInstanceBackupSettingsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateInstanceBackupSettingsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceBackupSettings
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInstanceBackupStatusResponse parses an HTTP response from a GetInstanceBackupStatusWithResponse call
+func ParseGetInstanceBackupStatusResponse(rsp *http.Response) (*GetInstanceBackupStatusResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInstanceBackupStatusResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceBackupStatus
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListInstanceBackupsResponse parses an HTTP response from a ListInstanceBackupsWithResponse call
+func ParseListInstanceBackupsResponse(rsp *http.Response) (*ListInstanceBackupsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListInstanceBackupsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceBackupPage
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseStartInstanceBackupResponse parses an HTTP response from a StartInstanceBackupWithResponse call
+func ParseStartInstanceBackupResponse(rsp *http.Response) (*StartInstanceBackupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartInstanceBackupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest InstanceBackup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInstanceBackupResponse parses an HTTP response from a GetInstanceBackupWithResponse call
+func ParseGetInstanceBackupResponse(rsp *http.Response) (*GetInstanceBackupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInstanceBackupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceBackup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateInstanceBackupDownloadTokenResponse parses an HTTP response from a CreateInstanceBackupDownloadTokenWithResponse call
+func ParseCreateInstanceBackupDownloadTokenResponse(rsp *http.Response) (*CreateInstanceBackupDownloadTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateInstanceBackupDownloadTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest InstanceBackupDownloadToken
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateInstanceRecoveryResponse parses an HTTP response from a CreateInstanceRecoveryWithResponse call
+func ParseCreateInstanceRecoveryResponse(rsp *http.Response) (*CreateInstanceRecoveryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateInstanceRecoveryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest InstanceRecovery
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetInstanceRecoveryResponse parses an HTTP response from a GetInstanceRecoveryWithResponse call
+func ParseGetInstanceRecoveryResponse(rsp *http.Response) (*GetInstanceRecoveryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetInstanceRecoveryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceRecovery
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseApplyInstanceRecoveryResponse parses an HTTP response from a ApplyInstanceRecoveryWithResponse call
+func ParseApplyInstanceRecoveryResponse(rsp *http.Response) (*ApplyInstanceRecoveryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ApplyInstanceRecoveryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest InstanceRecovery
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCancelInstanceRecoveryResponse parses an HTTP response from a CancelInstanceRecoveryWithResponse call
+func ParseCancelInstanceRecoveryResponse(rsp *http.Response) (*CancelInstanceRecoveryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CancelInstanceRecoveryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest InstanceRecovery
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRequestInstanceRecoveryConfirmationResponse parses an HTTP response from a RequestInstanceRecoveryConfirmationWithResponse call
+func ParseRequestInstanceRecoveryConfirmationResponse(rsp *http.Response) (*RequestInstanceRecoveryConfirmationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RequestInstanceRecoveryConfirmationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest IdentityConfirmation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetInstanceSettingsResponse parses an HTTP response from a GetInstanceSettingsWithResponse call
 func ParseGetInstanceSettingsResponse(rsp *http.Response) (*GetInstanceSettingsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -26238,6 +33328,13 @@ func ParseCreateLimitedUserResponse(rsp *http.Response) (*CreateLimitedUserRespo
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
@@ -26587,6 +33684,13 @@ func ParseDownloadLogicalBackupResponse(rsp *http.Response) (*DownloadLogicalBac
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest Problem
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -26614,6 +33718,188 @@ func ParseDownloadLogicalBackupResponse(rsp *http.Response) (*DownloadLogicalBac
 			headers.ContentDisposition = &value
 		}
 		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseRequestMasterKeyConfirmationResponse parses an HTTP response from a RequestMasterKeyConfirmationWithResponse call
+func ParseRequestMasterKeyConfirmationResponse(rsp *http.Response) (*RequestMasterKeyConfirmationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RequestMasterKeyConfirmationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest IdentityConfirmation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDownloadMasterKeyResponse parses an HTTP response from a DownloadMasterKeyWithResponse call
+func ParseDownloadMasterKeyResponse(rsp *http.Response) (*DownloadMasterKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DownloadMasterKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers DownloadMasterKeyResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = &value
+		}
+		if values := rsp.Header.Values("Content-Disposition"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Content-Disposition", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.ContentDisposition = &value
+		}
+		response.Headers200 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseCreateMasterKeyExportResponse parses an HTTP response from a CreateMasterKeyExportWithResponse call
+func ParseCreateMasterKeyExportResponse(rsp *http.Response) (*CreateMasterKeyExportResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMasterKeyExportResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest MasterKeyExport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
 	}
 
 	return response, nil
@@ -26667,6 +33953,13 @@ func ParseTestNotifierSettingsResponse(rsp *http.Response) (*TestNotifierSetting
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
@@ -27016,6 +34309,13 @@ func ParseTestNotifierResponse(rsp *http.Response) (*TestNotifierResponse, error
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -27072,6 +34372,67 @@ func ParseTransferNotifierResponse(rsp *http.Response) (*TransferNotifierRespons
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCompleteOnboardingStepResponse parses an HTTP response from a CompleteOnboardingStepWithResponse call
+func ParseCompleteOnboardingStepResponse(rsp *http.Response) (*CompleteOnboardingStepResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CompleteOnboardingStepResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest OnboardingStepCompletion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest Problem
@@ -27171,6 +34532,60 @@ func ParseRequestPasswordResetResponse(rsp *http.Response) (*RequestPasswordRese
 	return response, nil
 }
 
+// ParseConfirmSignInAuthenticatorAppSetupResponse parses an HTTP response from a ConfirmSignInAuthenticatorAppSetupWithResponse call
+func ParseConfirmSignInAuthenticatorAppSetupResponse(rsp *http.Response) (*ConfirmSignInAuthenticatorAppSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmSignInAuthenticatorAppSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AuthenticatorAppSetupSession
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseResendSignInCodeResponse parses an HTTP response from a ResendSignInCodeWithResponse call
 func ParseResendSignInCodeResponse(rsp *http.Response) (*ResendSignInCodeResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -27198,6 +34613,13 @@ func ParseResendSignInCodeResponse(rsp *http.Response) (*ResendSignInCodeRespons
 			return nil, err
 		}
 		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
 		var dest Problem
@@ -27448,6 +34870,13 @@ func ParseDeletePhysicalBackupResponse(rsp *http.Response) (*DeletePhysicalBacku
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
@@ -28090,6 +35519,13 @@ func ParseTestStorageSettingsResponse(rsp *http.Response) (*TestStorageSettingsR
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -28505,6 +35941,13 @@ func ParseTestStorageResponse(rsp *http.Response) (*TestStorageResponse, error) 
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem
@@ -29093,6 +36536,128 @@ func ParseActivateUserResponse(rsp *http.Response) (*ActivateUserResponse, error
 	return response, nil
 }
 
+// ParseStartAuthenticatorAppSetupResponse parses an HTTP response from a StartAuthenticatorAppSetupWithResponse call
+func ParseStartAuthenticatorAppSetupResponse(rsp *http.Response) (*StartAuthenticatorAppSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &StartAuthenticatorAppSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AuthenticatorAppSetup
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConfirmAuthenticatorAppSetupResponse parses an HTTP response from a ConfirmAuthenticatorAppSetupWithResponse call
+func ParseConfirmAuthenticatorAppSetupResponse(rsp *http.Response) (*ConfirmAuthenticatorAppSetupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConfirmAuthenticatorAppSetupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RecoveryCodes
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 410:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON410 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseDeactivateUserResponse parses an HTTP response from a DeactivateUserWithResponse call
 func ParseDeactivateUserResponse(rsp *http.Response) (*DeactivateUserResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -29147,6 +36712,74 @@ func ParseDeactivateUserResponse(rsp *http.Response) (*DeactivateUserResponse, e
 	return response, nil
 }
 
+// ParseDisconnectAuthenticatorAppResponse parses an HTTP response from a DisconnectAuthenticatorAppWithResponse call
+func ParseDisconnectAuthenticatorAppResponse(rsp *http.Response) (*DisconnectAuthenticatorAppResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DisconnectAuthenticatorAppResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest User
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseChangeUserPasswordResponse parses an HTTP response from a ChangeUserPasswordWithResponse call
 func ParseChangeUserPasswordResponse(rsp *http.Response) (*ChangeUserPasswordResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -29184,6 +36817,121 @@ func ParseChangeUserPasswordResponse(rsp *http.Response) (*ChangeUserPasswordRes
 			return nil, err
 		}
 		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRegenerateRecoveryCodesResponse parses an HTTP response from a RegenerateRecoveryCodesWithResponse call
+func ParseRegenerateRecoveryCodesResponse(rsp *http.Response) (*RegenerateRecoveryCodesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RegenerateRecoveryCodesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest RecoveryCodes
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseResetAuthenticatorAppResponse parses an HTTP response from a ResetAuthenticatorAppWithResponse call
+func ParseResetAuthenticatorAppResponse(rsp *http.Response) (*ResetAuthenticatorAppResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ResetAuthenticatorAppResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest User
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest Problem

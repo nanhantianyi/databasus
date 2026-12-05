@@ -110,11 +110,11 @@ Write fakes as small hand-written structs. Do not use mock generators, `testify/
 - Call `testdb.Open(t)` once per test. A helper that opens one database for several subtests makes that database shared again.
 - On a shared engine server, give every object a unique name: database, role, schema and replication slot.
 - Take ports from `127.0.0.1:0` and files from `t.TempDir()`. Remove every container or process the test starts in `t.Cleanup`.
-- Mark independent tests and their subtests with `t.Parallel()`. A subtest stays sequential only with a stated reason, in `//nolint:tparallel // <reason>` on its test: a shared application, moving clock, source server, engine-version fixture or process environment setting, or a dependency on an earlier subtest.
+- Mark independent tests and their subtests with `t.Parallel()`. A subtest stays sequential only with a stated reason, in `//nolint:tparallel // <reason>` on its test: a shared application, moving clock, source server, engine-version fixture or process environment setting, or a dependency on an earlier subtest. Never cap concurrency with a constant below the [resource budget](../../../docs/testing.md#resource-usage-and-parallelism); a needed limit belongs to the runner and comes from a measured resource.
 
 ## Which tests to run
 
-Check a change as [`docs/testing.md`](../../../docs/testing.md#checking-work) says, and include the command and its result in the report. While fixing a test it reported, repeat that test directly with the Go test command or `pnpm test -t` in `frontend/`. A race reported by CI is reproduced by adding `-race` to the Go test command, because local runs leave it out. [`docs/testing.md`](../../../docs/testing.md#commands) gives the full commands.
+Check a change as [`docs/testing.md`](../../../docs/testing.md#checking-work) says: an OpenSpec change with `mise run test-change <change>`, which runs its [test plan](../../../docs/testing.md#test-plans), never with `mise run test`. Include the command and its result in the report. A test you add or change in an area the plan does not select goes into the plan. While fixing a test it reported, repeat that test directly with the Go test command or `pnpm test -t` in `frontend/`. A race reported by CI is reproduced by adding `-race` to the Go test command, because local runs leave it out. [`docs/testing.md`](../../../docs/testing.md#commands) gives the full commands.
 
 After you interrupt a run, remove only what that run left behind. Never prune Docker or stop the shared test PostgreSQL server, apart from [its recovery after a crash](../../../docs/testing.md#isolation).
 

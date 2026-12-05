@@ -5,7 +5,38 @@ import { OG_LOCALES, getLanguageAlternates, getLocalizedUrl, getLocalizedHref } 
 import HeroStatsComponent from "@/app/components/HeroStatsComponent";
 import InstallationComponent from "@/app/components/InstallationComponent";
 import LiteYouTubeEmbed from "@/app/components/LiteYouTubeEmbed";
+import BackupRecoveryComponent, {
+  type BackupRecoveryLabels,
+} from "@/app/components/BackupRecoveryComponent";
 import { VIDEO_PLAY_LABELS } from "@/app/components/copyLabels";
+
+const BACKUP_RECOVERY_LABELS: BackupRecoveryLabels = {
+  cloudTitle: "Cloud #{number}",
+  providerExample: "misalnya {provider}",
+  steps: {
+    backupCopy: "Backup masuk ke kedua cloud",
+    outage: "Gangguan: satu cloud mati",
+    namedOutage: "Gangguan: cloud #{number} mati",
+    newServer: "Server baru di cloud lain",
+    namedNewServer: "Server baru di cloud #{number}",
+    databasusRestore: "Databasus di-restore dari backup",
+    databaseRestore: "Databasus me-restore database",
+  },
+  regions: { america: "Amerika", europe: "Eropa" },
+  stage: {
+    backupsIn: "Backup di {storage}",
+    databasusServer: "Server Databasus (VM)",
+    databaseServer: "Server database",
+    yourDatabase: "database kamu",
+    lost: "hilang",
+    newServer: "server baru",
+    databasusIsBack: "Databasus kembali",
+    newDatabase: "database baru",
+    databaseIsBack: "semua data kembali",
+    unavailable: "tidak tersedia",
+    backOnline: "kembali online",
+  },
+};
 
 export const metadata: Metadata = {
   title: "Backup PostgreSQL | Databasus",
@@ -78,9 +109,9 @@ export default function Index() {
               "Pemantauan ketersediaan database",
               "Self-hosted melalui Docker",
               "Open source dan gratis",
-              "Mendukung PostgreSQL 12-18",
+              "Mendukung PostgreSQL 12-19",
               "Kompresi backup dan enkripsi AES-256-GCM",
-              "Mendukung PostgreSQL, MySQL, MariaDB, dan MongoDB",
+              "Mendukung PostgreSQL, MySQL, MariaDB, MongoDB, dan SQLite",
               "Kebijakan retensi: jangka waktu, jumlah, GFS, dan batas ukuran",
               "Point-in-Time Recovery (PITR) dengan pengarsipan WAL",
               "Verifikasi restore: pengujian restore otomatis di container Docker database sungguhan",
@@ -170,7 +201,7 @@ export default function Index() {
                 name: "Bagaimana Databasus menjaga keamanan?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus menerapkan keamanan pada tiga tingkat: (1) Enkripsi data sensitif: semua password, token, dan kredensial dienkripsi dengan AES-256-GCM dan disimpan terpisah dari database; (2) Enkripsi backup: setiap file backup dienkripsi dengan key unik yang diturunkan dari master key, ID backup, dan salt acak, sehingga backup tidak berguna tanpa key enkripsi kamu meskipun seseorang mendapat akses penyimpanan; (3) Akses database read-only: Databasus hanya memerlukan izin SELECT dan melakukan pemeriksaan menyeluruh untuk memastikan tidak ada hak tulis, sehingga mencegah kerusakan data meskipun alat ini disusupi. Login juga bisa mewajibkan faktor kedua: jika diaktifkan, password yang benar diikuti kode enam digit yang dikirim ke email akun, sedangkan login melalui Google atau GitHub tetap mengandalkan pemeriksaan penyedia tersebut. Sebelum setiap rilis, pemeriksaan otomatis memindai kode, dependency, secret, dan image container. Pengujian memverifikasi siklus backup dan restore lengkap pada container PostgreSQL, MySQL, MariaDB, dan MongoDB sungguhan. Semua pemeriksaan wajib harus lolos sebelum publikasi. Audit berkala Codex Security dari OpenAI melengkapi pemeriksaan ini dan dilakukan terpisah dari proses rilis. Semua operasi berjalan di container yang kamu kendalikan pada server milik kamu. Karena open source, tim keamanan bisa mengaudit setiap baris kode sebelum deployment.",
+                  text: "Databasus menerapkan keamanan pada tiga tingkat: (1) Enkripsi data sensitif: semua password, token, dan kredensial dienkripsi dengan AES-256-GCM dan disimpan terpisah dari database; (2) Enkripsi backup: setiap file backup dienkripsi dengan key unik yang diturunkan dari master key, ID backup, dan salt acak, sehingga backup tidak berguna tanpa key enkripsi kamu meskipun seseorang mendapat akses penyimpanan; (3) Akses database read-only: Databasus hanya memerlukan izin SELECT dan melakukan pemeriksaan menyeluruh untuk memastikan tidak ada hak tulis, sehingga mencegah kerusakan data meskipun alat ini disusupi. Login bisa mewajibkan autentikasi dua faktor: kode yang dikirim lewat email atau kode dari aplikasi autentikator (TOTP). Sebelum setiap rilis, pemeriksaan otomatis memindai kode, dependency, secret, dan image container. Pengujian memverifikasi siklus backup dan restore lengkap pada container PostgreSQL, MySQL, MariaDB, dan MongoDB sungguhan. Semua pemeriksaan wajib harus lolos sebelum publikasi. Selain itu, Databasus diaudit secara berkala oleh pentester dan alat keamanan berbasis AI, terpisah dari proses rilis. Semua operasi berjalan di container yang kamu kendalikan pada server milik kamu. Karena open source, tim keamanan bisa mengaudit setiap baris kode sebelum deployment.",
                 },
               },
               {
@@ -194,15 +225,15 @@ export default function Index() {
                 name: "Database apa saja yang didukung Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus mendukung PostgreSQL, MySQL, MariaDB, dan MongoDB. Namun, Databasus awalnya dibuat khusus untuk PostgreSQL dan tetap berfokus padanya, dengan dukungan 100% dan efisiensi maksimal untuk backup PostgreSQL. Meskipun MySQL, MariaDB, dan MongoDB juga didukung, PostgreSQL tetap menjadi prioritas utama dengan fitur paling optimal dan pengembangan berkelanjutan. Misalnya, Databasus menyediakan dukungan native untuk backup fisik dan WAL bagi pemulihan bencana PostgreSQL. Jadi, Databasus pada dasarnya adalah alat backup PostgreSQL; database lain merupakan perluasan dukungannya.",
+                  text: "Databasus mendukung PostgreSQL, MySQL, MariaDB, MongoDB, dan SQLite. Namun, Databasus awalnya dibuat khusus untuk PostgreSQL dan tetap berfokus padanya, dengan dukungan 100% dan efisiensi maksimal untuk backup PostgreSQL. Meskipun MySQL, MariaDB, MongoDB, dan SQLite juga didukung, PostgreSQL tetap menjadi prioritas utama dengan fitur paling optimal dan pengembangan berkelanjutan. Misalnya, Databasus menyediakan dukungan native untuk backup fisik dan WAL bagi pemulihan bencana PostgreSQL. Jadi, Databasus pada dasarnya adalah alat backup PostgreSQL; database lain merupakan perluasan dukungannya.",
                 },
               },
               {
                 "@type": "Question",
-                name: "Seberapa luas Databasus digunakan?",
+                name: "Seberapa besar adopsi Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus saat ini merupakan alat backup PostgreSQL open source yang paling banyak digunakan. Per 17 Juni 2026, image Docker-nya telah ditarik lebih dari 1.800.000 kali oleh DBA, engineer DevOps, developer, dan tim di seluruh dunia. Dengan 8.500+ GitHub stars, Databasus melampaui pgBackRest (~4.200 stars, tersedia sejak 2014) dan WAL-G (~4.100 stars, tersedia sejak 2017). Databasus diluncurkan pada 2025 dan melampaui keduanya dalam tahun pertamanya. Tingkat adopsi ini mencerminkan kepercayaan dan pilihan komunitas profesional database.",
+                  text: "Databasus memiliki lebih dari 2,6 juta Docker pulls dan 9,2k GitHub stars. Sebagai perbandingan, pgBackRest memiliki sekitar 4,5k stars, WAL-G sekitar 4,3k dan Barman sekitar 3,3k. Ini menjadikan Databasus alat backup database terpopuler di GitHub.",
                 },
               },
               {
@@ -210,7 +241,7 @@ export default function Index() {
                 name: "Jenis backup apa saja yang didukung Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus mendukung backup fisik, penuh, inkremental, WAL, dan logis. Backup fisik menyalin seluruh cluster database pada tingkat file, lebih cepat untuk backup dan restore dataset besar dibanding dump logis, serta dibangun di atas mekanisme backup native PostgreSQL 17. Dengan begitu, kami mengandalkan alat PostgreSQL yang telah teruji, bukan membuatnya ulang. Backup penuh adalah salinan cluster lengkap yang mandiri dan menjadi dasar setiap rantai backup. Backup inkremental hanya menyimpan perubahan sejak backup sebelumnya, sehingga ukurannya kecil dan prosesnya cepat. WAL streaming menangkap aliran penulisan database secara terus-menerus untuk Point-in-time recovery (PITR), pemulihan bencana, dan kehilangan data mendekati nol. Backup logis berupa dump native database dalam format biner khusus engine-nya, dikompresi dan dialirkan langsung ke penyimpanan tanpa file perantara. Semua jenis backup ini bisa berjalan melalui SSH tunnel jika koneksi harus tetap privat, sehingga database tidak perlu dibuka ke publik. SSH tunneling sudah tersedia secara bawaan.",
+                  text: "Databasus mendukung backup fisik, penuh, inkremental, WAL, dan logis. Backup fisik menyalin seluruh cluster database pada tingkat file, lebih cepat untuk backup dan restore dataset besar dibanding dump logis, serta dibangun di atas mekanisme backup native PostgreSQL 17. Dengan begitu, kami mengandalkan alat PostgreSQL yang telah teruji, bukan membuatnya ulang. Backup penuh adalah salinan cluster lengkap yang mandiri dan menjadi dasar setiap rantai backup. Backup inkremental hanya menyimpan perubahan sejak backup sebelumnya, sehingga ukurannya kecil dan prosesnya cepat. WAL streaming menangkap aliran penulisan database secara terus-menerus untuk Point-in-time recovery (PITR), pemulihan bencana, dan kehilangan data mendekati nol. Ketersediaan tinggi (HA): mendukung perubahan timeline setelah pergantian primary pada cluster Patroni dan CloudNativePG (CNPG) tanpa celah: WAL dan rantai backup inkremental berlanjut di timeline baru. Backup logis berupa dump native database dalam format biner khusus engine-nya, dikompresi dan dialirkan langsung ke penyimpanan tanpa file perantara. Semua jenis backup ini bisa berjalan melalui SSH tunnel jika koneksi harus tetap privat, sehingga database tidak perlu dibuka ke publik. SSH tunneling sudah tersedia secara bawaan.",
                 },
               },
               {
@@ -227,6 +258,14 @@ export default function Index() {
                 acceptedAnswer: {
                   "@type": "Answer",
                   text: "AI membantu kami mengembangkan Databasus dengan proses rekayasa yang jelas. Manusia menentukan arah dan mengambil keputusan akhir. Pengembang membaca setiap baris kode sebelum perubahan digabungkan. Agen independen meninjau kebenaran perilaku, arsitektur, pengujian, dan dokumentasi dalam sesi terpisah dengan akses hanya baca. Pemeriksaan lint yang ketat dan pengujian dengan database sungguhan melengkapi review mereka. Pemeriksaan CI wajib harus lulus sebelum rilis.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Bagaimana Databasus mem-backup dirinya sendiri?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Databasus mem-backup dirinya sendiri secara default. Databasus menyimpan salinan database internalnya (akun, pengaturan, kredensial terenkripsi untuk database, penyimpanan, dan kanal notifikasi, jadwal, serta katalog backup) ke penyimpanan yang sama dengan backup database kamu. Instalasi baru sudah terlindungi tanpa pengaturan apa pun, jadi kamu tidak perlu memikirkan cara mem-backup Databasus secara terpisah. Salinan ini dienkripsi dengan kunci utama, jadi aman disimpan bersama backup lainnya. Simpan kunci utama secara terpisah: Databasus memintamu mengunduhnya saat kunjungan pertama. Jika server Databasus hilang, jalankan server baru, lalu Databasus me-restore dirinya dari backup dengan kunci utama tersebut.",
                 },
               },
             ],
@@ -315,29 +354,9 @@ export default function Index() {
               />
             </div>
           </div>
-          <div className="mt-10 md:mt-15 mb-12 md:mb-20 flex justify-center px-4 md:px-0">
-            <div className="flex flex-col md:flex-row items-center">
-              <img
-                className="h-[45px] md:h-[55px]"
-                src="/images/index/ais.svg"
-                alt="Dukungan program OSS Anthropic dan OpenAI"
-              />
-              <div className="flex justify-center text-base md:text-xl mt-4 md:mt-0 md:ml-10">
-                <div className="max-w-[370px] text-gray-400 text-center md:text-left">
-                  Didukung program open source Anthropic dan OpenAI.{" "}
-                  <a
-                    href={getLocalizedUrl("id", "faq") + "#oss-programs"}
-                    target="_blank"
-                    className="text-blue-500 hover:text-blue-600 font-medium"
-                  >
-                    Selengkapnya&nbsp;→
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </main>
+
       <section id="features" className="pb-12 md:pb-20 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center">
@@ -631,7 +650,7 @@ export default function Index() {
           </div>
         </div>
       </section>
-      <section className="pb-12 md:pb-20 px-4 md:px-6 lg:px-0" id="how-to-use">
+      <section className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0" id="how-to-use">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
             <div className="w-full lg:w-[450px] lg:shrink-0">
@@ -679,8 +698,7 @@ export default function Index() {
           </div>
         </div>
       </section>
-      <div className="border-b border-[#ffffff20] max-w-[calc(100%-2rem)] md:max-w-[calc(100%-3rem)] lg:max-w-[1000px] 2xl:max-w-[1200px] mx-auto" />
-      <section className="pt-12 md:pt-20 px-4 md:px-6 lg:px-0">
+      <section className="px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -690,13 +708,13 @@ export default function Index() {
               Database yang didukung
             </h2>
             <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-[550px] mx-auto">
-              Databasus mendukung PostgreSQL, MySQL, MariaDB, dan MongoDB. Kamu bisa melakukan
-              backup dan restore semuanya dengan alat yang sama. Fokus utamanya PostgreSQL, tetapi
-              MySQL, MariaDB, dan MongoDB juga didukung
+              Databasus mendukung PostgreSQL, MySQL, MariaDB, MongoDB, dan SQLite. Semuanya bisa
+              di-backup dengan alat yang sama. Fokus utamanya PostgreSQL, tetapi MySQL, MariaDB,
+              MongoDB, dan SQLite juga didukung
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-[#ffffff20] rounded-xl">
-            <div className="border-b md:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -712,10 +730,20 @@ export default function Index() {
               </h3>
               <p className="text-gray-400 text-sm md:text-base text-center mb-4">
                 PostgreSQL adalah database utama yang didukung Databasus. Semua versi dari 12 hingga
-                18 didukung
+                19 didukung
+              </p>
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                PostgreSQL terkelola juga didukung, termasuk{" "}
+                <a href={getLocalizedHref("id", "faq/neon")} className="text-blue-500 hover:text-blue-600">
+                  Neon
+                </a>{" "}
+                dan{" "}
+                <a href={getLocalizedHref("id", "faq/supabase")} className="text-blue-500 hover:text-blue-600">
+                  Supabase
+                </a>
               </p>
             </div>
-            <div className="border-b lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -742,7 +770,7 @@ export default function Index() {
                 </a>
               </div>
             </div>
-            <div className="border-b md:border-r lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -769,7 +797,7 @@ export default function Index() {
                 </a>
               </div>
             </div>
-            <div className="p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -796,10 +824,37 @@ export default function Index() {
                 </a>
               </div>
             </div>
+            <div className="md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+              <div className="flex items-center justify-center mb-4 md:mb-6">
+                <div className="text-5xl md:text-6xl">
+                  <img
+                    src="/images/index/database-sqlite.svg"
+                    alt="SQLite"
+                    className="w-[75px] h-[75px]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+              <h3 className="text-lg md:text-xl 2xl:text-2xl font-bold mb-3 md:mb-4 text-center">
+                SQLite
+              </h3>
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                SQLite adalah database yang paling banyak dipakai di dunia. Backup database
+                aplikasimu langsung di servernya, tanpa memasang apa pun di sana
+              </p>
+              <div className="text-center mt-auto">
+                <a
+                  href={getLocalizedUrl("id", "sqlite-backup")}
+                  className="text-blue-500 hover:text-blue-600 font-medium text-sm md:text-base"
+                >
+                  Selengkapnya →
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
-      <section className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section className="py-16 md:py-48 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -886,6 +941,9 @@ export default function Index() {
                     Kamu bisa menyimpan file backup secara lokal, di S3, Azure Blob Storage, NAS, FTP,
                     dan layanan lain
                   </p>
+                  <p>
+                    Backup bisa dikirim ke beberapa penyimpanan sekaligus, sehingga aturan 3-2-1-1-0 terpenuhi: tiga salinan di dua media berbeda, satu di luar lokasi, satu tidak dapat diubah, dan nol error yang dipastikan oleh verifikasi restore
+                  </p>
                   <p>Pastikan ruang penyimpanan yang tersedia mencukupi</p>
                 </div>
               </div>
@@ -947,6 +1005,36 @@ export default function Index() {
           </div>
         </div>
       </section>
+      {/* RECOVERY SECTION */}
+      <section id="recovery" className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0">
+        <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
+          <div className="text-center">
+            <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
+              <span className="text-sm font-medium">Pemulihan bencana</span>
+            </div>
+
+            <h2 className="text-3xl md:text-4xl lg:text-[40px] font-bold mb-4 md:mb-6 text-balance">
+              Backup tetap bisa di-restore meski server atau seluruh cloud hancur
+            </h2>
+
+            <p className="text-sm sm:text-lg text-gray-200 max-w-[720px] mx-auto">
+              Databasus tidak hanya mem-backup database,{" "}
+              <a
+                href={`${getLocalizedHref("id", "faq")}#backup-databasus`}
+                className="text-blue-400 hover:text-blue-600"
+              >
+                tetapi juga dirinya sendiri
+              </a>
+              .{" "}
+              Satu penyimpanan di luar server sudah cukup agar kehilangan server Databasus bisa diatasi. Jika salinan juga disimpan di cloud dan region lain, kehilangan seluruh cloud pun bisa diatasi
+            </p>
+          </div>
+
+          <div className="mt-8 md:mt-12">
+            <BackupRecoveryComponent labels={BACKUP_RECOVERY_LABELS} />
+          </div>
+        </div>
+      </section>
       <section id="installation" className="px-4 md:px-6 lg:px-0">
         <div className="max-w-[1000px] 2xl:max-w-[1200px] mx-auto border border-[#ffffff20] rounded-xl py-10 md:py-20 px-4 md:px-6">
           <div className="max-w-[1100px] mx-auto">
@@ -967,7 +1055,7 @@ export default function Index() {
           </div>
         </div>
       </section>
-      <section id="faq" className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section id="faq" className="pt-16 md:pt-48 pb-12 md:pb-20 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-8 md:mb-12">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1015,17 +1103,13 @@ export default function Index() {
                   sehingga mencegah kerusakan data meskipun alat ini disusupi.
                   <br />
                   <br />
-                  Login juga bisa mewajibkan faktor kedua: jika diaktifkan, password yang benar
-                  diikuti kode enam digit yang dikirim ke email akun, sedangkan login melalui Google
-                  atau GitHub tetap mengandalkan pemeriksaan penyedia tersebut.
+                  Login bisa mewajibkan autentikasi dua faktor: kode yang dikirim lewat email atau kode dari aplikasi autentikator (TOTP).
                   <br />
                   <br />
                   Sebelum setiap rilis, pemeriksaan otomatis memindai kode, dependency,
                   secret, dan image container. Pengujian memverifikasi siklus backup dan
                   restore lengkap pada container PostgreSQL, MySQL, MariaDB, dan MongoDB
-                  sungguhan. Semua pemeriksaan wajib harus lolos sebelum publikasi. Audit
-                  berkala Codex Security dari OpenAI melengkapi pemeriksaan ini dan dilakukan
-                  terpisah dari proses rilis.
+                  sungguhan. Semua pemeriksaan wajib harus lolos sebelum publikasi. Selain itu, Databasus diaudit secara berkala oleh pentester dan alat keamanan berbasis AI, terpisah dari proses rilis.
                   <br />
                   <br />
                   Lihat{" "}
@@ -1053,29 +1137,51 @@ export default function Index() {
             />
             <FaqItem
               number="5"
-              question="Bagaimana cara menyiapkan dan menjalankan tugas backup pertama di Databasus?"
+              question="Bagaimana Databasus mem-backup dirinya sendiri?"
               answer={
                 <>
-                  Untuk memulai backup Databasus pertama, login ke dashboard, klik New Backup, lalu
-                  pilih interval: per jam, harian, mingguan, bulanan, atau cron. Tentukan waktu
-                  eksekusi yang tepat (misalnya 02:30 saat traffic rendah).
+                  Databasus mem-backup dirinya sendiri secara default. Databasus menyimpan salinan database internalnya (akun, pengaturan, kredensial terenkripsi untuk database, penyimpanan, dan kanal notifikasi, jadwal, serta katalog backup) ke penyimpanan yang sama dengan backup database kamu. Instalasi baru sudah terlindungi tanpa pengaturan apa pun, jadi kamu tidak perlu memikirkan cara mem-backup Databasus secara terpisah.
                   <br />
                   <br />
-                  Lalu masukkan host PostgreSQL, nomor port, nama database, kredensial, dan pilihan
-                  SSL. Pilih tujuan arsip (path lokal, bucket S3, Azure Blob Storage, FTP, dan
-                  lainnya). <br />
-                  <br />
-                  Jika perlu, tambahkan kanal notifikasi seperti email, Slack, Telegram, atau
-                  webhook, lalu klik Save. Databasus langsung memvalidasi informasi, mengaktifkan
-                  jadwal, menjalankan tugas awal, dan mengirim status secara langsung. Setelah
-                  backup selesai, restore bisa dilakukan dengan sekali tekan.
+                  Salinan ini dienkripsi dengan kunci utama, jadi aman disimpan bersama backup lainnya. Simpan kunci utama secara terpisah: Databasus memintamu mengunduhnya saat kunjungan pertama. Jika server Databasus hilang, jalankan server baru, lalu Databasus me-restore dirinya dari backup dengan kunci utama tersebut.{" "}
+                  Lihat{" "}
+                  <a
+                    href={`${getLocalizedHref("id", "faq")}#backup-databasus`}
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    cara mem-backup dan memulihkan Databasus
+                  </a>
+                  .
                 </>
               }
             />
             <FaqItem
               number="6"
-              question="Seberapa luas Databasus digunakan?"
-              answer="Databasus saat ini merupakan alat backup PostgreSQL open source yang paling banyak digunakan. Per 17 Juni 2026, image Docker-nya telah ditarik lebih dari 1.800.000 kali oleh DBA, engineer DevOps, developer, dan tim di seluruh dunia. Dengan 8.500+ GitHub stars, Databasus melampaui pgBackRest (~4.200 stars, tersedia sejak 2014) dan WAL-G (~4.100 stars, tersedia sejak 2017). Databasus diluncurkan pada 2025 dan melampaui keduanya dalam tahun pertamanya. Tingkat adopsi ini mencerminkan kepercayaan dan pilihan komunitas profesional database."
+              question="Seberapa besar adopsi Databasus?"
+              answer={
+                <>
+                  Databasus memiliki lebih dari 2,6 juta Docker pulls dan 9,2k GitHub stars. Sebagai perbandingan, pgBackRest memiliki sekitar 4,5k stars, WAL-G sekitar 4,3k dan Barman sekitar 3,3k. Ini menjadikan Databasus alat backup database terpopuler di GitHub.
+                  <br />
+                  <br />
+                  Databasus diterima dalam program open source Anthropic dan OpenAI sebagai proyek
+                  yang penting dan kritis. Kini Databasus digunakan oleh perusahaan, tim, dan
+                  engineer DevOps, dengan dukungan komunitas yang besar dan aktif.
+                  <br />
+                  <br />
+                  Databasus telah dikembangkan dan digunakan sejak 2023, serta digunakan luas
+                  sebagai open source sejak awal 2025. Databasus sudah cukup lama digunakan dalam
+                  production sungguhan, sehingga teruji dalam berbagai kasus khusus. Yang
+                  terpenting, Databasus tidak menciptakan cara sendiri untuk melakukan backup data.
+                  Databasus mengandalkan implementasi native PostgreSQL yang telah teruji, bukan
+                  membuat penanganan khusus sendiri untuk setiap kasus.
+                  <br />
+                  <br />
+                  Tujuan kami adalah menjadi alat backup standar untuk PostgreSQL mulai versi 17.
+                  Databasus adalah alat backup pertama yang dibangun di atas protokol backup native
+                  PostgreSQL yang efisien dan kini menjadi standar, bukan menulis implementasinya
+                  sendiri.
+                </>
+              }
             />
             <FaqItem
               number="7"
@@ -1190,12 +1296,14 @@ export default function Index() {
               question="Database apa saja yang didukung Databasus?"
               answer={
                 <>
-                  Databasus mendukung PostgreSQL, MySQL, MariaDB, dan MongoDB. Namun, Databasus
+                  Databasus mendukung PostgreSQL, MySQL, MariaDB, MongoDB, dan SQLite. Namun,
+                  Databasus
                   awalnya dibuat khusus untuk PostgreSQL dan tetap berfokus padanya, dengan dukungan
                   100% dan efisiensi maksimal untuk backup PostgreSQL.
                   <br />
                   <br />
-                  Meskipun MySQL, MariaDB, dan MongoDB juga didukung, PostgreSQL tetap menjadi
+                  Meskipun MySQL, MariaDB, MongoDB, dan SQLite juga didukung, PostgreSQL tetap
+                  menjadi
                   prioritas utama dengan fitur paling optimal dan pengembangan berkelanjutan.
                   <br />
                   <br />
@@ -1232,6 +1340,12 @@ export default function Index() {
                       <strong>WAL streaming</strong>: menangkap aliran penulisan database secara
                       terus-menerus untuk Point-in-time recovery (PITR). Dirancang untuk pemulihan
                       bencana dan kehilangan data mendekati nol
+                    </li>
+                    <li>
+                      <strong>Ketersediaan tinggi (HA)</strong>: mendukung
+                      perubahan timeline setelah pergantian primary pada cluster
+                      Patroni dan CloudNativePG (CNPG) tanpa celah: WAL dan
+                      rantai backup inkremental berlanjut di timeline baru
                     </li>
                     <li>
                       <strong>Logis</strong>: dump native database dalam format biner khusus
@@ -1285,14 +1399,23 @@ export default function Index() {
               answer={
                 <>
                   Kamu bisa bergabung dengan komunitas besar developer, DBA, dan engineer DevOps
-                  kami di{" "}
+                  kami di obrolan{" "}
                   <a
                     href="https://t.me/databasus_community"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-400 hover:text-blue-600"
                   >
-                    t.me/databasus_community
+                    Telegram
+                  </a>{" "}
+                  dan{" "}
+                  <a
+                    href="/discord"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    Discord
                   </a>
                   . Komunitas adalah tempat untuk bertanya, berbagi pengalaman, mendapatkan bantuan
                   konfigurasi, dan mengikuti fitur serta rilis terbaru.
@@ -1301,37 +1424,6 @@ export default function Index() {
             />
             <FaqItem
               number="14"
-              question="Seberapa besar adopsi Databasus?"
-              answer={
-                <>
-                  Databasus memiliki lebih dari 1,8 juta Docker pulls dan 8,5k GitHub stars. Sebagai
-                  perbandingan, pgBackRest dan WAL-G masing-masing memiliki sekitar 4,2k stars,
-                  sedangkan Barman sekitar 3,1k. Ini menjadikan Databasus alat backup database
-                  terpopuler di GitHub.
-                  <br />
-                  <br />
-                  Databasus diterima dalam program open source Anthropic dan OpenAI sebagai proyek
-                  yang penting dan kritis. Kini Databasus digunakan oleh perusahaan, tim, dan
-                  engineer DevOps, dengan dukungan komunitas yang besar dan aktif.
-                  <br />
-                  <br />
-                  Databasus telah dikembangkan dan digunakan sejak 2023, serta digunakan luas
-                  sebagai open source sejak awal 2025. Databasus sudah cukup lama digunakan dalam
-                  production sungguhan, sehingga teruji dalam berbagai kasus khusus. Yang
-                  terpenting, Databasus tidak menciptakan cara sendiri untuk melakukan backup data.
-                  Databasus mengandalkan implementasi native PostgreSQL yang telah teruji, bukan
-                  membuat penanganan khusus sendiri untuk setiap kasus.
-                  <br />
-                  <br />
-                  Tujuan kami adalah menjadi alat backup standar untuk PostgreSQL mulai versi 17.
-                  Databasus adalah alat backup pertama yang dibangun di atas protokol backup native
-                  PostgreSQL yang efisien dan kini menjadi standar, bukan menulis implementasinya
-                  sendiri.
-                </>
-              }
-            />
-            <FaqItem
-              number="15"
               question="Saya lupa email atau password admin"
               answer={
                 <>

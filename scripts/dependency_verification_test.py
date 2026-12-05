@@ -39,6 +39,7 @@ class DependencyVerificationTest(unittest.TestCase):
             "tools/dependencies/mise-bootstrap.json",
             "backend/internal/lib/testimages/images.json",
             "backend/cmd/verification-agent/images/postgres",
+            "backend/internal/agent/container/postgres_versions.json",
             "backend/internal/lib/testcontainers/testdata",
             "backend/internal/modules/backups/e2e/postgresql/testdata",
             "backend/internal/modules/backups/physicalapitests/testdata",
@@ -175,8 +176,9 @@ class DependencyVerificationTest(unittest.TestCase):
 
     def test_accepts_static_workflow_tools_with_exact_global_and_task_versions(self) -> None:
         workflow = self.root / ".github/workflows/tools.yaml"
+        go_version = tomllib.loads((self.root / "mise.toml").read_text())["tools"]["go"]
         for arguments in (
-            "'node pnpm go@1.27.3 lefthook@2.2.1 npm:semver'",
+            f"'node pnpm go@{go_version} lefthook@2.2.1 npm:semver'",
             '"node pnpm" # locked tools',
             "node pnpm # locked tools",
         ):
@@ -327,6 +329,63 @@ class DependencyVerificationTest(unittest.TestCase):
 
         self.assertEqual(execution.returncode, 0, execution.stdout + execution.stderr)
 
+    def test_accepts_a_pinned_version_without_a_verification_record(self) -> None:
+        catalog = self.root / "backend/internal/lib/testimages/images.json"
+        pinned_versions = json.loads(
+            (self.root / "backend/internal/agent/container/postgres_versions.json").read_text()
+        )
+        document = json.loads(catalog.read_text())
+        document["images"].pop(f"databasus/verification-postgres:{pinned_versions['19']}")
+        catalog.write_text(json.dumps(document))
+
+        execution = self.run_check()
+
+        self.assertEqual(execution.returncode, 0, execution.stdout + execution.stderr)
+
+    def test_rejects_a_verification_record_that_names_no_pinned_version(self) -> None:
+        catalog = self.root / "backend/internal/lib/testimages/images.json"
+        pinned_versions = json.loads(
+            (self.root / "backend/internal/agent/container/postgres_versions.json").read_text()
+        )
+        document = json.loads(catalog.read_text())
+        document["images"]["databasus/verification-postgres:18.0"] = document["images"].pop(
+            f"databasus/verification-postgres:{pinned_versions['18']}"
+        )
+        catalog.write_text(json.dumps(document))
+
+        execution = self.run_check()
+
+        self.assertNotEqual(execution.returncode, 0)
+        self.assertIn("names no pinned PostgreSQL version", execution.stdout)
+
+    def test_rejects_a_verification_base_that_disagrees_with_the_catalog(self) -> None:
+        catalog = self.root / "backend/internal/lib/testimages/images.json"
+        document = json.loads(catalog.read_text())
+        document["images"]["postgres:19"]["reference"] = document["images"]["postgres:18"][
+            "reference"
+        ]
+        catalog.write_text(json.dumps(document))
+
+        execution = self.run_check()
+
+        self.assertNotEqual(execution.returncode, 0)
+        self.assertIn(
+            "verification PostgreSQL 19: base and catalog digests disagree", execution.stdout
+        )
+
+    def test_rejects_a_pinned_major_without_a_catalog_base(self) -> None:
+        catalog = self.root / "backend/internal/lib/testimages/images.json"
+        document = json.loads(catalog.read_text())
+        document["images"].pop("postgres:19")
+        catalog.write_text(json.dumps(document))
+
+        execution = self.run_check()
+
+        self.assertNotEqual(execution.returncode, 0)
+        self.assertIn(
+            "verification PostgreSQL 19: base and catalog digests disagree", execution.stdout
+        )
+
     def test_rejects_partial_and_mixed_client_refreshes(self) -> None:
         document = json.loads(self.manifest.read_text())
         document["archives"][1]["version"] = "100.20.0"
@@ -372,6 +431,14 @@ class DependencyVerificationTest(unittest.TestCase):
 
         self.assertNotEqual(index_execution.returncode, 0)
         self.assertIn("Git index requires executable permission", index_execution.stdout)
+
+    def test_accepts_group_writable_clients_from_a_checkout_under_umask_002(self) -> None:
+        mongodump = self.root / "assets/tools/x64/mongodb/bin/mongodump"
+        mongodump.chmod(0o775)
+
+        execution = self.run_check()
+
+        self.assertEqual(execution.returncode, 0, execution.stdout)
 
     def test_rejects_malformed_client_metadata_without_a_traceback(self) -> None:
         self.manifest.write_text('{"schema":1,"archives":[{"files":[]}]}')

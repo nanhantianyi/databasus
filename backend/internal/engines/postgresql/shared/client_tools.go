@@ -18,6 +18,7 @@ const (
 	ExecutablePgBasebackup    Executable = "pg_basebackup"
 	ExecutablePgReceivewal    Executable = "pg_receivewal"
 	ExecutablePgCombinebackup Executable = "pg_combinebackup"
+	ExecutablePgWaldump       Executable = "pg_waldump"
 )
 
 // Every PostgreSQL client answers --version with "<tool> (PostgreSQL) 17.10".
@@ -58,17 +59,16 @@ func GetClientToolBundles(root string) []clienttools.Bundle {
 	return bundles
 }
 
-// pg_basebackup --incremental and pg_combinebackup exist from PostgreSQL 17, so only those bundles
-// must hold the physical backup clients.
 func getRequiredCommands(version Version) []string {
 	requiredCommands := []string{string(ExecutablePgDump), string(ExecutablePsql)}
 
-	if version == Version17 || version == Version18 {
+	if version.CanBackUpPhysically() {
 		requiredCommands = append(
 			requiredCommands,
 			string(ExecutablePgBasebackup),
 			string(ExecutablePgReceivewal),
 			string(ExecutablePgCombinebackup),
+			string(ExecutablePgWaldump),
 		)
 	}
 

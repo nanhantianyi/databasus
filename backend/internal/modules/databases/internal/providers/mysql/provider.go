@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	mysqlengine "databasus-backend/internal/engines/mysql"
+	"databasus-backend/internal/engines/mysqlfamily"
 	"databasus-backend/internal/lib/crypto"
 	"databasus-backend/internal/modules/databases/internal/providers"
 )
@@ -65,6 +66,23 @@ func (p *Provider) Validate(settings providers.Settings) error {
 		return providers.NewInvalidSettingError("password", "is required")
 	}
 
+	if mysqlSettings.GetTableSelection().IsEveryIncludedTableExcluded() {
+		return providers.NewInvalidSettingError(
+			"includeTables",
+			"leaves no table to back up once the excluded tables are removed",
+		)
+	}
+
+	err = providers.ValidateMysqlFamilyConnectionValues(mysqlfamily.ConnectionValues{
+		Host:     mysqlSettings.Host,
+		Username: mysqlSettings.Username,
+		Password: mysqlSettings.Password,
+		Database: mysqlSettings.Database,
+	})
+	if err != nil {
+		return err
+	}
+
 	return providers.ValidateSSHTunnel(mysqlSettings.SSHTunnel)
 }
 
@@ -103,6 +121,7 @@ func (p *Provider) CopyForNewDatabase(settings providers.Settings) providers.Set
 		return settings
 	}
 
+	mysqlSettings.IncludeTables = slices.Clone(mysqlSettings.IncludeTables)
 	mysqlSettings.ExcludeTables = slices.Clone(mysqlSettings.ExcludeTables)
 	mysqlSettings.Privileges = slices.Clone(mysqlSettings.Privileges)
 
@@ -141,6 +160,12 @@ func (p *Provider) GetTelemetryFacts(settings providers.Settings) (providers.Tel
 	}, nil
 }
 
+func (p *Provider) IsNeonHost(settings providers.Settings) (bool, error) {
+	_, err := providers.CastSettings[Settings](settings)
+
+	return false, err
+}
+
 func (p *Provider) GetConnectionSettings(
 	databaseID uuid.UUID,
 	settings providers.Settings,
@@ -156,11 +181,14 @@ func (p *Provider) GetConnectionSettings(
 	}
 
 	return providers.MysqlConnectionSettings{
-		DatabaseID:    databaseID,
-		Engine:        engineSettings,
-		Version:       mysqlSettings.Version,
-		ExcludeTables: slices.Clone(mysqlSettings.ExcludeTables),
-		Privileges:    slices.Clone(mysqlSettings.Privileges),
+		DatabaseID: databaseID,
+		Engine:     engineSettings,
+		Version:    mysqlSettings.Version,
+		TableSelection: mysqlfamily.TableSelection{
+			IncludeTables: slices.Clone(mysqlSettings.IncludeTables),
+			ExcludeTables: slices.Clone(mysqlSettings.ExcludeTables),
+		},
+		Privileges: slices.Clone(mysqlSettings.Privileges),
 	}, nil
 }
 

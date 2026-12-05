@@ -1,10 +1,8 @@
 package walstreaming
 
 import (
-	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -19,12 +17,15 @@ import (
 
 	pgphysical "databasus-backend/internal/engines/postgresql/physical"
 	"databasus-backend/internal/engines/postgresql/physical/walmath"
+	pgshared "databasus-backend/internal/engines/postgresql/shared"
 	"databasus-backend/internal/lib/background"
 	"databasus-backend/internal/lib/clock"
 	"databasus-backend/internal/lib/crypto"
 	"databasus-backend/internal/lib/database"
+	io_utils "databasus-backend/internal/lib/iox"
 	"databasus-backend/internal/modules/backups/internal/config"
 	"databasus-backend/internal/modules/backups/internal/physical/catalog"
+	"databasus-backend/internal/modules/backups/internal/storagewriteincidents"
 	"databasus-backend/internal/modules/databases"
 	"databasus-backend/internal/modules/storages"
 )
@@ -37,17 +38,23 @@ type WalUploadDeps struct {
 	Transactor          *database.Transactor
 	DatabaseID          uuid.UUID
 	StorageID           uuid.UUID
+	ConfigStorageID     uuid.UUID
 	FileStore           FileStore
 	BackupStatus        BackupStatusRecorder
 	Encryption          catalog.BackupEncryption
 	MasterKey           *crypto.MasterKey
 	WalSegmentRepo      *catalog.WalSegmentRepository
+	Copies              *catalog.Copies
 	WalSegmentSizeBytes int64
+	ClientTools         pgshared.ClientTools
+	Version             pgshared.Version
 	Logger              *slog.Logger
 
 	WatchDir string
 
 	OnGapDetected func(gapStart, gapEnd walmath.LSN)
+
+	WriteIncidents *storagewriteincidents.Service
 }
 
 type WalUploader struct {
@@ -78,17 +85,19 @@ func (u *WalUploader) ProcessSegment(ctx context.Context, localPath, walFilename
 
 	u.forgetIncompleteSegment(walFilename)
 
+	lastTransactionAt := u.getWalTransactionTime(ctx, localPath, endLSN)
+
 	claim := &catalog.WalSegment{
-		ID:          uuid.New(),
-		DatabaseID:  u.deps.DatabaseID,
-		StorageID:   u.deps.StorageID,
-		TimelineID:  timelineID,
-		WalFilename: walFilename,
-		StartLSN:    startLSN,
-		EndLSN:      endLSN,
-		Encryption:  u.deps.Encryption,
-		ReceivedAt:  u.deps.Clock.Now(),
-		ClaimedAt:   u.deps.Clock.Now(),
+		ID:                uuid.New(),
+		DatabaseID:        u.deps.DatabaseID,
+		TimelineID:        timelineID,
+		WalFilename:       walFilename,
+		StartLSN:          startLSN,
+		EndLSN:            endLSN,
+		Encryption:        u.deps.Encryption,
+		ReceivedAt:        u.deps.Clock.Now(),
+		ClaimedAt:         u.deps.Clock.Now(),
+		LastTransactionAt: lastTransactionAt,
 	}
 
 	claimStartedAt := u.deps.Clock.Now()
@@ -119,17 +128,19 @@ func (u *WalUploader) RecoverSegment(ctx context.Context, localPath, walFilename
 
 	u.forgetIncompleteSegment(walFilename)
 
+	lastTransactionAt := u.getWalTransactionTime(ctx, localPath, endLSN)
+
 	claim := &catalog.WalSegment{
-		ID:          uuid.New(),
-		DatabaseID:  u.deps.DatabaseID,
-		StorageID:   u.deps.StorageID,
-		TimelineID:  timelineID,
-		WalFilename: walFilename,
-		StartLSN:    startLSN,
-		EndLSN:      endLSN,
-		Encryption:  u.deps.Encryption,
-		ReceivedAt:  u.deps.Clock.Now(),
-		ClaimedAt:   u.deps.Clock.Now(),
+		ID:                uuid.New(),
+		DatabaseID:        u.deps.DatabaseID,
+		TimelineID:        timelineID,
+		WalFilename:       walFilename,
+		StartLSN:          startLSN,
+		EndLSN:            endLSN,
+		Encryption:        u.deps.Encryption,
+		ReceivedAt:        u.deps.Clock.Now(),
+		ClaimedAt:         u.deps.Clock.Now(),
+		LastTransactionAt: lastTransactionAt,
 	}
 
 	claimStartedAt := u.deps.Clock.Now()
@@ -224,10 +235,16 @@ func (u *WalUploader) uploadAndCommit(
 
 	receipt, err := u.deps.FileStore.WriteFile(saveCtx, u.reference(objectName), artifact)
 	if err != nil {
+		isLocalReadFailure := artifact.getReadError() != nil
 		artifact.abort(err)
 		_, _ = artifact.wait()
 		u.discardAttempt(ctx, objectName)
 		u.releaseClaim(ctx, claim.ID)
+
+		if ctx.Err() == nil && !isLocalReadFailure {
+			u.deps.WriteIncidents.RecordWriteFailure(ctx, u.deps.ConfigStorageID,
+				storagewriteincidents.WriteKindWalSegment)
+		}
 
 		return fmt.Errorf("upload wal segment: %w", err)
 	}
@@ -241,33 +258,39 @@ func (u *WalUploader) uploadAndCommit(
 	}
 
 	timings.SegmentWrite = u.deps.Clock.Now().Sub(segmentWriteStartedAt)
-	sidecarWriteStartedAt := u.deps.Clock.Now()
-
-	sidecarReceipt, err := u.uploadSidecar(saveCtx, claim, objectName, salt, iv, compressedSizeBytes)
-	if err != nil {
-		u.discardAttempt(ctx, objectName)
-		u.releaseClaim(ctx, claim.ID)
-
-		return fmt.Errorf("upload wal segment sidecar: %w", err)
-	}
-
-	timings.SidecarWrite = u.deps.Clock.Now().Sub(sidecarWriteStartedAt)
 	commitStartedAt := u.deps.Clock.Now()
 
-	committed, err := u.commitSegment(ctx, commitSegmentSpec{
+	commit, err := u.commitSegment(ctx, commitSegmentSpec{
 		Claim:            claim,
 		ObjectName:       objectName,
 		CompressedSizeMb: float64(compressedSizeBytes) / (1024 * 1024),
 		Salt:             salt,
 		IV:               iv,
-		Receipts:         []storages.WriteReceipt{receipt, sidecarReceipt},
+		Receipts:         []storages.WriteReceipt{receipt},
 	})
 	if err != nil {
+		// The unspent receipt leaves the object to its pending deletion. A commit the stopping streamer
+		// cancelled would otherwise leave a claim no queue ever completes after a history reset.
+		u.releaseClaim(ctx, claim.ID)
+
 		return fmt.Errorf("commit wal segment: %w", err)
 	}
 
-	if !committed {
+	if commit == segmentCommitStale {
+		u.deps.Logger.DebugContext(
+			ctx,
+			"keeping a wal segment queued, its storage selection or history changed mid-upload",
+			slog.Any("wal_filename", claim.WalFilename),
+			slog.Any("wal_segment_id", claim.ID),
+		)
 
+		u.discardAttempt(ctx, objectName)
+		u.releaseClaim(ctx, claim.ID)
+
+		return nil
+	}
+
+	if commit == segmentCommitDropped {
 		u.deps.Logger.DebugContext(
 			ctx,
 			"discarding an uploaded wal segment, its chain or database was deleted mid-upload",
@@ -290,6 +313,7 @@ func (u *WalUploader) uploadAndCommit(
 		slog.Any("timeline_id", claim.TimelineID),
 	)
 
+	u.deps.WriteIncidents.RecordWriteSuccess(ctx, u.deps.ConfigStorageID)
 	u.probeChainGap(ctx, claim)
 
 	timings.Commit = u.deps.Clock.Now().Sub(commitStartedAt)
@@ -395,38 +419,11 @@ func getHighestQueuedEndBelow(
 	return highestEnd
 }
 
-func (u *WalUploader) uploadSidecar(
-	ctx context.Context,
-	claim *catalog.WalSegment,
-	objectName string,
-	salt, iv string,
-	compressedSizeBytes int64,
-) (storages.WriteReceipt, error) {
-	sidecar := catalog.WalSegmentMetadata{
-		WalSegmentID:        claim.ID,
-		DatabaseID:          claim.DatabaseID,
-		TimelineID:          claim.TimelineID,
-		WalFilename:         claim.WalFilename,
-		StartLSN:            claim.StartLSN.String(),
-		EndLSN:              claim.EndLSN.String(),
-		CompressedSizeBytes: compressedSizeBytes,
-		Encryption:          u.deps.Encryption,
-		EncryptionSalt:      salt,
-		EncryptionIV:        iv,
-		ReceivedAt:          claim.ReceivedAt,
-	}
-
-	body, err := json.Marshal(sidecar)
-	if err != nil {
-		return storages.WriteReceipt{}, fmt.Errorf("marshal wal segment sidecar: %w", err)
-	}
-
-	sidecarName := objectName + catalog.MetadataSuffix
-
-	return u.deps.FileStore.WriteFile(ctx, u.reference(sidecarName), bytes.NewReader(body))
-}
-
+// releaseClaim runs even after the streamer is stopped, so the streamer of the next primary storage
+// can claim the segment from the local queue.
 func (u *WalUploader) releaseClaim(ctx context.Context, id uuid.UUID) {
+	ctx = context.WithoutCancel(ctx)
+
 	if err := u.deps.WalSegmentRepo.DeleteClaim(ctx, id); err != nil {
 		u.deps.Logger.ErrorContext(
 			ctx,
@@ -442,10 +439,7 @@ func (u *WalUploader) reference(objectName string) storages.StoredFileReference 
 }
 
 func (u *WalUploader) discardAttempt(ctx context.Context, objectName string) {
-	references := []storages.StoredFileReference{
-		u.reference(objectName),
-		u.reference(objectName + catalog.MetadataSuffix),
-	}
+	references := []storages.StoredFileReference{u.reference(objectName)}
 
 	ctx = context.WithoutCancel(ctx)
 
@@ -473,7 +467,17 @@ type commitSegmentSpec struct {
 	Receipts         []storages.WriteReceipt
 }
 
-func (u *WalUploader) commitSegment(ctx context.Context, spec commitSegmentSpec) (bool, error) {
+// segmentCommit is what became of an uploaded segment. A stale one keeps its local file for the
+// streamer of the current primary storage, a dropped one no longer belongs to any history.
+type segmentCommit int
+
+const (
+	segmentCommitted segmentCommit = iota
+	segmentCommitStale
+	segmentCommitDropped
+)
+
+func (u *WalUploader) commitSegment(ctx context.Context, spec commitSegmentSpec) (segmentCommit, error) {
 	err := u.deps.Transactor.Transaction(ctx, func(ctx context.Context) error {
 		if err := u.deps.Publication.Validate(ctx); err != nil {
 			return err
@@ -483,9 +487,10 @@ func (u *WalUploader) commitSegment(ctx context.Context, spec commitSegmentSpec)
 			return err
 		}
 
-		updated, err := u.deps.WalSegmentRepo.MarkUploaded(ctx, catalog.WalSegmentUpload{
+		committedAt := u.deps.Clock.Now()
+		updated, err := u.deps.WalSegmentRepo.MarkCommitted(ctx, catalog.WalSegmentUpload{
 			SegmentID:        spec.Claim.ID,
-			FileName:         spec.ObjectName,
+			CommittedAt:      committedAt,
 			CompressedSizeMb: spec.CompressedSizeMb,
 			EncryptionSalt:   nilIfEmpty(spec.Salt),
 			EncryptionIV:     nilIfEmpty(spec.IV),
@@ -498,18 +503,35 @@ func (u *WalUploader) commitSegment(ctx context.Context, spec commitSegmentSpec)
 			return errSegmentClaimLost
 		}
 
+		if err := u.deps.Copies.WalSegments.Insert(ctx, &catalog.WalSegmentCopy{
+			WalSegmentID: spec.Claim.ID, StorageID: u.deps.StorageID, ConfigStorageID: u.deps.ConfigStorageID,
+			FileName: spec.ObjectName, Status: catalog.CopyStatusStored, NextAttemptAt: committedAt,
+			StoredAt: &committedAt, CreatedAt: committedAt,
+		}); err != nil {
+			return err
+		}
+
+		if err := u.deps.Copies.WalSegments.PlanInListedStorages(ctx, spec.Claim.ID, committedAt); err != nil {
+			return err
+		}
+
 		return u.deps.FileStore.ConfirmFileWrites(ctx, spec.Receipts)
 	})
-	if errors.Is(err, config.ErrStaleStoragePublication) || errors.Is(err, errSegmentClaimLost) ||
-		errors.Is(err, databases.ErrDatabaseNotFound) {
-		return false, nil
+	if errors.Is(err, config.ErrStaleStoragePublication) {
+		return segmentCommitStale, nil
+	}
+
+	if errors.Is(err, errSegmentClaimLost) || errors.Is(err, databases.ErrDatabaseNotFound) {
+		return segmentCommitDropped, nil
 	}
 
 	if err != nil {
-		return false, err
+		return segmentCommitDropped, err
 	}
 
-	return true, nil
+	u.deps.Copies.DeliveryWake.Wake()
+
+	return segmentCommitted, nil
 }
 
 func (u *WalUploader) removeLocal(ctx context.Context, localPath, walFilename string) {
@@ -565,12 +587,19 @@ func walSegmentObjectName(
 
 type walSegmentArtifactReader struct {
 	reader     *countingReader
+	source     *io_utils.FailureTrackingReader
 	pipeReader *io.PipeReader
 	done       chan error
 }
 
 func (r *walSegmentArtifactReader) Read(p []byte) (int, error) {
 	return r.reader.Read(p)
+}
+
+// getReadError is the error the local segment's compression or encryption failed with, which says
+// nothing about the storage.
+func (r *walSegmentArtifactReader) getReadError() error {
+	return r.source.GetFirstReadError()
 }
 
 func (r *walSegmentArtifactReader) abort(err error) {
@@ -630,8 +659,10 @@ func buildWalSegmentArtifactReader(
 		iv = base64.StdEncoding.EncodeToString(header.Nonce)
 	}
 
+	source := io_utils.NewFailureTrackingReader(pipeReader)
 	artifact := &walSegmentArtifactReader{
-		reader:     &countingReader{reader: pipeReader},
+		reader:     &countingReader{reader: source},
+		source:     source,
 		pipeReader: pipeReader,
 		done:       make(chan error, 1),
 	}

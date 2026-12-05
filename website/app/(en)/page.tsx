@@ -5,6 +5,37 @@ import { getLanguageAlternates, getLocalizedHref } from "@/app/i18n";
 import HeroStatsComponent from "@/app/components/HeroStatsComponent";
 import InstallationComponent from "@/app/components/InstallationComponent";
 import LiteYouTubeEmbed from "@/app/components/LiteYouTubeEmbed";
+import BackupRecoveryComponent, {
+  type BackupRecoveryLabels,
+} from "@/app/components/BackupRecoveryComponent";
+
+const BACKUP_RECOVERY_LABELS: BackupRecoveryLabels = {
+  cloudTitle: "Cloud #{number}",
+  providerExample: "for example, {provider}",
+  steps: {
+    backupCopy: "Backups go to both clouds",
+    outage: "Outage: a cloud goes down",
+    namedOutage: "Outage: cloud #{number} is down",
+    newServer: "New server in the other cloud",
+    namedNewServer: "New server in cloud #{number}",
+    databasusRestore: "Databasus is restored from a backup",
+    databaseRestore: "Databasus restores the database",
+  },
+  regions: { america: "America", europe: "Europe" },
+  stage: {
+    backupsIn: "Backups in {storage}",
+    databasusServer: "Databasus server (VM)",
+    databaseServer: "Database server",
+    yourDatabase: "your database",
+    lost: "lost",
+    newServer: "new server",
+    databasusIsBack: "Databasus is back",
+    newDatabase: "new database",
+    databaseIsBack: "all data is back",
+    unavailable: "unavailable",
+    backOnline: "back online",
+  },
+};
 
 export const metadata: Metadata = {
   title: "PostgreSQL backup | Databasus",
@@ -87,9 +118,9 @@ export default function Index() {
               "Database health monitoring",
               "Self-hosted via Docker",
               "Open source and free",
-              "Support for PostgreSQL 12-18",
+              "Support for PostgreSQL 12-19",
               "Backup compression and AES-256-GCM encryption",
-              "Support for PostgreSQL, MySQL, MariaDB and MongoDB",
+              "Support for PostgreSQL, MySQL, MariaDB, MongoDB and SQLite",
               "Retention policies: time period, count, GFS and size limits",
               "Point-in-Time Recovery (PITR) with WAL archiving",
               "Restore verification: automated restore testing in real database Docker containers",
@@ -179,7 +210,7 @@ export default function Index() {
                 name: "How does Databasus ensure security?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus enforces security on three levels: (1) Sensitive data encryption — all passwords, tokens and credentials are encrypted with AES-256-GCM and stored separately from the database; (2) Backup encryption — each backup file is encrypted with a unique key derived from a master key, backup ID and random salt, making backups useless without your encryption key even if someone gains storage access; (3) Read-only database access — Databasus only requires SELECT permissions and performs comprehensive checks to ensure no write privileges exist, preventing data corruption even if the tool is compromised. Sign-in itself can require a second factor: with it on, a correct password is followed by a six-digit code emailed to the account, while sign-in through Google or GitHub keeps relying on the provider's own checks. Before each release, automated checks scan code, dependencies, secrets and container images. Tests verify full backup-and-restore cycles against real PostgreSQL, MySQL, MariaDB and MongoDB containers. Required checks must pass before publication. Regular Codex Security audits from OpenAI complement these checks and are separate from the release pipeline. All operations run in containers you control on servers you own, and because it's open source, your security team can audit every line of code before deployment.",
+                  text: "Databasus enforces security on three levels: (1) Sensitive data encryption — all passwords, tokens and credentials are encrypted with AES-256-GCM and stored separately from the database; (2) Backup encryption — each backup file is encrypted with a unique key derived from a master key, backup ID and random salt, making backups useless without your encryption key even if someone gains storage access; (3) Read-only database access — Databasus only requires SELECT permissions and performs comprehensive checks to ensure no write privileges exist, preventing data corruption even if the tool is compromised. Sign-in can require two-factor authentication: a code sent by email or a code from an authenticator app (TOTP). Before each release, automated checks scan code, dependencies, secrets and container images. Tests verify full backup-and-restore cycles against real PostgreSQL, MySQL, MariaDB and MongoDB containers. Required checks must pass before publication. Databasus is also regularly audited by penetration testers and AI security tools, separately from the release pipeline. All operations run in containers you control on servers you own, and because it's open source, your security team can audit every line of code before deployment.",
                 },
               },
               {
@@ -203,15 +234,15 @@ export default function Index() {
                 name: "Which databases are supported by Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus supports PostgreSQL, MySQL, MariaDB and MongoDB. However, Databasus was originally created specifically for PostgreSQL and maintains its primary focus on it — providing 100% excellent support and maximum efficiency for PostgreSQL backups. While MySQL, MariaDB and MongoDB are supported, PostgreSQL remains the core priority with the most optimized features and ongoing development. For example, Databasus provide native support of physical and WAL backups for PostgreSQL disaster recovery. So Databasus is actually PostgreSQL backup tools, other DBs are just extensions.",
+                  text: "Databasus supports PostgreSQL, MySQL, MariaDB, MongoDB and SQLite. However, Databasus was originally created specifically for PostgreSQL and maintains its primary focus on it — providing 100% excellent support and maximum efficiency for PostgreSQL backups. While MySQL, MariaDB, MongoDB and SQLite are supported, PostgreSQL remains the core priority with the most optimized features and ongoing development. For example, Databasus provide native support of physical and WAL backups for PostgreSQL disaster recovery. So Databasus is actually PostgreSQL backup tools, other DBs are just extensions.",
                 },
               },
               {
                 "@type": "Question",
-                name: "What is Databasus adoption level?",
+                name: "What is the adoption level of Databasus?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus is the most widely adopted open-source PostgreSQL backup tool today. At the moment of 17 June 2026, it has been pulled over 1,800,000 times on Docker by DBAs, DevOps engineers, developers and teams worldwide. With 8,500+ GitHub stars, it surpasses pgBackRest (~4,200 stars, available since 2014) and WAL-G (~4,100 stars, available since 2017). Databasus launched in 2025 and outpaced both within its first year. This adoption level reflects strong community trust and preference among database professionals.",
+                  text: "Databasus has over 2.6 million Docker pulls and 9.2k GitHub stars. For comparison, pgBackRest has around 4.5k stars, WAL-G around 4.3k and Barman about 3.3k, which makes Databasus the most popular database backup tool on GitHub.",
                 },
               },
               {
@@ -219,7 +250,7 @@ export default function Index() {
                 name: "What backup types does Databasus support?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Databasus supports physical, full, incremental, WAL and logical backups. Physical backups are a file-level copy of the entire database cluster — faster to back up and restore for large datasets than logical dumps, and built on PostgreSQL 17's native backup mechanism, so we rely on PostgreSQL's own battle-tested tooling instead of re-inventing it. Full backups are a complete, self-contained copy of the cluster, the base every backup chain starts from. Incremental backups store only what changed since the previous backup, so backups stay small and fast. WAL streaming continuously captures the database write stream, enabling Point-in-time recovery (PITR) for disaster recovery and near-zero data loss. Logical backups are a native dump of the database in its engine-specific binary format, compressed and streamed directly to storage with no intermediate files. All of these backups can run over an SSH tunnel if you have a requirement for non-public connections, so the database never has to be exposed publicly. SSH tunneling is built in.",
+                  text: "Databasus supports physical, full, incremental, WAL and logical backups. Physical backups are a file-level copy of the entire database cluster — faster to back up and restore for large datasets than logical dumps, and built on PostgreSQL 17's native backup mechanism, so we rely on PostgreSQL's own battle-tested tooling instead of re-inventing it. Full backups are a complete, self-contained copy of the cluster, the base every backup chain starts from. Incremental backups store only what changed since the previous backup, so backups stay small and fast. WAL streaming continuously captures the database write stream, enabling Point-in-time recovery (PITR) for disaster recovery and near-zero data loss. High availability (HA): supports timeline changes after primary switches in Patroni and CloudNativePG (CNPG) clusters without gaps: WAL and incremental chains continue on the new timeline. Logical backups are a native dump of the database in its engine-specific binary format, compressed and streamed directly to storage with no intermediate files. All of these backups can run over an SSH tunnel if you have a requirement for non-public connections, so the database never has to be exposed publicly. SSH tunneling is built in.",
                 },
               },
               {
@@ -236,6 +267,14 @@ export default function Index() {
                 acceptedAnswer: {
                   "@type": "Answer",
                   text: "AI helps us develop Databasus within a defined engineering process. People set the direction and make the final decision. A human reads every line before a change is merged. Independent agents review correctness, architecture, tests and documentation in separate, read-only sessions. Strict linting and tests with real databases support their reviews. Required CI checks must pass before release.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "How is Databasus itself backed up?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Databasus backs itself up out of the box. It saves a copy of its internal database (accounts, settings, the encrypted credentials of your databases, storages and notifiers, schedules and the backup catalog) to the same storages as your database backups. A fresh installation is protected without any setup, so you don't have to think about how to back up Databasus separately. The copy is encrypted with the master key, so it is safe to keep next to your other backups. Save the master key separately: Databasus asks you to download it on the first visit. If the Databasus server is lost, you start a new one, and Databasus restores itself from its backup with your master key.",
                 },
               },
             ],
@@ -336,29 +375,6 @@ export default function Index() {
                 loading="eager"
                 fetchPriority="high"
               />
-            </div>
-          </div>
-
-          <div className="mt-10 md:mt-15 mb-12 md:mb-20 flex justify-center px-4 md:px-0">
-            <div className="flex flex-col md:flex-row items-center">
-              <img
-                className="h-[45px] md:h-[55px]"
-                src="/images/index/ais.svg"
-                alt="Support by Anthropic and OpenAI OSS"
-              />
-
-              <div className="flex justify-center text-base md:text-xl mt-4 md:mt-0 md:ml-10">
-                <div className="max-w-[370px] text-gray-400 text-center md:text-left">
-                  Supported by both Anthropic and OpenAI open source programs.{" "}
-                  <a
-                    href="/faq#oss-programs"
-                    target="_blank"
-                    className="text-blue-500 hover:text-blue-600 font-medium"
-                  >
-                    Learn&nbsp;more&nbsp;→
-                  </a>
-                </div>
-              </div>
             </div>
           </div>
         </div>
@@ -764,7 +780,7 @@ export default function Index() {
       </section>
 
       {/* VIDEO SECTION */}
-      <section className="pb-12 md:pb-20 px-4 md:px-6 lg:px-0" id="how-to-use">
+      <section className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0" id="how-to-use">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-16">
             {/* Left side: Info */}
@@ -820,10 +836,8 @@ export default function Index() {
         </div>
       </section>
 
-      <div className="border-b border-[#ffffff20] max-w-[calc(100%-2rem)] md:max-w-[calc(100%-3rem)] lg:max-w-[1000px] 2xl:max-w-[1200px] mx-auto" />
-
       {/* Databases section */}
-      <section className="pt-12 md:pt-20 px-4 md:px-6 lg:px-0">
+      <section className="px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -835,16 +849,17 @@ export default function Index() {
             </h2>
 
             <p className="text-sm sm:text-base md:text-lg text-gray-200 max-w-[550px] mx-auto">
-              Databasus supports PostgreSQL, MySQL, MariaDB and MongoDB. You can
-              backup and restore all of them with the same tool. Primary focus
-              is on PostgreSQL, but MySQL, MariaDB and MongoDB are supported too
+              Databasus supports PostgreSQL, MySQL, MariaDB, MongoDB and SQLite.
+              You can back up all of them with the same tool. Primary focus is
+              on PostgreSQL, but MySQL, MariaDB, MongoDB and SQLite are
+              supported too
             </p>
           </div>
 
           {/* Databases list */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-[#ffffff20] rounded-xl">
             {/* PostgreSQL */}
-            <div className="border-b md:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -862,12 +877,23 @@ export default function Index() {
 
               <p className="text-gray-400 text-sm md:text-base text-center mb-4">
                 PostgreSQL is the primary database supported by Databasus. All
-                versions from 12 to 18 are supported
+                versions from 12 to 19 are supported
+              </p>
+
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                Managed PostgreSQL works too, including{" "}
+                <a href={getLocalizedHref("en", "faq/neon")} className="text-blue-500 hover:text-blue-600">
+                  Neon
+                </a>{" "}
+                and{" "}
+                <a href={getLocalizedHref("en", "faq/supabase")} className="text-blue-500 hover:text-blue-600">
+                  Supabase
+                </a>
               </p>
             </div>
 
             {/* MySQL */}
-            <div className="border-b lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -899,7 +925,7 @@ export default function Index() {
             </div>
 
             {/* MariaDB */}
-            <div className="border-b md:border-r lg:border-r lg:border-b-0 border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b md:border-r lg:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -931,7 +957,7 @@ export default function Index() {
             </div>
 
             {/* MongoDB */}
-            <div className="p-5 md:py-6 md:px-5 flex flex-col">
+            <div className="border-b border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
               <div className="flex items-center justify-center mb-4 md:mb-6">
                 <div className="text-5xl md:text-6xl">
                   <img
@@ -962,12 +988,45 @@ export default function Index() {
                 </a>
               </div>
             </div>
+
+            {/* SQLite */}
+            <div className="md:border-r border-[#ffffff20] p-5 md:py-6 md:px-5 flex flex-col">
+              <div className="flex items-center justify-center mb-4 md:mb-6">
+                <div className="text-5xl md:text-6xl">
+                  <img
+                    src="/images/index/database-sqlite.svg"
+                    alt="SQLite"
+                    className="w-[75px] h-[75px]"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+
+              <h3 className="text-lg md:text-xl 2xl:text-2xl font-bold mb-3 md:mb-4 text-center">
+                SQLite
+              </h3>
+
+              <p className="text-gray-400 text-sm md:text-base text-center mb-4">
+                SQLite is the most widely deployed database in the world. Back
+                up the databases of your apps right on their server, with
+                nothing to install there
+              </p>
+
+              <div className="text-center mt-auto">
+                <a
+                  href="/sqlite-backup"
+                  className="text-blue-500 hover:text-blue-600 font-medium text-sm md:text-base"
+                >
+                  Read more →
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* PROCESS SECTION */}
-      <section className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section className="py-16 md:py-48 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-10 md:mb-16">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1075,6 +1134,9 @@ export default function Index() {
                     You can keep files with backups locally, in S3, in Azure Blob Storage, NAS, FTP and other services
                   </p>
                   <p>
+                    Backups can go to several storages at once, so the 3-2-1-1-0 rule is supported: three copies on two different media, one off-site, one immutable and zero errors confirmed by restore verification
+                  </p>
+                  <p>
                     Please keep in mind that you need to have enough space on
                     the storage
                   </p>
@@ -1151,6 +1213,37 @@ export default function Index() {
         </div>
       </section>
 
+      {/* RECOVERY SECTION */}
+      <section id="recovery" className="pb-16 md:pb-48 px-4 md:px-6 lg:px-0">
+        <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
+          <div className="text-center">
+            <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
+              <span className="text-sm font-medium">Disaster recovery</span>
+            </div>
+
+            <h2 className="text-3xl md:text-4xl lg:text-[40px] font-bold mb-4 md:mb-6 text-balance">
+              Your backups are recoverable even if the server or the entire cloud is destroyed
+            </h2>
+
+            <p className="text-sm sm:text-lg text-gray-200 max-w-[720px] mx-auto">
+              Databasus backs up not only your databases,{" "}
+              <a
+                href={`${getLocalizedHref("en", "faq")}#backup-databasus`}
+                className="text-blue-400 hover:text-blue-600"
+              >
+                but also itself
+              </a>
+              .{" "}
+              One storage outside the server is enough to survive the loss of the server with Databasus. If you also keep copies in other clouds and regions, you survive the loss of an entire cloud
+            </p>
+          </div>
+
+          <div className="mt-8 md:mt-12">
+            <BackupRecoveryComponent labels={BACKUP_RECOVERY_LABELS} />
+          </div>
+        </div>
+      </section>
+
       {/* INSTALLATION SECTION */}
       <section id="installation" className="px-4 md:px-6 lg:px-0">
         <div className="max-w-[1000px] 2xl:max-w-[1200px] mx-auto border border-[#ffffff20] rounded-xl py-10 md:py-20 px-4 md:px-6">
@@ -1178,7 +1271,7 @@ export default function Index() {
       </section>
 
       {/* FAQ SECTION */}
-      <section id="faq" className="py-12 md:py-20 px-4 md:px-6 lg:px-0">
+      <section id="faq" className="pt-16 md:pt-48 pb-12 md:pb-20 px-4 md:px-6 lg:px-0">
         <div className="mx-auto w-full max-w-[1000px] 2xl:max-w-[1200px]">
           <div className="text-center mb-8 md:mb-12">
             <div className="inline-flex items-center justify-center px-3 md:px-4 py-1 md:py-1.5 rounded-lg border border-[#ffffff20] mb-4 md:mb-6">
@@ -1233,17 +1326,13 @@ export default function Index() {
                   tool is compromised.
                   <br />
                   <br />
-                  Sign-in itself can require a second factor: with it on, a
-                  correct password is followed by a six-digit code emailed to
-                  the account, while sign-in through Google or GitHub keeps
-                  relying on the provider&apos;s own checks.
+                  Sign-in can require two-factor authentication: a code sent by email or a code from an authenticator app (TOTP).
                   <br />
                   <br />
                   Before each release, automated checks scan code, dependencies, secrets and
                   container images. Tests verify full backup-and-restore cycles against real
                   PostgreSQL, MySQL, MariaDB and MongoDB containers. Required checks must pass
-                  before publication. Regular Codex Security audits from OpenAI complement
-                  these checks and are separate from the release pipeline.
+                  before publication. Databasus is also regularly audited by penetration testers and AI security tools, separately from the release pipeline.
                   <br />
                   <br />
                   See{" "}
@@ -1272,32 +1361,53 @@ export default function Index() {
             />
             <FaqItem
               number="5"
-              question="How do I set up and run my first backup job in Databasus?"
+              question="How is Databasus itself backed up?"
               answer={
                 <>
-                  To start your very first Databasus backup, simply log in to
-                  the dashboard, click on New Backup, select an interval —
-                  hourly, daily, weekly, monthly or cron. Then specify the exact
-                  run time (e.g., 02:30 for off-peak hours).
+                  Databasus backs itself up out of the box. It saves a copy of its internal database (accounts, settings, the encrypted credentials of your databases, storages and notifiers, schedules and the backup catalog) to the same storages as your database backups. A fresh installation is protected without any setup, so you don&apos;t have to think about how to back up Databasus separately.
                   <br />
                   <br />
-                  Then input your PostgreSQL host, port number, database name,
-                  credentials and SSL preference. Choose where the archive
-                  should be sent (local path, S3 bucket, Azure Blob Storage,
-                  FTP, etc.). <br />
-                  <br />
-                  If you need, add notification channels such as email, Slack,
-                  Telegram or a webhook and click Save. Databasus instantly
-                  validates the info, starts the schedule, runs the initial job
-                  and sends live status. So you may restore with one touch when
-                  the backup is complete.
+                  The copy is encrypted with the master key, so it is safe to keep next to your other backups. Save the master key separately: Databasus asks you to download it on the first visit. If the Databasus server is lost, you start a new one, and Databasus restores itself from its backup with your master key.{" "}
+                  See{" "}
+                  <a
+                    href={`${getLocalizedHref("en", "faq")}#backup-databasus`}
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    how to back up and recover Databasus
+                  </a>
+                  .
                 </>
               }
             />
             <FaqItem
               number="6"
-              question="What is Databasus adoption level?"
-              answer="Databasus is the most widely adopted open-source PostgreSQL backup tool today. At the moment of 17 June 2026, it has been pulled over 1,800,000 times on Docker by DBAs, DevOps engineers, developers and teams worldwide. With 8,500+ GitHub stars, it surpasses pgBackRest (~4,200 stars, available since 2014) and WAL-G (~4,100 stars, available since 2017). Databasus launched in 2025 and outpaced both within its first year. This adoption level reflects strong community trust and preference among database professionals."
+              question="What is the adoption level of Databasus?"
+              answer={
+                <>
+                  Databasus has over 2.6 million Docker pulls and 9.2k GitHub stars. For comparison, pgBackRest has around 4.5k stars, WAL-G around 4.3k and Barman about 3.3k, which makes Databasus the most popular database backup tool on GitHub.
+                  <br />
+                  <br />
+                  It has been accepted into the open-source programs of
+                  Anthropic and OpenAI as an important, critical project. Today
+                  Databasus is used by enterprises, teams and DevOps engineers,
+                  backed by a large and active community.
+                  <br />
+                  <br />
+                  Databasus has been developed and used since 2023, and open
+                  source in widespread use since early 2025. It has been in real
+                  production use for a while, so it is battle-tested across many
+                  edge cases. Crucially, Databasus does not invent custom ways
+                  to back up your data — it relies on PostgreSQL&apos;s native,
+                  tested implementation instead of building its own workarounds
+                  for edge cases.
+                  <br />
+                  <br />
+                  Our goal is to become the standard backup tool for PostgreSQL
+                  from version 17 and above. Databasus is the first backup tool
+                  built on PostgreSQL&apos;s native, efficient and now standard
+                  backup protocol instead of writing its own implementations.
+                </>
+              }
             />
             <FaqItem
               number="7"
@@ -1417,15 +1527,15 @@ export default function Index() {
               question="Which databases does Databasus support?"
               answer={
                 <>
-                  Databasus supports PostgreSQL, MySQL, MariaDB and MongoDB.
-                  However, Databasus was originally created specifically for
+                  Databasus supports PostgreSQL, MySQL, MariaDB, MongoDB and
+                  SQLite. However, Databasus was originally created specifically for
                   PostgreSQL and maintains its primary focus on it — providing
                   100% excellent support and maximum efficiency for PostgreSQL
                   backups.
                   <br />
                   <br />
-                  While MySQL, MariaDB and MongoDB are supported, PostgreSQL
-                  remains the core priority with the most optimized features and
+                  While MySQL, MariaDB, MongoDB and SQLite are supported,
+                  PostgreSQL remains the core priority with the most optimized features and
                   ongoing development.
                   <br />
                   <br />
@@ -1466,6 +1576,12 @@ export default function Index() {
                       database write stream, enabling Point-in-time recovery
                       (PITR). Designed for disaster recovery and near-zero data
                       loss
+                    </li>
+                    <li>
+                      <strong>High availability (HA)</strong>: supports timeline
+                      changes after primary switches in Patroni and
+                      CloudNativePG (CNPG) clusters without gaps: WAL and
+                      incremental chains continue on the new timeline
                     </li>
                     <li>
                       <strong>Logical</strong> — native dump of the database in
@@ -1519,14 +1635,23 @@ export default function Index() {
               answer={
                 <>
                   You can join our large community of developers, DBAs and
-                  DevOps engineers at{" "}
+                  DevOps engineers in our chats on{" "}
                   <a
                     href="https://t.me/databasus_community"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-400 hover:text-blue-600"
                   >
-                    t.me/databasus_community
+                    Telegram
+                  </a>{" "}
+                  and{" "}
+                  <a
+                    href="/discord"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-400 hover:text-blue-600"
+                  >
+                    Discord
                   </a>
                   . The community is a great place to ask questions, share
                   experiences, get help with configuration and stay updated with
@@ -1536,39 +1661,6 @@ export default function Index() {
             />
             <FaqItem
               number="14"
-              question="What is the adoption level of Databasus?"
-              answer={
-                <>
-                  Databasus has over 1.8 million Docker pulls and 8.5k GitHub
-                  stars. For comparison, pgBackRest and WAL-G sit at around 4.2k
-                  stars each and Barman at about 3.1k, which makes Databasus the
-                  most popular database backup tool on GitHub.
-                  <br />
-                  <br />
-                  It has been accepted into the open-source programs of
-                  Anthropic and OpenAI as an important, critical project. Today
-                  Databasus is used by enterprises, teams and DevOps engineers,
-                  backed by a large and active community.
-                  <br />
-                  <br />
-                  Databasus has been developed and used since 2023, and open
-                  source in widespread use since early 2025. It has been in real
-                  production use for a while, so it is battle-tested across many
-                  edge cases. Crucially, Databasus does not invent custom ways
-                  to back up your data — it relies on PostgreSQL&apos;s native,
-                  tested implementation instead of building its own workarounds
-                  for edge cases.
-                  <br />
-                  <br />
-                  Our goal is to become the standard backup tool for PostgreSQL
-                  from version 17 and above. Databasus is the first backup tool
-                  built on PostgreSQL&apos;s native, efficient and now standard
-                  backup protocol instead of writing its own implementations.
-                </>
-              }
-            />
-            <FaqItem
-              number="15"
               question="I forgot my admin email or password"
               answer={
                 <>

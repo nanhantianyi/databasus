@@ -13,6 +13,7 @@ import (
 
 	"github.com/google/uuid"
 
+	pgphysical "databasus-backend/internal/engines/postgresql/physical"
 	"databasus-backend/internal/engines/postgresql/physical/walmath"
 	pgshared "databasus-backend/internal/engines/postgresql/shared"
 	"databasus-backend/internal/lib/background"
@@ -21,6 +22,7 @@ import (
 	"databasus-backend/internal/lib/database"
 	"databasus-backend/internal/modules/backups/internal/config"
 	"databasus-backend/internal/modules/backups/internal/physical/catalog"
+	"databasus-backend/internal/modules/backups/internal/storagewriteincidents"
 	"databasus-backend/internal/modules/databases"
 	"databasus-backend/internal/modules/storages"
 )
@@ -110,16 +112,18 @@ func (e *rapidFailureEscalator) reset() {
 }
 
 type WalStreamSpec struct {
-	ClaimID      uuid.UUID
-	Publication  config.PublicationFence
-	Clock        clock.Source
-	Transactor   *database.Transactor
-	ClientTools  pgshared.ClientTools
-	DatabaseID   uuid.UUID
-	SourceDB     databases.PostgresqlPhysicalConnectionSettings
-	StorageID    uuid.UUID
-	FileStore    storages.Module
-	BackupStatus BackupStatusRecorder
+	ClaimID     uuid.UUID
+	Publication config.PublicationFence
+	Clock       clock.Source
+	Transactor  *database.Transactor
+	ClientTools pgshared.ClientTools
+	DatabaseID  uuid.UUID
+	SourceDB    databases.PostgresqlPhysicalConnectionSettings
+	StorageID   uuid.UUID
+	// ConfigStorageID is the selection of StorageID in the config's list.
+	ConfigStorageID uuid.UUID
+	FileStore       storages.Module
+	BackupStatus    BackupStatusRecorder
 
 	Databases StreamedDatabases
 
@@ -127,6 +131,7 @@ type WalStreamSpec struct {
 	MasterKey      *crypto.MasterKey
 	WalSegmentRepo *catalog.WalSegmentRepository
 	HistoryRepo    *catalog.WalHistoryRepository
+	Copies         *catalog.Copies
 
 	WalStreamSampleRepo *catalog.WalStreamSampleRepository
 
@@ -142,6 +147,9 @@ type WalStreamSpec struct {
 	ArchiveStalenessThreshold time.Duration
 
 	OnGapDetected func(gapStart, gapEnd walmath.LSN)
+
+	// WriteIncidents counts the WAL and history uploads the storage refuses and accepts.
+	WriteIncidents *storagewriteincidents.Service
 
 	OnSlotRebuilt func(ctx context.Context, reason string) error
 
@@ -182,7 +190,13 @@ type Streamer struct {
 	lowestQueuedSegmentMutex sync.Mutex
 	lowestQueuedSegment      *walPosition
 
-	latestProbe atomic.Pointer[timedSlotProbe]
+	// pendingForkRealignment is set and read only by the receiver supervision loop.
+	pendingForkRealignment *pgphysical.WalReceiverFork
+
+	latestProbe             atomic.Pointer[timedSlotProbe]
+	sourceIdentityMu        sync.Mutex
+	sourceIdentityErr       error
+	cancelForSourceIdentity context.CancelFunc
 }
 
 func NewStreamer(spec WalStreamSpec) *Streamer {
@@ -198,15 +212,20 @@ func NewStreamer(spec WalStreamSpec) *Streamer {
 		Clock:       spec.Clock, Transactor: spec.Transactor,
 		DatabaseID:          spec.DatabaseID,
 		StorageID:           spec.StorageID,
+		ConfigStorageID:     spec.ConfigStorageID,
 		FileStore:           spec.FileStore,
 		BackupStatus:        spec.BackupStatus,
 		Encryption:          spec.Encryption,
 		MasterKey:           spec.MasterKey,
 		WalSegmentRepo:      spec.WalSegmentRepo,
+		Copies:              spec.Copies,
 		WalSegmentSizeBytes: walSegmentSizeBytes(spec.SourceDB),
+		ClientTools:         spec.ClientTools,
+		Version:             spec.SourceDB.Version,
 		Logger:              scopedLogger,
 		WatchDir:            watchDir,
 		OnGapDetected:       spec.OnGapDetected,
+		WriteIncidents:      spec.WriteIncidents,
 	})
 
 	supervisor := &Streamer{
@@ -229,6 +248,9 @@ func NewStreamer(spec WalStreamSpec) *Streamer {
 
 func (s *Streamer) Run(ctx context.Context) error {
 	logger := s.logger
+	runCtx, cancelRun := context.WithCancel(ctx)
+	s.cancelForSourceIdentity = cancelRun
+	defer cancelRun()
 
 	if err := os.MkdirAll(filepath.Join(s.watchDir, "archive_status"), 0o700); err != nil {
 		return fmt.Errorf("create wal watch dir: %w", err)
@@ -251,9 +273,6 @@ func (s *Streamer) Run(ctx context.Context) error {
 	s.removePartials(ctx, logger)
 	s.recoverLocalSegmentsOnStartup(ctx, logger)
 
-	runCtx, cancelRun := context.WithCancel(ctx)
-	defer cancelRun()
-
 	runs := background.New(background.Deps{Logger: logger})
 
 	for _, loop := range []func(context.Context, *slog.Logger){
@@ -270,6 +289,11 @@ func (s *Streamer) Run(ctx context.Context) error {
 
 	cancelRun()
 	_ = runs.Wait(context.WithoutCancel(ctx))
+	s.sourceIdentityMu.Lock()
+	if s.sourceIdentityErr != nil {
+		fatalErr = s.sourceIdentityErr
+	}
+	s.sourceIdentityMu.Unlock()
 
 	if errors.Is(fatalErr, errStreamedDatabaseDeleted) {
 		logger.InfoContext(ctx, "wal streamer stopped because the database is deleted")
@@ -315,6 +339,7 @@ func (s *Streamer) runReceivewalSupervision(ctx context.Context, logger *slog.Lo
 		s.clearRestartRequest()
 		s.removePartials(ctx, logger)
 		s.realignResumePath(ctx, logger)
+		s.applyPendingForkRealignment(ctx, logger)
 
 		isBackpressureStop := s.isBackpressureStopPending.Swap(false)
 
@@ -338,7 +363,7 @@ func (s *Streamer) runReceivewalSupervision(ctx context.Context, logger *slog.Lo
 			return nil
 
 		case receiverRetryable:
-		case receiverFatal:
+		case receiverFatal, receiverIdentityMismatch:
 			return receiverRun.FatalErr
 
 		case receiverInternalRestart:
@@ -347,6 +372,16 @@ func (s *Streamer) runReceivewalSupervision(ctx context.Context, logger *slog.Lo
 
 			failureEscalator.reset()
 			mismatchEscalator.reset()
+
+			continue
+
+		case receiverForkRealignment:
+			s.pendingForkRealignment = receiverRun.Fork
+			mismatchEscalator.reset()
+
+			if !sleepCtx(ctx, receivewalRespawnBackoff) {
+				return nil
+			}
 
 			continue
 

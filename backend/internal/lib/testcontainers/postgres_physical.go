@@ -33,13 +33,18 @@ const physicalDataDirTmpfsOptions = "rw,size=2g"
 
 type physicalPostgresOptions struct {
 	shouldSummarizeWal            bool
+	shouldSummarizeStandbyWal     bool
 	shouldEnableFullPageWrites    bool
 	shouldCreateTablespace        bool
 	shouldOmitReplicationHbaEntry bool
 	shouldSpreadCheckpoints       bool
+	shouldDisableAutovacuum       bool
 	maxConnections                int
+	maxWorkerProcesses            int
+	maxPreparedTransactions       int
 	maxWalSenders                 int
 	walKeepSizeMB                 int
+	serverCertificate             *ServerCertificate
 }
 
 // PhysicalPostgresOption tunes a physical source container away from its replication-ready default.
@@ -49,6 +54,13 @@ type PhysicalPostgresOption func(*physicalPostgresOptions)
 // the SUMMARIZER_OFF fallback deterministically.
 func WithoutSummarizer() PhysicalPostgresOption {
 	return func(o *physicalPostgresOptions) { o.shouldSummarizeWal = false }
+}
+
+// WithoutStandbySummarizer keeps summarize_wal on for the primary and turns it off for the standby
+// of a replication pair, the way a node set up without WAL summaries is promoted. It is written to
+// the standby's postgresql.auto.conf, so ALTER SYSTEM can turn it on later.
+func WithoutStandbySummarizer() PhysicalPostgresOption {
+	return func(o *physicalPostgresOptions) { o.shouldSummarizeStandbyWal = false }
 }
 
 // WithTablespace pre-creates a custom tablespace at first boot so the pre-flight rejects the cluster
@@ -75,6 +87,16 @@ func WithMaxConnections(connections int) PhysicalPostgresOption {
 	return func(o *physicalPostgresOptions) { o.maxConnections = connections }
 }
 
+// WithMaxWorkerProcesses raises max_worker_processes above the image default, which WAL replay
+// also requires of the restored cluster.
+func WithMaxWorkerProcesses(processes int) PhysicalPostgresOption {
+	return func(options *physicalPostgresOptions) { options.maxWorkerProcesses = processes }
+}
+
+func WithMaxPreparedTransactions(transactions int) PhysicalPostgresOption {
+	return func(options *physicalPostgresOptions) { options.maxPreparedTransactions = transactions }
+}
+
 // WithMaxWalSenders caps the cluster's WAL sender slots so a test can hold all of them and observe
 // what a further replication connection, or a probe that must not need one, does at the limit.
 func WithMaxWalSenders(walSenders int) PhysicalPostgresOption {
@@ -87,6 +109,18 @@ func WithMaxWalSenders(walSenders int) PhysicalPostgresOption {
 // the pacing does not depend on the image's default.
 func WithCheckpointsSpreadOverAnHour() PhysicalPostgresOption {
 	return func(o *physicalPostgresOptions) { o.shouldSpreadCheckpoints = true }
+}
+
+// WithServerCertificate turns TLS on with a certificate from a test authority, for tests that verify
+// the server as libpq's verify-full does.
+func WithServerCertificate(certificate ServerCertificate) PhysicalPostgresOption {
+	return func(o *physicalPostgresOptions) { o.serverCertificate = &certificate }
+}
+
+// WithoutAutovacuum keeps autovacuum's transactions out of the WAL, so a test can rely on a segment
+// holding only the transactions it ran itself.
+func WithoutAutovacuum() PhysicalPostgresOption {
+	return func(o *physicalPostgresOptions) { o.shouldDisableAutovacuum = true }
 }
 
 // allowReplicationInitScript appends the pg_hba replication rule at first boot. "host all all" does
@@ -102,18 +136,47 @@ func allowReplicationInitScript() testcontainers.ContainerFile {
 	}
 }
 
-// createTablespaceInitScript pre-creates the custom_ts tablespace at first boot.
+// createTablespaceInitScript pre-creates the custom_ts tablespace at first boot. The directory sits
+// in /tmp because the init script runs as postgres, and the data directory's parent is a tmpfs that
+// inherits the image's mode for /var/lib/postgresql, which recent images no longer make writable.
 func createTablespaceInitScript() testcontainers.ContainerFile {
 	body := "#!/bin/bash\nset -e\n" +
-		"mkdir -p /var/lib/postgresql/custom_tablespace_dir\n" +
+		"mkdir -p /tmp/custom_tablespace_dir\n" +
 		`psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-SQL` + "\n" +
-		"  CREATE TABLESPACE custom_ts LOCATION '/var/lib/postgresql/custom_tablespace_dir';\n" +
+		"  CREATE TABLESPACE custom_ts LOCATION '/tmp/custom_tablespace_dir';\n" +
 		"SQL\n"
 
 	return testcontainers.ContainerFile{
 		Reader:            strings.NewReader(body),
 		ContainerFilePath: "/docker-entrypoint-initdb.d/01_create_tablespace.sh",
 		FileMode:          0o755,
+	}
+}
+
+// getServerCertificateFiles moves the key into the data directory at first boot, because PostgreSQL
+// refuses a key that the postgres user does not own with mode 0600, which a copied file cannot have.
+func getServerCertificateFiles(certificate ServerCertificate) []testcontainers.ContainerFile {
+	body := "#!/bin/bash\nset -e\n" +
+		`cp /tmp/databasus-tls/server.crt /tmp/databasus-tls/server.key "$PGDATA/"` + "\n" +
+		`chmod 600 "$PGDATA/server.key"` + "\n" +
+		`echo "ssl = on" >> "$PGDATA/postgresql.conf"` + "\n"
+
+	return []testcontainers.ContainerFile{
+		{
+			Reader:            strings.NewReader(certificate.CertificatePEM),
+			ContainerFilePath: "/tmp/databasus-tls/server.crt",
+			FileMode:          0o644,
+		},
+		{
+			Reader:            strings.NewReader(certificate.KeyPEM),
+			ContainerFilePath: "/tmp/databasus-tls/server.key",
+			FileMode:          0o644,
+		},
+		{
+			Reader:            strings.NewReader(body),
+			ContainerFilePath: "/docker-entrypoint-initdb.d/03_enable_tls.sh",
+			FileMode:          0o755,
+		},
 	}
 }
 
@@ -141,8 +204,20 @@ func physicalPostgresCmd(opts physicalPostgresOptions) []string {
 		cmd = append(cmd, "-c", fmt.Sprintf("max_connections=%d", opts.maxConnections))
 	}
 
+	if opts.maxWorkerProcesses > 0 {
+		cmd = append(cmd, "-c", fmt.Sprintf("max_worker_processes=%d", opts.maxWorkerProcesses))
+	}
+
+	if opts.maxPreparedTransactions > 0 {
+		cmd = append(cmd, "-c", fmt.Sprintf("max_prepared_transactions=%d", opts.maxPreparedTransactions))
+	}
+
 	if opts.shouldSpreadCheckpoints {
 		cmd = append(cmd, "-c", "checkpoint_timeout=1h", "-c", "checkpoint_completion_target=0.9")
+	}
+
+	if opts.shouldDisableAutovacuum {
+		cmd = append(cmd, "-c", "autovacuum=off")
 	}
 
 	return cmd
@@ -155,6 +230,14 @@ func StartPhysicalPostgres(t *testing.T, image string, opts ...PhysicalPostgresO
 	t.Helper()
 
 	return start(t, physicalPostgresRequest(image, resolvePhysicalPostgresOptions(opts)), postgresPort)
+}
+
+// StartPhysicalPostgresContainer boots the source StartPhysicalPostgres describes and keeps its
+// container, for tests that change the server while it runs.
+func StartPhysicalPostgresContainer(t *testing.T, image string, opts ...PhysicalPostgresOption) ContainerHandle {
+	t.Helper()
+
+	return startContainer(t, physicalPostgresRequest(image, resolvePhysicalPostgresOptions(opts)), postgresPort)
 }
 
 // The database publishes no ports and the bastion does, so a tunnel is the only way in — a direct
@@ -185,7 +268,7 @@ func StartPhysicalPostgresBehindSSHBastion(
 }
 
 func resolvePhysicalPostgresOptions(opts []PhysicalPostgresOption) physicalPostgresOptions {
-	options := physicalPostgresOptions{shouldSummarizeWal: true, walKeepSizeMB: 512}
+	options := physicalPostgresOptions{shouldSummarizeWal: true, shouldSummarizeStandbyWal: true, walKeepSizeMB: 512}
 	for _, apply := range opts {
 		apply(&options)
 	}
@@ -200,6 +283,10 @@ func physicalPostgresRequest(image string, options physicalPostgresOptions) test
 	}
 	if options.shouldCreateTablespace {
 		files = append(files, createTablespaceInitScript())
+	}
+
+	if options.serverCertificate != nil {
+		files = append(files, getServerCertificateFiles(*options.serverCertificate)...)
 	}
 
 	return testcontainers.ContainerRequest{
@@ -226,6 +313,26 @@ func StartPhysicalPrimaryWithStandby(
 ) (Endpoint, Endpoint) {
 	t.Helper()
 
+	pair := StartPhysicalReplicationPair(t, image, opts...)
+
+	return pair.Primary.Endpoint, pair.Standby.Endpoint
+}
+
+// PhysicalReplicationPair is a primary and its streaming standby with their containers, for
+// scenarios that stop a node to prove a later step needs nothing from it.
+type PhysicalReplicationPair struct {
+	Primary ContainerHandle
+	Standby ContainerHandle
+}
+
+// StartPhysicalReplicationPair boots the pair StartPhysicalPrimaryWithStandby describes.
+func StartPhysicalReplicationPair(
+	t *testing.T,
+	image string,
+	opts ...PhysicalPostgresOption,
+) PhysicalReplicationPair {
+	t.Helper()
+
 	options := resolvePhysicalPostgresOptions(opts)
 
 	// A base backup taken on the standby requires full_page_writes — force it on for both nodes.
@@ -237,10 +344,51 @@ func StartPhysicalPrimaryWithStandby(
 	}
 	t.Cleanup(func() { _ = replicationNetwork.Remove(context.WithoutCancel(t.Context())) })
 
-	primary := startPhysicalPrimaryOnNetwork(t, image, options, replicationNetwork.Name)
-	standby := startPhysicalStandbyOnNetwork(t, image, options, replicationNetwork.Name)
+	primary := startPhysicalPrimaryContainerOnNetwork(t, image, options, replicationNetwork.Name)
+	standby := startPhysicalStandbyContainerOnNetwork(
+		t,
+		physicalStandbySpec{
+			Image:         image,
+			Options:       options,
+			NetworkName:   replicationNetwork.Name,
+			UpstreamAlias: physicalPrimaryAlias,
+		},
+	)
 
-	return primary, standby
+	return PhysicalReplicationPair{Primary: primary, Standby: standby}
+}
+
+func StartPhysicalCascadingStandbys(t *testing.T, image string) (Endpoint, Endpoint, Endpoint) {
+	t.Helper()
+
+	options := resolvePhysicalPostgresOptions(nil)
+	options.shouldEnableFullPageWrites = true
+	replicationNetwork, err := newLabelledNetwork(t)
+	if err != nil {
+		t.Fatalf("create cascading replication network: %v", err)
+	}
+	t.Cleanup(func() { _ = replicationNetwork.Remove(context.WithoutCancel(t.Context())) })
+	primary := startPhysicalPrimaryOnNetwork(t, image, options, replicationNetwork.Name)
+	standby := startPhysicalStandbyOnNetwork(
+		t,
+		physicalStandbySpec{
+			Image:         image,
+			Options:       options,
+			NetworkName:   replicationNetwork.Name,
+			UpstreamAlias: physicalPrimaryAlias,
+			Alias:         "cascade-source",
+		},
+	)
+	cascading := startPhysicalStandbyOnNetwork(
+		t,
+		physicalStandbySpec{
+			Image:         image,
+			Options:       options,
+			NetworkName:   replicationNetwork.Name,
+			UpstreamAlias: "cascade-source",
+		},
+	)
+	return primary, standby, cascading
 }
 
 // startPhysicalPrimaryOnNetwork boots the replication source joined to networkName under
@@ -254,11 +402,30 @@ func startPhysicalPrimaryOnNetwork(
 ) Endpoint {
 	t.Helper()
 
+	return startPhysicalPrimaryContainerOnNetwork(t, image, options, networkName).Endpoint
+}
+
+func startPhysicalPrimaryContainerOnNetwork(
+	t *testing.T,
+	image string,
+	options physicalPostgresOptions,
+	networkName string,
+) ContainerHandle {
+	t.Helper()
+
 	req := physicalPostgresRequest(image, options)
 	req.Networks = []string{networkName}
 	req.NetworkAliases = map[string][]string{networkName: {physicalPrimaryAlias}}
 
-	return start(t, req, postgresPort)
+	return startContainer(t, req, postgresPort)
+}
+
+type physicalStandbySpec struct {
+	Image         string
+	Options       physicalPostgresOptions
+	NetworkName   string
+	UpstreamAlias string
+	Alias         string
 }
 
 // startPhysicalStandbyOnNetwork boots a standby that clones the primary (reached by alias on
@@ -266,31 +433,38 @@ func startPhysicalPrimaryOnNetwork(
 // hands the same WAL flags to the image entrypoint, which serves the cloned cluster as a streaming
 // standby. The readiness log differs from a primary ("read-only connections"), so it gets its own
 // wait.
-func startPhysicalStandbyOnNetwork(
-	t *testing.T,
-	image string,
-	options physicalPostgresOptions,
-	networkName string,
-) Endpoint {
+func startPhysicalStandbyOnNetwork(t *testing.T, spec physicalStandbySpec) Endpoint {
+	t.Helper()
+
+	return startPhysicalStandbyContainerOnNetwork(t, spec).Endpoint
+}
+
+func startPhysicalStandbyContainerOnNetwork(t *testing.T, spec physicalStandbySpec) ContainerHandle {
 	t.Helper()
 
 	req := testcontainers.ContainerRequest{
-		Image:        image,
+		Image:        spec.Image,
 		ExposedPorts: []string{postgresPort},
 		Env:          postgresEnv(),
 		Entrypoint:   []string{"/usr/local/bin/databasus-standby-entrypoint.sh"},
-		Cmd:          physicalPostgresCmd(options),
+		Cmd:          physicalPostgresCmd(spec.Options),
 		Files: []testcontainers.ContainerFile{{
-			Reader:            strings.NewReader(standbyEntrypointScript()),
+			Reader: strings.NewReader(
+				standbyEntrypointScript(spec.UpstreamAlias, spec.Options.shouldSummarizeStandbyWal),
+			),
 			ContainerFilePath: "/usr/local/bin/databasus-standby-entrypoint.sh",
 			FileMode:          0o755,
 		}},
-		Tmpfs:      map[string]string{postgresDataDir(image): physicalDataDirTmpfsOptions},
-		Networks:   []string{networkName},
+		Tmpfs:      map[string]string{postgresDataDir(spec.Image): physicalDataDirTmpfsOptions},
+		Networks:   []string{spec.NetworkName},
 		WaitingFor: standbyReady(),
 	}
 
-	return start(t, req, postgresPort)
+	if spec.Alias != "" {
+		req.NetworkAliases = map[string][]string{spec.NetworkName: {spec.Alias}}
+	}
+
+	return startContainer(t, req, postgresPort)
 }
 
 // standbyEntrypointScript clones the primary into an empty PGDATA and writes the standby recovery
@@ -298,18 +472,23 @@ func startPhysicalStandbyOnNetwork(
 // root (the image default) and drops to postgres for the clone so the cluster files are owned by
 // the server uid, then exec's the image entrypoint to serve it. The final "$@" forwards the WAL
 // flags passed as the container command.
-func standbyEntrypointScript() string {
+func standbyEntrypointScript(upstreamAlias string, shouldSummarizeWal bool) string {
+	summarizerSetting := ""
+	if !shouldSummarizeWal {
+		summarizerSetting = `echo "summarize_wal = 'off'" >> "$PGDATA/postgresql.auto.conf"` + "\n"
+	}
+
 	return `#!/bin/bash
 set -euo pipefail
 mkdir -p "$PGDATA"
 chown -R postgres:postgres "$PGDATA"
 echo "databasus-standby: waiting for primary to accept connections"
-until pg_isready -h ` + physicalPrimaryAlias + ` -p 5432 -U ` + PostgresUsername + ` >/dev/null 2>&1; do sleep 1; done
+until pg_isready -h ` + upstreamAlias + ` -p 5432 -U ` + PostgresUsername + ` >/dev/null 2>&1; do sleep 1; done
 echo "databasus-standby: cloning primary via pg_basebackup"
 gosu postgres pg_basebackup -D "$PGDATA" -R -X stream -c fast -C -S ` + physicalStandbySlotName + ` -w \
-  -d "host=` + physicalPrimaryAlias + ` port=5432 user=` + PostgresUsername +
+  -d "host=` + upstreamAlias + ` port=5432 user=` + PostgresUsername +
 		` password=` + PostgresPassword + ` dbname=postgres"
-echo "databasus-standby: starting as a streaming standby"
+` + summarizerSetting + `echo "databasus-standby: starting as a streaming standby"
 exec docker-entrypoint.sh postgres "$@"
 `
 }
@@ -482,4 +661,14 @@ func (rt RestoreTarget) exec(ctx context.Context, args []string, user string) ([
 	out, _ := io.ReadAll(reader)
 
 	return out, code
+}
+
+// StopContainer stops a node the way an operator shutting its host down would, and fails the test
+// when the container does not stop.
+func (handle ContainerHandle) StopContainer(t *testing.T) {
+	t.Helper()
+
+	if err := handle.Container.Stop(t.Context(), nil); err != nil {
+		t.Fatalf("stop container at %s:%d: %v", handle.Host, handle.Port, err)
+	}
 }

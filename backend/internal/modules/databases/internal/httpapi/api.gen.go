@@ -19,17 +19,25 @@ import (
 
 // Defines values for DatabaseConnectionFailure.
 const (
-	DatabaseConnectionFailureBADCREDENTIALS           DatabaseConnectionFailure = "BAD_CREDENTIALS"
-	DatabaseConnectionFailureCONNECTIONFAILED         DatabaseConnectionFailure = "CONNECTION_FAILED"
-	DatabaseConnectionFailureCUSTOMTABLESPACES        DatabaseConnectionFailure = "CUSTOM_TABLESPACES"
-	DatabaseConnectionFailureNOREPLICATIONPRIVILEGE   DatabaseConnectionFailure = "NO_REPLICATION_PRIVILEGE"
-	DatabaseConnectionFailureNOREPLICATIONSLOTS       DatabaseConnectionFailure = "NO_REPLICATION_SLOTS"
-	DatabaseConnectionFailureNOWALSENDERS             DatabaseConnectionFailure = "NO_WAL_SENDERS"
-	DatabaseConnectionFailureNOWALSWITCHPRIVILEGE     DatabaseConnectionFailure = "NO_WAL_SWITCH_PRIVILEGE"
-	DatabaseConnectionFailurePGHBANOENTRY             DatabaseConnectionFailure = "PG_HBA_NO_ENTRY"
-	DatabaseConnectionFailureSYSTEMIDENTIFIERMISMATCH DatabaseConnectionFailure = "SYSTEM_IDENTIFIER_MISMATCH"
-	DatabaseConnectionFailureWALLEVELINVALID          DatabaseConnectionFailure = "WAL_LEVEL_INVALID"
-	DatabaseConnectionFailureWALSUMMARYDISABLED       DatabaseConnectionFailure = "WAL_SUMMARY_DISABLED"
+	DatabaseConnectionFailureBADCREDENTIALS                 DatabaseConnectionFailure = "BAD_CREDENTIALS"
+	DatabaseConnectionFailureCONNECTIONFAILED               DatabaseConnectionFailure = "CONNECTION_FAILED"
+	DatabaseConnectionFailureCUSTOMTABLESPACES              DatabaseConnectionFailure = "CUSTOM_TABLESPACES"
+	DatabaseConnectionFailureDOCUMENTDBCOLLECTIONS          DatabaseConnectionFailure = "DOCUMENTDB_COLLECTIONS"
+	DatabaseConnectionFailureFILENOTFOUND                   DatabaseConnectionFailure = "FILE_NOT_FOUND"
+	DatabaseConnectionFailureFILENOTREADABLE                DatabaseConnectionFailure = "FILE_NOT_READABLE"
+	DatabaseConnectionFailureHOSTPLATFORMUNSUPPORTED        DatabaseConnectionFailure = "HOST_PLATFORM_UNSUPPORTED"
+	DatabaseConnectionFailureNOREPLICATIONPRIVILEGE         DatabaseConnectionFailure = "NO_REPLICATION_PRIVILEGE"
+	DatabaseConnectionFailureNOREPLICATIONSLOTS             DatabaseConnectionFailure = "NO_REPLICATION_SLOTS"
+	DatabaseConnectionFailureNOTSQLITEDATABASE              DatabaseConnectionFailure = "NOT_SQLITE_DATABASE"
+	DatabaseConnectionFailureNOWALSENDERS                   DatabaseConnectionFailure = "NO_WAL_SENDERS"
+	DatabaseConnectionFailureNOWALSWITCHPRIVILEGE           DatabaseConnectionFailure = "NO_WAL_SWITCH_PRIVILEGE"
+	DatabaseConnectionFailurePGHBANOENTRY                   DatabaseConnectionFailure = "PG_HBA_NO_ENTRY"
+	DatabaseConnectionFailurePHYSICALREPLICATIONUNSUPPORTED DatabaseConnectionFailure = "PHYSICAL_REPLICATION_UNSUPPORTED"
+	DatabaseConnectionFailureREADERNOTSTARTED               DatabaseConnectionFailure = "READER_NOT_STARTED"
+	DatabaseConnectionFailureSYSTEMIDENTIFIERMISMATCH       DatabaseConnectionFailure = "SYSTEM_IDENTIFIER_MISMATCH"
+	DatabaseConnectionFailureWALLEVELINVALID                DatabaseConnectionFailure = "WAL_LEVEL_INVALID"
+	DatabaseConnectionFailureWALSHMNOTACCESSIBLE            DatabaseConnectionFailure = "WAL_SHM_NOT_ACCESSIBLE"
+	DatabaseConnectionFailureWALSUMMARYDISABLED             DatabaseConnectionFailure = "WAL_SUMMARY_DISABLED"
 )
 
 // Valid indicates whether the value is a known member of the DatabaseConnectionFailure enum.
@@ -41,9 +49,19 @@ func (e DatabaseConnectionFailure) Valid() bool {
 		return true
 	case DatabaseConnectionFailureCUSTOMTABLESPACES:
 		return true
+	case DatabaseConnectionFailureDOCUMENTDBCOLLECTIONS:
+		return true
+	case DatabaseConnectionFailureFILENOTFOUND:
+		return true
+	case DatabaseConnectionFailureFILENOTREADABLE:
+		return true
+	case DatabaseConnectionFailureHOSTPLATFORMUNSUPPORTED:
+		return true
 	case DatabaseConnectionFailureNOREPLICATIONPRIVILEGE:
 		return true
 	case DatabaseConnectionFailureNOREPLICATIONSLOTS:
+		return true
+	case DatabaseConnectionFailureNOTSQLITEDATABASE:
 		return true
 	case DatabaseConnectionFailureNOWALSENDERS:
 		return true
@@ -51,9 +69,15 @@ func (e DatabaseConnectionFailure) Valid() bool {
 		return true
 	case DatabaseConnectionFailurePGHBANOENTRY:
 		return true
+	case DatabaseConnectionFailurePHYSICALREPLICATIONUNSUPPORTED:
+		return true
+	case DatabaseConnectionFailureREADERNOTSTARTED:
+		return true
 	case DatabaseConnectionFailureSYSTEMIDENTIFIERMISMATCH:
 		return true
 	case DatabaseConnectionFailureWALLEVELINVALID:
+		return true
+	case DatabaseConnectionFailureWALSHMNOTACCESSIBLE:
 		return true
 	case DatabaseConnectionFailureWALSUMMARYDISABLED:
 		return true
@@ -314,6 +338,7 @@ const (
 	PostgresqlVersionN16 PostgresqlVersion = "16"
 	PostgresqlVersionN17 PostgresqlVersion = "17"
 	PostgresqlVersionN18 PostgresqlVersion = "18"
+	PostgresqlVersionN19 PostgresqlVersion = "19"
 )
 
 // Valid indicates whether the value is a known member of the PostgresqlVersion enum.
@@ -333,6 +358,8 @@ func (e PostgresqlVersion) Valid() bool {
 		return true
 	case PostgresqlVersionN18:
 		return true
+	case PostgresqlVersionN19:
+		return true
 	default:
 		return false
 	}
@@ -340,48 +367,61 @@ func (e PostgresqlVersion) Valid() bool {
 
 // Defines values for ProblemCode.
 const (
-	ProblemCodeAdminEmailMissing          ProblemCode = "admin_email_missing"
-	ProblemCodeAlreadyMember              ProblemCode = "already_member"
-	ProblemCodeAlreadyRunning             ProblemCode = "already_running"
-	ProblemCodeBackupNotCompleted         ProblemCode = "backup_not_completed"
-	ProblemCodeCannotChangeOwnRole        ProblemCode = "cannot_change_own_role"
-	ProblemCodeCleanupPending             ProblemCode = "cleanup_pending"
-	ProblemCodeDatabaseConnectionFailed   ProblemCode = "database_connection_failed"
-	ProblemCodeEmailNotConfigured         ProblemCode = "email_not_configured"
-	ProblemCodeEmailNotFound              ProblemCode = "email_not_found"
-	ProblemCodeEmailTaken                 ProblemCode = "email_taken"
-	ProblemCodeHumanVerificationFailed    ProblemCode = "human_verification_failed"
-	ProblemCodeInUse                      ProblemCode = "in_use"
-	ProblemCodeInstanceUnhealthy          ProblemCode = "instance_unhealthy"
-	ProblemCodeInsufficientDiskSpace      ProblemCode = "insufficient_disk_space"
-	ProblemCodeInternal                   ProblemCode = "internal"
-	ProblemCodeInvalidRequest             ProblemCode = "invalid_request"
-	ProblemCodeInvalidResetCode           ProblemCode = "invalid_reset_code"
-	ProblemCodeNoExtendableChain          ProblemCode = "no_extendable_chain"
-	ProblemCodeNoRestorableBackup         ProblemCode = "no_restorable_backup"
-	ProblemCodeNotFound                   ProblemCode = "not_found"
-	ProblemCodeNotRunning                 ProblemCode = "not_running"
-	ProblemCodeOauthFailed                ProblemCode = "oauth_failed"
-	ProblemCodeOauthNotConfigured         ProblemCode = "oauth_not_configured"
-	ProblemCodeOwnerRequiresTransfer      ProblemCode = "owner_requires_transfer"
-	ProblemCodePasswordIncorrect          ProblemCode = "password_incorrect"
-	ProblemCodePasswordNotSet             ProblemCode = "password_not_set"
-	ProblemCodePasswordNotSetGithub       ProblemCode = "password_not_set_github"
-	ProblemCodePasswordNotSetGoogle       ProblemCode = "password_not_set_google"
-	ProblemCodePasswordNotSetGoogleGithub ProblemCode = "password_not_set_google_github"
-	ProblemCodePendingSignInNotUsable     ProblemCode = "pending_sign_in_not_usable"
-	ProblemCodePermissionDenied           ProblemCode = "permission_denied"
-	ProblemCodeRateLimited                ProblemCode = "rate_limited"
-	ProblemCodeRegistrationClosed         ProblemCode = "registration_closed"
-	ProblemCodeRegistrationIncomplete     ProblemCode = "registration_incomplete"
-	ProblemCodeSignInCodeIncorrect        ProblemCode = "sign_in_code_incorrect"
-	ProblemCodeSignInCodeNotSent          ProblemCode = "sign_in_code_not_sent"
-	ProblemCodeSignInCodeResentTooSoon    ProblemCode = "sign_in_code_resent_too_soon"
-	ProblemCodeTargetTimeUnreachable      ProblemCode = "target_time_unreachable"
-	ProblemCodeTooManySignInCodes         ProblemCode = "too_many_sign_in_codes"
-	ProblemCodeUnauthenticated            ProblemCode = "unauthenticated"
-	ProblemCodeUserDeactivated            ProblemCode = "user_deactivated"
-	ProblemCodeWorkspaceNotEmpty          ProblemCode = "workspace_not_empty"
+	ProblemCodeAdminEmailMissing           ProblemCode = "admin_email_missing"
+	ProblemCodeAlreadyMember               ProblemCode = "already_member"
+	ProblemCodeAlreadyRunning              ProblemCode = "already_running"
+	ProblemCodeArchiveTooLarge             ProblemCode = "archive_too_large"
+	ProblemCodeAuthenticatorAppRequired    ProblemCode = "authenticator_app_required"
+	ProblemCodeAuthenticatorSetupNotUsable ProblemCode = "authenticator_setup_not_usable"
+	ProblemCodeBackupNotCompleted          ProblemCode = "backup_not_completed"
+	ProblemCodeCannotChangeOwnRole         ProblemCode = "cannot_change_own_role"
+	ProblemCodeCleanupPending              ProblemCode = "cleanup_pending"
+	ProblemCodeDatabaseConnectionFailed    ProblemCode = "database_connection_failed"
+	ProblemCodeDatabasusBackupInUse        ProblemCode = "databasus_backup_in_use"
+	ProblemCodeEmailNotConfigured          ProblemCode = "email_not_configured"
+	ProblemCodeEmailNotFound               ProblemCode = "email_not_found"
+	ProblemCodeEmailTaken                  ProblemCode = "email_taken"
+	ProblemCodeHumanVerificationFailed     ProblemCode = "human_verification_failed"
+	ProblemCodeIdentityProofInvalid        ProblemCode = "identity_proof_invalid"
+	ProblemCodeIdentityProofUnavailable    ProblemCode = "identity_proof_unavailable"
+	ProblemCodeInUse                       ProblemCode = "in_use"
+	ProblemCodeInstanceUnhealthy           ProblemCode = "instance_unhealthy"
+	ProblemCodeInsufficientDiskSpace       ProblemCode = "insufficient_disk_space"
+	ProblemCodeInternal                    ProblemCode = "internal"
+	ProblemCodeInvalidRequest              ProblemCode = "invalid_request"
+	ProblemCodeInvalidResetCode            ProblemCode = "invalid_reset_code"
+	ProblemCodeNoExtendableChain           ProblemCode = "no_extendable_chain"
+	ProblemCodeNoRestorableBackup          ProblemCode = "no_restorable_backup"
+	ProblemCodeNotFound                    ProblemCode = "not_found"
+	ProblemCodeNotRunning                  ProblemCode = "not_running"
+	ProblemCodeOauthFailed                 ProblemCode = "oauth_failed"
+	ProblemCodeOauthNotConfigured          ProblemCode = "oauth_not_configured"
+	ProblemCodeOnboardingStepOutOfOrder    ProblemCode = "onboarding_step_out_of_order"
+	ProblemCodeOwnerRequiresTransfer       ProblemCode = "owner_requires_transfer"
+	ProblemCodePasswordIncorrect           ProblemCode = "password_incorrect"
+	ProblemCodePasswordNotSet              ProblemCode = "password_not_set"
+	ProblemCodePasswordNotSetGithub        ProblemCode = "password_not_set_github"
+	ProblemCodePasswordNotSetGoogle        ProblemCode = "password_not_set_google"
+	ProblemCodePasswordNotSetGoogleGithub  ProblemCode = "password_not_set_google_github"
+	ProblemCodePendingSignInNotResendable  ProblemCode = "pending_sign_in_not_resendable"
+	ProblemCodePendingSignInNotUsable      ProblemCode = "pending_sign_in_not_usable"
+	ProblemCodePermissionDenied            ProblemCode = "permission_denied"
+	ProblemCodeRateLimited                 ProblemCode = "rate_limited"
+	ProblemCodeRecoveryIncompatible        ProblemCode = "recovery_incompatible"
+	ProblemCodeRecoveryNotReady            ProblemCode = "recovery_not_ready"
+	ProblemCodeRegistrationClosed          ProblemCode = "registration_closed"
+	ProblemCodeRegistrationIncomplete      ProblemCode = "registration_incomplete"
+	ProblemCodeSecondFactorInvalid         ProblemCode = "second_factor_invalid"
+	ProblemCodeSignInCodeIncorrect         ProblemCode = "sign_in_code_incorrect"
+	ProblemCodeSignInCodeNotSent           ProblemCode = "sign_in_code_not_sent"
+	ProblemCodeSignInCodeResentTooSoon     ProblemCode = "sign_in_code_resent_too_soon"
+	ProblemCodeStorageUnavailable          ProblemCode = "storage_unavailable"
+	ProblemCodeTargetTimeUnreachable       ProblemCode = "target_time_unreachable"
+	ProblemCodeTooManySignInCodes          ProblemCode = "too_many_sign_in_codes"
+	ProblemCodeTooManyWrongCodes           ProblemCode = "too_many_wrong_codes"
+	ProblemCodeUnauthenticated             ProblemCode = "unauthenticated"
+	ProblemCodeUserDeactivated             ProblemCode = "user_deactivated"
+	ProblemCodeWorkspaceNotEmpty           ProblemCode = "workspace_not_empty"
 )
 
 // Valid indicates whether the value is a known member of the ProblemCode enum.
@@ -393,6 +433,12 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeAlreadyRunning:
 		return true
+	case ProblemCodeArchiveTooLarge:
+		return true
+	case ProblemCodeAuthenticatorAppRequired:
+		return true
+	case ProblemCodeAuthenticatorSetupNotUsable:
+		return true
 	case ProblemCodeBackupNotCompleted:
 		return true
 	case ProblemCodeCannotChangeOwnRole:
@@ -401,6 +447,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeDatabaseConnectionFailed:
 		return true
+	case ProblemCodeDatabasusBackupInUse:
+		return true
 	case ProblemCodeEmailNotConfigured:
 		return true
 	case ProblemCodeEmailNotFound:
@@ -408,6 +456,10 @@ func (e ProblemCode) Valid() bool {
 	case ProblemCodeEmailTaken:
 		return true
 	case ProblemCodeHumanVerificationFailed:
+		return true
+	case ProblemCodeIdentityProofInvalid:
+		return true
+	case ProblemCodeIdentityProofUnavailable:
 		return true
 	case ProblemCodeInUse:
 		return true
@@ -433,6 +485,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeOauthNotConfigured:
 		return true
+	case ProblemCodeOnboardingStepOutOfOrder:
+		return true
 	case ProblemCodeOwnerRequiresTransfer:
 		return true
 	case ProblemCodePasswordIncorrect:
@@ -445,15 +499,23 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodePasswordNotSetGoogleGithub:
 		return true
+	case ProblemCodePendingSignInNotResendable:
+		return true
 	case ProblemCodePendingSignInNotUsable:
 		return true
 	case ProblemCodePermissionDenied:
 		return true
 	case ProblemCodeRateLimited:
 		return true
+	case ProblemCodeRecoveryIncompatible:
+		return true
+	case ProblemCodeRecoveryNotReady:
+		return true
 	case ProblemCodeRegistrationClosed:
 		return true
 	case ProblemCodeRegistrationIncomplete:
+		return true
+	case ProblemCodeSecondFactorInvalid:
 		return true
 	case ProblemCodeSignInCodeIncorrect:
 		return true
@@ -461,15 +523,34 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeSignInCodeResentTooSoon:
 		return true
+	case ProblemCodeStorageUnavailable:
+		return true
 	case ProblemCodeTargetTimeUnreachable:
 		return true
 	case ProblemCodeTooManySignInCodes:
+		return true
+	case ProblemCodeTooManyWrongCodes:
 		return true
 	case ProblemCodeUnauthenticated:
 		return true
 	case ProblemCodeUserDeactivated:
 		return true
 	case ProblemCodeWorkspaceNotEmpty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SqliteSettingsType.
+const (
+	SqliteSettingsTypeSQLITE SqliteSettingsType = "SQLITE"
+)
+
+// Valid indicates whether the value is a known member of the SqliteSettingsType enum.
+func (e SqliteSettingsType) Valid() bool {
+	switch e {
+	case SqliteSettingsTypeSQLITE:
 		return true
 	default:
 		return false
@@ -521,7 +602,7 @@ type Database struct {
 	WorkspaceId openapi_types.UUID `json:"workspaceId"`
 }
 
-// DatabaseConnectionFailure The class of a failed connection where the type tells it, absent for any other failure
+// DatabaseConnectionFailure The class of a failed connection where the type tells it, absent for any other failure. DOCUMENTDB_COLLECTIONS means that the selected logical PostgreSQL database stores DocumentDB collections, which its backup cannot restore, so it must be added as MongoDB instead. The SQLite values name the step of a SQLite check that failed: HOST_PLATFORM_UNSUPPORTED for a server other than Linux on amd64 or arm64, READER_NOT_STARTED for a server that could not run the SQLite reader from the home directory, FILE_NOT_FOUND and FILE_NOT_READABLE for the database file, WAL_SHM_NOT_ACCESSIBLE for the `-wal` or `-shm` file of a WAL database the user cannot read, and NOT_SQLITE_DATABASE for a file that is not a SQLite 3 database
 type DatabaseConnectionFailure string
 
 // DatabaseCreate A new database
@@ -576,7 +657,7 @@ type DatabaseTestResult struct {
 	// IsConnected Whether the database could be connected to and backed up
 	IsConnected bool `json:"isConnected"`
 
-	// Reason The class of a failed connection where the type tells it, absent for any other failure
+	// Reason The class of a failed connection where the type tells it, absent for any other failure. DOCUMENTDB_COLLECTIONS means that the selected logical PostgreSQL database stores DocumentDB collections, which its backup cannot restore, so it must be added as MongoDB instead. The SQLite values name the step of a SQLite check that failed: HOST_PLATFORM_UNSUPPORTED for a server other than Linux on amd64 or arm64, READER_NOT_STARTED for a server that could not run the SQLite reader from the home directory, FILE_NOT_FOUND and FILE_NOT_READABLE for the database file, WAL_SHM_NOT_ACCESSIBLE for the `-wal` or `-shm` file of a WAL database the user cannot read, and NOT_SQLITE_DATABASE for a file that is not a SQLite 3 database
 	Reason *DatabaseConnectionFailure `json:"reason,omitempty"`
 }
 
@@ -624,14 +705,17 @@ type LimitedUserCheck struct {
 
 // MariadbSettings One MariaDB database backed up with mariadb-dump
 type MariadbSettings struct {
-	// Database The database the dump reads, absent until one is picked
+	// Database The database the dump reads, absent until one is picked. Must not start with `-` or contain a line break or another control character.
 	Database *string `json:"database,omitempty"`
 
 	// ExcludeTables The tables the dump leaves out
 	ExcludeTables []string `json:"excludeTables"`
 
-	// Host The host of the server
+	// Host The host of the server. Must not contain a line break or another control character.
 	Host string `json:"host"`
+
+	// IncludeTables The only tables and views the dump covers, matched by exact name, minus `excludeTables`. Empty or absent means the whole database, and an update without it clears the list. Procedures, functions and events are dumped for the whole database regardless. Every name must exist and be visible to the user, and a list whose names are all excluded is refused. A restore target ignores it.
+	IncludeTables *[]string `json:"includeTables,omitempty"`
 
 	// IsExcludeEvents Whether the dump leaves out the scheduled events
 	IsExcludeEvents bool `json:"isExcludeEvents"`
@@ -642,7 +726,7 @@ type MariadbSettings struct {
 	// IsSkipGaleraDisable Whether the dump keeps Galera replication on for its session
 	IsSkipGaleraDisable bool `json:"isSkipGaleraDisable"`
 
-	// Password The password
+	// Password The password. Must not contain a line break or another control character.
 	Password *string `json:"password,omitempty"`
 
 	// Port The port of the server
@@ -657,7 +741,7 @@ type MariadbSettings struct {
 	// Type Always `MARIADB`
 	Type MariadbSettingsType `json:"type"`
 
-	// Username The user name
+	// Username The user name. Must not contain a line break or another control character.
 	Username string `json:"username"`
 
 	// Version The version the server reported at the last save
@@ -723,19 +807,22 @@ type MongodbVersion string
 
 // MysqlSettings One MySQL database backed up with mysqldump
 type MysqlSettings struct {
-	// Database The database the dump reads, absent until one is picked
+	// Database The database the dump reads, absent until one is picked. Must not start with `-` or contain a line break or another control character.
 	Database *string `json:"database,omitempty"`
 
 	// ExcludeTables The tables the dump leaves out
 	ExcludeTables []string `json:"excludeTables"`
 
-	// Host The host of the server
+	// Host The host of the server. Must not contain a line break or another control character.
 	Host string `json:"host"`
+
+	// IncludeTables The only tables and views the dump covers, matched by exact name, minus `excludeTables`. Empty or absent means the whole database, and an update without it clears the list. Procedures, functions and events are dumped for the whole database regardless. Every name must exist and be visible to the user, and a list whose names are all excluded is refused. A restore target ignores it.
+	IncludeTables *[]string `json:"includeTables,omitempty"`
 
 	// IsHttps Whether the connection is encrypted, without verifying the server certificate
 	IsHttps bool `json:"isHttps"`
 
-	// Password The password
+	// Password The password. Must not contain a line break or another control character.
 	Password *string `json:"password,omitempty"`
 
 	// Port The port of the server
@@ -750,7 +837,7 @@ type MysqlSettings struct {
 	// Type Always `MYSQL`
 	Type MysqlSettingsType `json:"type"`
 
-	// Username The user name
+	// Username The user name. Must not contain a line break or another control character.
 	Username string `json:"username"`
 
 	// Version The version the server reported at the last save
@@ -901,12 +988,51 @@ type Problem struct {
 // ProblemCode The cause of the error for programs; a value never changes its meaning
 type ProblemCode string
 
-// SshAuthType How Databasus signs in to the bastion
+// SqliteSettings One SQLite database, backed up over SSH as a consistent copy of its file. Databasus does not restore it; the backup downloads as the `.db` file
+type SqliteSettings struct {
+	// FilePath The absolute path of the database file on the server, without control characters. Any other character is part of the file name
+	FilePath string `json:"filePath"`
+
+	// SshConnection The SSH login to the server that holds a SQLite database. Databasus runs its SQLite reader there for each check and backup, and the reader leaves nothing behind
+	SshConnection SshConnectionSettings `json:"sshConnection"`
+
+	// Type Always `SQLITE`
+	Type SqliteSettingsType `json:"type"`
+}
+
+// SqliteSettingsType Always `SQLITE`
+type SqliteSettingsType string
+
+// SshAuthType How Databasus signs in over SSH
 type SshAuthType string
+
+// SshConnectionSettings The SSH login to the server that holds a SQLite database. Databasus runs its SQLite reader there for each check and backup, and the reader leaves nothing behind
+type SshConnectionSettings struct {
+	// AuthType How Databasus signs in over SSH
+	AuthType SshAuthType `json:"authType"`
+
+	// Host The host of the server
+	Host string `json:"host"`
+
+	// Password The password, with `PASSWORD` authentication
+	Password *string `json:"password,omitempty"`
+
+	// Port The SSH port of the server
+	Port int `json:"port"`
+
+	// PrivateKey The private key, with `PRIVATE_KEY` authentication
+	PrivateKey *string `json:"privateKey,omitempty"`
+
+	// PrivateKeyPassphrase The passphrase of the private key, absent for a key without one
+	PrivateKeyPassphrase *string `json:"privateKeyPassphrase,omitempty"`
+
+	// Username The user name on the server
+	Username string `json:"username"`
+}
 
 // SshTunnelSettings The SSH bastion a database is reached through. When it is enabled, the host and the port of the database address it as the bastion sees it
 type SshTunnelSettings struct {
-	// AuthType How Databasus signs in to the bastion
+	// AuthType How Databasus signs in over SSH
 	AuthType *SshAuthType `json:"authType,omitempty"`
 
 	// Host The host of the bastion
@@ -931,6 +1057,9 @@ type SshTunnelSettings struct {
 	Username *string `json:"username,omitempty"`
 }
 
+// AuthenticatorAppSetupId defines model for AuthenticatorAppSetupId.
+type AuthenticatorAppSetupId = openapi_types.UUID
+
 // BackupConfigDatabaseId defines model for BackupConfigDatabaseId.
 type BackupConfigDatabaseId = openapi_types.UUID
 
@@ -939,6 +1068,12 @@ type BackupId = openapi_types.UUID
 
 // DatabaseId defines model for DatabaseId.
 type DatabaseId = openapi_types.UUID
+
+// InstanceBackupId defines model for InstanceBackupId.
+type InstanceBackupId = openapi_types.UUID
+
+// InstanceRecoveryId defines model for InstanceRecoveryId.
+type InstanceRecoveryId = openapi_types.UUID
 
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID
@@ -1164,6 +1299,40 @@ func (t *DatabaseSettings) MergeMongodbSettings(v MongodbSettings) error {
 	return err
 }
 
+// AsSqliteSettings returns the union data inside the DatabaseSettings as a SqliteSettings
+func (t DatabaseSettings) AsSqliteSettings() (SqliteSettings, error) {
+	var body SqliteSettings
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSqliteSettings overwrites any union data inside the DatabaseSettings as the provided SqliteSettings
+func (t *DatabaseSettings) FromSqliteSettings(v SqliteSettings) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"SQLITE"}`))
+	t.union = b
+	return err
+}
+
+// MergeSqliteSettings performs a merge with any union data inside the DatabaseSettings, using the provided SqliteSettings
+func (t *DatabaseSettings) MergeSqliteSettings(v SqliteSettings) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"SQLITE"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t DatabaseSettings) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -1188,6 +1357,8 @@ func (t DatabaseSettings) ValueByDiscriminator() (interface{}, error) {
 		return t.AsPostgresqlLogicalSettings()
 	case "POSTGRES_PHYSICAL":
 		return t.AsPostgresqlPhysicalSettings()
+	case "SQLITE":
+		return t.AsSqliteSettings()
 	default:
 		return nil, errors.New("unknown discriminator value: " + discriminator)
 	}
@@ -2431,6 +2602,20 @@ func (response CreateLimitedUser404ApplicationProblemPlusJSONResponse) VisitCrea
 	}
 	w.Header().Set("Content-Type", "application/problem+json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateLimitedUser409ApplicationProblemPlusJSONResponse Problem
+
+func (response CreateLimitedUser409ApplicationProblemPlusJSONResponse) VisitCreateLimitedUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := json.NewEncoder(&buf).Encode(response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }

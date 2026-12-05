@@ -42,48 +42,61 @@ func (e DatabaseHealthStatus) Valid() bool {
 
 // Defines values for ProblemCode.
 const (
-	ProblemCodeAdminEmailMissing          ProblemCode = "admin_email_missing"
-	ProblemCodeAlreadyMember              ProblemCode = "already_member"
-	ProblemCodeAlreadyRunning             ProblemCode = "already_running"
-	ProblemCodeBackupNotCompleted         ProblemCode = "backup_not_completed"
-	ProblemCodeCannotChangeOwnRole        ProblemCode = "cannot_change_own_role"
-	ProblemCodeCleanupPending             ProblemCode = "cleanup_pending"
-	ProblemCodeDatabaseConnectionFailed   ProblemCode = "database_connection_failed"
-	ProblemCodeEmailNotConfigured         ProblemCode = "email_not_configured"
-	ProblemCodeEmailNotFound              ProblemCode = "email_not_found"
-	ProblemCodeEmailTaken                 ProblemCode = "email_taken"
-	ProblemCodeHumanVerificationFailed    ProblemCode = "human_verification_failed"
-	ProblemCodeInUse                      ProblemCode = "in_use"
-	ProblemCodeInstanceUnhealthy          ProblemCode = "instance_unhealthy"
-	ProblemCodeInsufficientDiskSpace      ProblemCode = "insufficient_disk_space"
-	ProblemCodeInternal                   ProblemCode = "internal"
-	ProblemCodeInvalidRequest             ProblemCode = "invalid_request"
-	ProblemCodeInvalidResetCode           ProblemCode = "invalid_reset_code"
-	ProblemCodeNoExtendableChain          ProblemCode = "no_extendable_chain"
-	ProblemCodeNoRestorableBackup         ProblemCode = "no_restorable_backup"
-	ProblemCodeNotFound                   ProblemCode = "not_found"
-	ProblemCodeNotRunning                 ProblemCode = "not_running"
-	ProblemCodeOauthFailed                ProblemCode = "oauth_failed"
-	ProblemCodeOauthNotConfigured         ProblemCode = "oauth_not_configured"
-	ProblemCodeOwnerRequiresTransfer      ProblemCode = "owner_requires_transfer"
-	ProblemCodePasswordIncorrect          ProblemCode = "password_incorrect"
-	ProblemCodePasswordNotSet             ProblemCode = "password_not_set"
-	ProblemCodePasswordNotSetGithub       ProblemCode = "password_not_set_github"
-	ProblemCodePasswordNotSetGoogle       ProblemCode = "password_not_set_google"
-	ProblemCodePasswordNotSetGoogleGithub ProblemCode = "password_not_set_google_github"
-	ProblemCodePendingSignInNotUsable     ProblemCode = "pending_sign_in_not_usable"
-	ProblemCodePermissionDenied           ProblemCode = "permission_denied"
-	ProblemCodeRateLimited                ProblemCode = "rate_limited"
-	ProblemCodeRegistrationClosed         ProblemCode = "registration_closed"
-	ProblemCodeRegistrationIncomplete     ProblemCode = "registration_incomplete"
-	ProblemCodeSignInCodeIncorrect        ProblemCode = "sign_in_code_incorrect"
-	ProblemCodeSignInCodeNotSent          ProblemCode = "sign_in_code_not_sent"
-	ProblemCodeSignInCodeResentTooSoon    ProblemCode = "sign_in_code_resent_too_soon"
-	ProblemCodeTargetTimeUnreachable      ProblemCode = "target_time_unreachable"
-	ProblemCodeTooManySignInCodes         ProblemCode = "too_many_sign_in_codes"
-	ProblemCodeUnauthenticated            ProblemCode = "unauthenticated"
-	ProblemCodeUserDeactivated            ProblemCode = "user_deactivated"
-	ProblemCodeWorkspaceNotEmpty          ProblemCode = "workspace_not_empty"
+	ProblemCodeAdminEmailMissing           ProblemCode = "admin_email_missing"
+	ProblemCodeAlreadyMember               ProblemCode = "already_member"
+	ProblemCodeAlreadyRunning              ProblemCode = "already_running"
+	ProblemCodeArchiveTooLarge             ProblemCode = "archive_too_large"
+	ProblemCodeAuthenticatorAppRequired    ProblemCode = "authenticator_app_required"
+	ProblemCodeAuthenticatorSetupNotUsable ProblemCode = "authenticator_setup_not_usable"
+	ProblemCodeBackupNotCompleted          ProblemCode = "backup_not_completed"
+	ProblemCodeCannotChangeOwnRole         ProblemCode = "cannot_change_own_role"
+	ProblemCodeCleanupPending              ProblemCode = "cleanup_pending"
+	ProblemCodeDatabaseConnectionFailed    ProblemCode = "database_connection_failed"
+	ProblemCodeDatabasusBackupInUse        ProblemCode = "databasus_backup_in_use"
+	ProblemCodeEmailNotConfigured          ProblemCode = "email_not_configured"
+	ProblemCodeEmailNotFound               ProblemCode = "email_not_found"
+	ProblemCodeEmailTaken                  ProblemCode = "email_taken"
+	ProblemCodeHumanVerificationFailed     ProblemCode = "human_verification_failed"
+	ProblemCodeIdentityProofInvalid        ProblemCode = "identity_proof_invalid"
+	ProblemCodeIdentityProofUnavailable    ProblemCode = "identity_proof_unavailable"
+	ProblemCodeInUse                       ProblemCode = "in_use"
+	ProblemCodeInstanceUnhealthy           ProblemCode = "instance_unhealthy"
+	ProblemCodeInsufficientDiskSpace       ProblemCode = "insufficient_disk_space"
+	ProblemCodeInternal                    ProblemCode = "internal"
+	ProblemCodeInvalidRequest              ProblemCode = "invalid_request"
+	ProblemCodeInvalidResetCode            ProblemCode = "invalid_reset_code"
+	ProblemCodeNoExtendableChain           ProblemCode = "no_extendable_chain"
+	ProblemCodeNoRestorableBackup          ProblemCode = "no_restorable_backup"
+	ProblemCodeNotFound                    ProblemCode = "not_found"
+	ProblemCodeNotRunning                  ProblemCode = "not_running"
+	ProblemCodeOauthFailed                 ProblemCode = "oauth_failed"
+	ProblemCodeOauthNotConfigured          ProblemCode = "oauth_not_configured"
+	ProblemCodeOnboardingStepOutOfOrder    ProblemCode = "onboarding_step_out_of_order"
+	ProblemCodeOwnerRequiresTransfer       ProblemCode = "owner_requires_transfer"
+	ProblemCodePasswordIncorrect           ProblemCode = "password_incorrect"
+	ProblemCodePasswordNotSet              ProblemCode = "password_not_set"
+	ProblemCodePasswordNotSetGithub        ProblemCode = "password_not_set_github"
+	ProblemCodePasswordNotSetGoogle        ProblemCode = "password_not_set_google"
+	ProblemCodePasswordNotSetGoogleGithub  ProblemCode = "password_not_set_google_github"
+	ProblemCodePendingSignInNotResendable  ProblemCode = "pending_sign_in_not_resendable"
+	ProblemCodePendingSignInNotUsable      ProblemCode = "pending_sign_in_not_usable"
+	ProblemCodePermissionDenied            ProblemCode = "permission_denied"
+	ProblemCodeRateLimited                 ProblemCode = "rate_limited"
+	ProblemCodeRecoveryIncompatible        ProblemCode = "recovery_incompatible"
+	ProblemCodeRecoveryNotReady            ProblemCode = "recovery_not_ready"
+	ProblemCodeRegistrationClosed          ProblemCode = "registration_closed"
+	ProblemCodeRegistrationIncomplete      ProblemCode = "registration_incomplete"
+	ProblemCodeSecondFactorInvalid         ProblemCode = "second_factor_invalid"
+	ProblemCodeSignInCodeIncorrect         ProblemCode = "sign_in_code_incorrect"
+	ProblemCodeSignInCodeNotSent           ProblemCode = "sign_in_code_not_sent"
+	ProblemCodeSignInCodeResentTooSoon     ProblemCode = "sign_in_code_resent_too_soon"
+	ProblemCodeStorageUnavailable          ProblemCode = "storage_unavailable"
+	ProblemCodeTargetTimeUnreachable       ProblemCode = "target_time_unreachable"
+	ProblemCodeTooManySignInCodes          ProblemCode = "too_many_sign_in_codes"
+	ProblemCodeTooManyWrongCodes           ProblemCode = "too_many_wrong_codes"
+	ProblemCodeUnauthenticated             ProblemCode = "unauthenticated"
+	ProblemCodeUserDeactivated             ProblemCode = "user_deactivated"
+	ProblemCodeWorkspaceNotEmpty           ProblemCode = "workspace_not_empty"
 )
 
 // Valid indicates whether the value is a known member of the ProblemCode enum.
@@ -95,6 +108,12 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeAlreadyRunning:
 		return true
+	case ProblemCodeArchiveTooLarge:
+		return true
+	case ProblemCodeAuthenticatorAppRequired:
+		return true
+	case ProblemCodeAuthenticatorSetupNotUsable:
+		return true
 	case ProblemCodeBackupNotCompleted:
 		return true
 	case ProblemCodeCannotChangeOwnRole:
@@ -103,6 +122,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeDatabaseConnectionFailed:
 		return true
+	case ProblemCodeDatabasusBackupInUse:
+		return true
 	case ProblemCodeEmailNotConfigured:
 		return true
 	case ProblemCodeEmailNotFound:
@@ -110,6 +131,10 @@ func (e ProblemCode) Valid() bool {
 	case ProblemCodeEmailTaken:
 		return true
 	case ProblemCodeHumanVerificationFailed:
+		return true
+	case ProblemCodeIdentityProofInvalid:
+		return true
+	case ProblemCodeIdentityProofUnavailable:
 		return true
 	case ProblemCodeInUse:
 		return true
@@ -135,6 +160,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeOauthNotConfigured:
 		return true
+	case ProblemCodeOnboardingStepOutOfOrder:
+		return true
 	case ProblemCodeOwnerRequiresTransfer:
 		return true
 	case ProblemCodePasswordIncorrect:
@@ -147,15 +174,23 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodePasswordNotSetGoogleGithub:
 		return true
+	case ProblemCodePendingSignInNotResendable:
+		return true
 	case ProblemCodePendingSignInNotUsable:
 		return true
 	case ProblemCodePermissionDenied:
 		return true
 	case ProblemCodeRateLimited:
 		return true
+	case ProblemCodeRecoveryIncompatible:
+		return true
+	case ProblemCodeRecoveryNotReady:
+		return true
 	case ProblemCodeRegistrationClosed:
 		return true
 	case ProblemCodeRegistrationIncomplete:
+		return true
+	case ProblemCodeSecondFactorInvalid:
 		return true
 	case ProblemCodeSignInCodeIncorrect:
 		return true
@@ -163,9 +198,13 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeSignInCodeResentTooSoon:
 		return true
+	case ProblemCodeStorageUnavailable:
+		return true
 	case ProblemCodeTargetTimeUnreachable:
 		return true
 	case ProblemCodeTooManySignInCodes:
+		return true
+	case ProblemCodeTooManyWrongCodes:
 		return true
 	case ProblemCodeUnauthenticated:
 		return true
@@ -229,6 +268,12 @@ type HealthcheckConfig struct {
 
 	// IsNotificationEnabled Whether status changes send notifications
 	IsNotificationEnabled bool `json:"isNotificationEnabled"`
+
+	// ShouldConfirmEnabling Whether a person switching the checks on should confirm it first. True while the configured
+	// database host, not the SSH tunnel's address, belongs to Neon: its compute sleeps while idle
+	// and is billed only while awake, and the checks keep it awake. Computed from the current host on
+	// every answer; it never restricts a save.
+	ShouldConfirmEnabling bool `json:"shouldConfirmEnabling"`
 }
 
 // HealthcheckConfigInput All editable settings for scheduled availability checks
@@ -273,6 +318,9 @@ type Problem struct {
 // ProblemCode The cause of the error for programs; a value never changes its meaning
 type ProblemCode string
 
+// AuthenticatorAppSetupId defines model for AuthenticatorAppSetupId.
+type AuthenticatorAppSetupId = openapi_types.UUID
+
 // BackupConfigDatabaseId defines model for BackupConfigDatabaseId.
 type BackupConfigDatabaseId = openapi_types.UUID
 
@@ -281,6 +329,12 @@ type BackupId = openapi_types.UUID
 
 // DatabaseId defines model for DatabaseId.
 type DatabaseId = openapi_types.UUID
+
+// InstanceBackupId defines model for InstanceBackupId.
+type InstanceBackupId = openapi_types.UUID
+
+// InstanceRecoveryId defines model for InstanceRecoveryId.
+type InstanceRecoveryId = openapi_types.UUID
 
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID
@@ -933,62 +987,72 @@ func (sh *strictHandler) UpdateHealthcheckConfig(ctx *gin.Context, databaseId op
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"izA0qXpkw1rG5mrz/wMA",
+	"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",
+	"rrc9jPRwg5W6111y8nstwqXjJr+E0i3OzcP/DwA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

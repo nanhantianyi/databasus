@@ -16,50 +16,81 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for PhysicalBackupKind.
+const (
+	PhysicalBackupKindFULL        PhysicalBackupKind = "FULL"
+	PhysicalBackupKindINCREMENTAL PhysicalBackupKind = "INCREMENTAL"
+)
+
+// Valid indicates whether the value is a known member of the PhysicalBackupKind enum.
+func (e PhysicalBackupKind) Valid() bool {
+	switch e {
+	case PhysicalBackupKindFULL:
+		return true
+	case PhysicalBackupKindINCREMENTAL:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProblemCode.
 const (
-	ProblemCodeAdminEmailMissing          ProblemCode = "admin_email_missing"
-	ProblemCodeAlreadyMember              ProblemCode = "already_member"
-	ProblemCodeAlreadyRunning             ProblemCode = "already_running"
-	ProblemCodeBackupNotCompleted         ProblemCode = "backup_not_completed"
-	ProblemCodeCannotChangeOwnRole        ProblemCode = "cannot_change_own_role"
-	ProblemCodeCleanupPending             ProblemCode = "cleanup_pending"
-	ProblemCodeDatabaseConnectionFailed   ProblemCode = "database_connection_failed"
-	ProblemCodeEmailNotConfigured         ProblemCode = "email_not_configured"
-	ProblemCodeEmailNotFound              ProblemCode = "email_not_found"
-	ProblemCodeEmailTaken                 ProblemCode = "email_taken"
-	ProblemCodeHumanVerificationFailed    ProblemCode = "human_verification_failed"
-	ProblemCodeInUse                      ProblemCode = "in_use"
-	ProblemCodeInstanceUnhealthy          ProblemCode = "instance_unhealthy"
-	ProblemCodeInsufficientDiskSpace      ProblemCode = "insufficient_disk_space"
-	ProblemCodeInternal                   ProblemCode = "internal"
-	ProblemCodeInvalidRequest             ProblemCode = "invalid_request"
-	ProblemCodeInvalidResetCode           ProblemCode = "invalid_reset_code"
-	ProblemCodeNoExtendableChain          ProblemCode = "no_extendable_chain"
-	ProblemCodeNoRestorableBackup         ProblemCode = "no_restorable_backup"
-	ProblemCodeNotFound                   ProblemCode = "not_found"
-	ProblemCodeNotRunning                 ProblemCode = "not_running"
-	ProblemCodeOauthFailed                ProblemCode = "oauth_failed"
-	ProblemCodeOauthNotConfigured         ProblemCode = "oauth_not_configured"
-	ProblemCodeOwnerRequiresTransfer      ProblemCode = "owner_requires_transfer"
-	ProblemCodePasswordIncorrect          ProblemCode = "password_incorrect"
-	ProblemCodePasswordNotSet             ProblemCode = "password_not_set"
-	ProblemCodePasswordNotSetGithub       ProblemCode = "password_not_set_github"
-	ProblemCodePasswordNotSetGoogle       ProblemCode = "password_not_set_google"
-	ProblemCodePasswordNotSetGoogleGithub ProblemCode = "password_not_set_google_github"
-	ProblemCodePendingSignInNotUsable     ProblemCode = "pending_sign_in_not_usable"
-	ProblemCodePermissionDenied           ProblemCode = "permission_denied"
-	ProblemCodeRateLimited                ProblemCode = "rate_limited"
-	ProblemCodeRegistrationClosed         ProblemCode = "registration_closed"
-	ProblemCodeRegistrationIncomplete     ProblemCode = "registration_incomplete"
-	ProblemCodeSignInCodeIncorrect        ProblemCode = "sign_in_code_incorrect"
-	ProblemCodeSignInCodeNotSent          ProblemCode = "sign_in_code_not_sent"
-	ProblemCodeSignInCodeResentTooSoon    ProblemCode = "sign_in_code_resent_too_soon"
-	ProblemCodeTargetTimeUnreachable      ProblemCode = "target_time_unreachable"
-	ProblemCodeTooManySignInCodes         ProblemCode = "too_many_sign_in_codes"
-	ProblemCodeUnauthenticated            ProblemCode = "unauthenticated"
-	ProblemCodeUserDeactivated            ProblemCode = "user_deactivated"
-	ProblemCodeWorkspaceNotEmpty          ProblemCode = "workspace_not_empty"
+	ProblemCodeAdminEmailMissing           ProblemCode = "admin_email_missing"
+	ProblemCodeAlreadyMember               ProblemCode = "already_member"
+	ProblemCodeAlreadyRunning              ProblemCode = "already_running"
+	ProblemCodeArchiveTooLarge             ProblemCode = "archive_too_large"
+	ProblemCodeAuthenticatorAppRequired    ProblemCode = "authenticator_app_required"
+	ProblemCodeAuthenticatorSetupNotUsable ProblemCode = "authenticator_setup_not_usable"
+	ProblemCodeBackupNotCompleted          ProblemCode = "backup_not_completed"
+	ProblemCodeCannotChangeOwnRole         ProblemCode = "cannot_change_own_role"
+	ProblemCodeCleanupPending              ProblemCode = "cleanup_pending"
+	ProblemCodeDatabaseConnectionFailed    ProblemCode = "database_connection_failed"
+	ProblemCodeDatabasusBackupInUse        ProblemCode = "databasus_backup_in_use"
+	ProblemCodeEmailNotConfigured          ProblemCode = "email_not_configured"
+	ProblemCodeEmailNotFound               ProblemCode = "email_not_found"
+	ProblemCodeEmailTaken                  ProblemCode = "email_taken"
+	ProblemCodeHumanVerificationFailed     ProblemCode = "human_verification_failed"
+	ProblemCodeIdentityProofInvalid        ProblemCode = "identity_proof_invalid"
+	ProblemCodeIdentityProofUnavailable    ProblemCode = "identity_proof_unavailable"
+	ProblemCodeInUse                       ProblemCode = "in_use"
+	ProblemCodeInstanceUnhealthy           ProblemCode = "instance_unhealthy"
+	ProblemCodeInsufficientDiskSpace       ProblemCode = "insufficient_disk_space"
+	ProblemCodeInternal                    ProblemCode = "internal"
+	ProblemCodeInvalidRequest              ProblemCode = "invalid_request"
+	ProblemCodeInvalidResetCode            ProblemCode = "invalid_reset_code"
+	ProblemCodeNoExtendableChain           ProblemCode = "no_extendable_chain"
+	ProblemCodeNoRestorableBackup          ProblemCode = "no_restorable_backup"
+	ProblemCodeNotFound                    ProblemCode = "not_found"
+	ProblemCodeNotRunning                  ProblemCode = "not_running"
+	ProblemCodeOauthFailed                 ProblemCode = "oauth_failed"
+	ProblemCodeOauthNotConfigured          ProblemCode = "oauth_not_configured"
+	ProblemCodeOnboardingStepOutOfOrder    ProblemCode = "onboarding_step_out_of_order"
+	ProblemCodeOwnerRequiresTransfer       ProblemCode = "owner_requires_transfer"
+	ProblemCodePasswordIncorrect           ProblemCode = "password_incorrect"
+	ProblemCodePasswordNotSet              ProblemCode = "password_not_set"
+	ProblemCodePasswordNotSetGithub        ProblemCode = "password_not_set_github"
+	ProblemCodePasswordNotSetGoogle        ProblemCode = "password_not_set_google"
+	ProblemCodePasswordNotSetGoogleGithub  ProblemCode = "password_not_set_google_github"
+	ProblemCodePendingSignInNotResendable  ProblemCode = "pending_sign_in_not_resendable"
+	ProblemCodePendingSignInNotUsable      ProblemCode = "pending_sign_in_not_usable"
+	ProblemCodePermissionDenied            ProblemCode = "permission_denied"
+	ProblemCodeRateLimited                 ProblemCode = "rate_limited"
+	ProblemCodeRecoveryIncompatible        ProblemCode = "recovery_incompatible"
+	ProblemCodeRecoveryNotReady            ProblemCode = "recovery_not_ready"
+	ProblemCodeRegistrationClosed          ProblemCode = "registration_closed"
+	ProblemCodeRegistrationIncomplete      ProblemCode = "registration_incomplete"
+	ProblemCodeSecondFactorInvalid         ProblemCode = "second_factor_invalid"
+	ProblemCodeSignInCodeIncorrect         ProblemCode = "sign_in_code_incorrect"
+	ProblemCodeSignInCodeNotSent           ProblemCode = "sign_in_code_not_sent"
+	ProblemCodeSignInCodeResentTooSoon     ProblemCode = "sign_in_code_resent_too_soon"
+	ProblemCodeStorageUnavailable          ProblemCode = "storage_unavailable"
+	ProblemCodeTargetTimeUnreachable       ProblemCode = "target_time_unreachable"
+	ProblemCodeTooManySignInCodes          ProblemCode = "too_many_sign_in_codes"
+	ProblemCodeTooManyWrongCodes           ProblemCode = "too_many_wrong_codes"
+	ProblemCodeUnauthenticated             ProblemCode = "unauthenticated"
+	ProblemCodeUserDeactivated             ProblemCode = "user_deactivated"
+	ProblemCodeWorkspaceNotEmpty           ProblemCode = "workspace_not_empty"
 )
 
 // Valid indicates whether the value is a known member of the ProblemCode enum.
@@ -71,6 +102,12 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeAlreadyRunning:
 		return true
+	case ProblemCodeArchiveTooLarge:
+		return true
+	case ProblemCodeAuthenticatorAppRequired:
+		return true
+	case ProblemCodeAuthenticatorSetupNotUsable:
+		return true
 	case ProblemCodeBackupNotCompleted:
 		return true
 	case ProblemCodeCannotChangeOwnRole:
@@ -79,6 +116,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeDatabaseConnectionFailed:
 		return true
+	case ProblemCodeDatabasusBackupInUse:
+		return true
 	case ProblemCodeEmailNotConfigured:
 		return true
 	case ProblemCodeEmailNotFound:
@@ -86,6 +125,10 @@ func (e ProblemCode) Valid() bool {
 	case ProblemCodeEmailTaken:
 		return true
 	case ProblemCodeHumanVerificationFailed:
+		return true
+	case ProblemCodeIdentityProofInvalid:
+		return true
+	case ProblemCodeIdentityProofUnavailable:
 		return true
 	case ProblemCodeInUse:
 		return true
@@ -111,6 +154,8 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeOauthNotConfigured:
 		return true
+	case ProblemCodeOnboardingStepOutOfOrder:
+		return true
 	case ProblemCodeOwnerRequiresTransfer:
 		return true
 	case ProblemCodePasswordIncorrect:
@@ -123,15 +168,23 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodePasswordNotSetGoogleGithub:
 		return true
+	case ProblemCodePendingSignInNotResendable:
+		return true
 	case ProblemCodePendingSignInNotUsable:
 		return true
 	case ProblemCodePermissionDenied:
 		return true
 	case ProblemCodeRateLimited:
 		return true
+	case ProblemCodeRecoveryIncompatible:
+		return true
+	case ProblemCodeRecoveryNotReady:
+		return true
 	case ProblemCodeRegistrationClosed:
 		return true
 	case ProblemCodeRegistrationIncomplete:
+		return true
+	case ProblemCodeSecondFactorInvalid:
 		return true
 	case ProblemCodeSignInCodeIncorrect:
 		return true
@@ -139,9 +192,13 @@ func (e ProblemCode) Valid() bool {
 		return true
 	case ProblemCodeSignInCodeResentTooSoon:
 		return true
+	case ProblemCodeStorageUnavailable:
+		return true
 	case ProblemCodeTargetTimeUnreachable:
 		return true
 	case ProblemCodeTooManySignInCodes:
+		return true
+	case ProblemCodeTooManyWrongCodes:
 		return true
 	case ProblemCodeUnauthenticated:
 		return true
@@ -175,6 +232,42 @@ func (e ScheduleType) Valid() bool {
 	case ScheduleTypeMONTHLY:
 		return true
 	case ScheduleTypeWEEKLY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VerificationChecksumsStatus.
+const (
+	VerificationChecksumsStatusDISABLEDONSOURCE VerificationChecksumsStatus = "DISABLED_ON_SOURCE"
+	VerificationChecksumsStatusVERIFIED         VerificationChecksumsStatus = "VERIFIED"
+)
+
+// Valid indicates whether the value is a known member of the VerificationChecksumsStatus enum.
+func (e VerificationChecksumsStatus) Valid() bool {
+	switch e {
+	case VerificationChecksumsStatusDISABLEDONSOURCE:
+		return true
+	case VerificationChecksumsStatusVERIFIED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for VerificationMethod.
+const (
+	VerificationMethodLOGICAL  VerificationMethod = "LOGICAL"
+	VerificationMethodPHYSICAL VerificationMethod = "PHYSICAL"
+)
+
+// Valid indicates whether the value is a known member of the VerificationMethod enum.
+func (e VerificationMethod) Valid() bool {
+	switch e {
+	case VerificationMethodLOGICAL:
+		return true
+	case VerificationMethodPHYSICAL:
 		return true
 	default:
 		return false
@@ -281,6 +374,21 @@ type FieldError struct {
 	Field string `json:"field"`
 }
 
+// PhysicalBackupKind The kind of a physical backup whose completion can start a verification
+type PhysicalBackupKind string
+
+// PhysicalVerificationDetails What a physical verification restored and what the restored cluster showed
+type PhysicalVerificationDetails struct {
+	// ChecksumsStatus `VERIFIED` when the restored cluster read every page with data checksums on; `DISABLED_ON_SOURCE` when the source cluster has data checksums off, so pages were read without them
+	ChecksumsStatus *VerificationChecksumsStatus `json:"checksumsStatus,omitempty"`
+
+	// DatabaseCount The number of databases the restored cluster holds, templates excluded
+	DatabaseCount *int `json:"databaseCount,omitempty"`
+
+	// RestoredToAt The moment the cluster is restored to. A verification of a WAL range knows it from its start, the others once the agent starts restoring
+	RestoredToAt *time.Time `json:"restoredToAt,omitempty"`
+}
+
 // Problem An error in the RFC 9457 format. The client chooses its text by `code`
 type Problem struct {
 	// Code The cause of the error for programs; a value never changes its meaning
@@ -326,26 +434,35 @@ type Schedule struct {
 // ScheduleType How often a schedule runs
 type ScheduleType string
 
-// StartVerificationInput Start Verification Input
+// StartVerificationInput What a manual verification restores: exactly one of a backup, logical or physical, and a WAL segment of a physical database. A WAL segment restores the database to the last transaction WAL holds up to the segment's end
 type StartVerificationInput struct {
-	BackupId openapi_types.UUID `json:"backupId"`
+	BackupId     *openapi_types.UUID `json:"backupId,omitempty"`
+	WalSegmentId *openapi_types.UUID `json:"walSegmentId,omitempty"`
 }
 
 // Verification Verification
 type Verification struct {
-	AgentId                   *openapi_types.UUID `json:"agentId,omitempty"`
-	AttemptCount              int                 `json:"attemptCount"`
-	BackupId                  openapi_types.UUID  `json:"backupId"`
-	CreatedAt                 time.Time           `json:"createdAt"`
-	DatabaseId                openapi_types.UUID  `json:"databaseId"`
-	FailMessage               *string             `json:"failMessage,omitempty"`
-	FinishedAt                *time.Time          `json:"finishedAt,omitempty"`
-	Id                        openapi_types.UUID  `json:"id"`
-	PgRestoreExitCode         *int                `json:"pgRestoreExitCode,omitempty"`
-	RestoreDurationMs         *int64              `json:"restoreDurationMs,omitempty"`
-	RestoredDatabaseSizeBytes *int64              `json:"restoredDatabaseSizeBytes,omitempty"`
-	SchemaCount               *int                `json:"schemaCount,omitempty"`
-	StartedAt                 *time.Time          `json:"startedAt,omitempty"`
+	AgentId      *openapi_types.UUID `json:"agentId,omitempty"`
+	AttemptCount int                 `json:"attemptCount"`
+
+	// BackupId The restored backup: the logical backup of a logical verification or the chosen backup of a manual physical one. Null for a physical verification that restores the latest moment or a WAL range
+	BackupId    *openapi_types.UUID `json:"backupId"`
+	CreatedAt   time.Time           `json:"createdAt"`
+	DatabaseId  openapi_types.UUID  `json:"databaseId"`
+	FailMessage *string             `json:"failMessage,omitempty"`
+	FinishedAt  *time.Time          `json:"finishedAt,omitempty"`
+	Id          openapi_types.UUID  `json:"id"`
+
+	// Method How the verified database is backed up, which decides what a verification restores: `LOGICAL` restores one logical backup, `PHYSICAL` restores a set of full, incremental and WAL backups into a cluster
+	Method            VerificationMethod `json:"method"`
+	PgRestoreExitCode *int               `json:"pgRestoreExitCode,omitempty"`
+
+	// Physical What a physical verification restored and what the restored cluster showed
+	Physical                  *PhysicalVerificationDetails `json:"physical,omitempty"`
+	RestoreDurationMs         *int64                       `json:"restoreDurationMs,omitempty"`
+	RestoredDatabaseSizeBytes *int64                       `json:"restoredDatabaseSizeBytes,omitempty"`
+	SchemaCount               *int                         `json:"schemaCount,omitempty"`
+	StartedAt                 *time.Time                   `json:"startedAt,omitempty"`
 
 	// Status Verification Status
 	Status     VerificationStatus `json:"status"`
@@ -389,8 +506,13 @@ type VerificationAgentToken struct {
 	Token string `json:"token"`
 }
 
+// VerificationChecksumsStatus `VERIFIED` when the restored cluster read every page with data checksums on; `DISABLED_ON_SOURCE` when the source cluster has data checksums off, so pages were read without them
+type VerificationChecksumsStatus string
+
 // VerificationConfig Verification Config
 type VerificationConfig struct {
+	// AfterBackupKinds The kinds of physical backups whose completion starts an automatic verification when it runs after each backup. Empty for a logical database
+	AfterBackupKinds               []PhysicalBackupKind              `json:"afterBackupKinds"`
 	DatabaseId                     openapi_types.UUID                `json:"databaseId"`
 	IsAutomaticVerificationEnabled bool                              `json:"isAutomaticVerificationEnabled"`
 	NotificationTriggers           []VerificationNotificationTrigger `json:"notificationTriggers"`
@@ -404,6 +526,8 @@ type VerificationConfig struct {
 
 // VerificationConfigInput Verification Config Input
 type VerificationConfigInput struct {
+	// AfterBackupKinds The kinds of physical backups whose completion starts an automatic verification when it runs after each backup. Empty for a logical database
+	AfterBackupKinds               []PhysicalBackupKind              `json:"afterBackupKinds"`
 	IsAutomaticVerificationEnabled bool                              `json:"isAutomaticVerificationEnabled"`
 	NotificationTriggers           []VerificationNotificationTrigger `json:"notificationTriggers"`
 
@@ -418,20 +542,28 @@ type VerificationConfigInput struct {
 type VerificationDetails struct {
 	AgentId      *openapi_types.UUID `json:"agentId,omitempty"`
 	AttemptCount int                 `json:"attemptCount"`
-	BackupId     openapi_types.UUID  `json:"backupId"`
-	CreatedAt    time.Time           `json:"createdAt"`
-	DatabaseId   openapi_types.UUID  `json:"databaseId"`
-	FailMessage  *string             `json:"failMessage,omitempty"`
+
+	// BackupId The restored backup: the logical backup of a logical verification or the chosen backup of a manual physical one. Null for a physical verification that restores the latest moment or a WAL range
+	BackupId    *openapi_types.UUID `json:"backupId"`
+	CreatedAt   time.Time           `json:"createdAt"`
+	DatabaseId  openapi_types.UUID  `json:"databaseId"`
+	FailMessage *string             `json:"failMessage,omitempty"`
 
 	// FailureDiagnostic Sanitized output of the final failed attempt, available only in verification details.
-	FailureDiagnostic         *VerificationFailureDiagnostic `json:"failureDiagnostic,omitempty"`
-	FinishedAt                *time.Time                     `json:"finishedAt,omitempty"`
-	Id                        openapi_types.UUID             `json:"id"`
-	PgRestoreExitCode         *int                           `json:"pgRestoreExitCode,omitempty"`
-	RestoreDurationMs         *int64                         `json:"restoreDurationMs,omitempty"`
-	RestoredDatabaseSizeBytes *int64                         `json:"restoredDatabaseSizeBytes,omitempty"`
-	SchemaCount               *int                           `json:"schemaCount,omitempty"`
-	StartedAt                 *time.Time                     `json:"startedAt,omitempty"`
+	FailureDiagnostic *VerificationFailureDiagnostic `json:"failureDiagnostic,omitempty"`
+	FinishedAt        *time.Time                     `json:"finishedAt,omitempty"`
+	Id                openapi_types.UUID             `json:"id"`
+
+	// Method How the verified database is backed up, which decides what a verification restores: `LOGICAL` restores one logical backup, `PHYSICAL` restores a set of full, incremental and WAL backups into a cluster
+	Method            VerificationMethod `json:"method"`
+	PgRestoreExitCode *int               `json:"pgRestoreExitCode,omitempty"`
+
+	// Physical What a physical verification restored and what the restored cluster showed
+	Physical                  *PhysicalVerificationDetails `json:"physical,omitempty"`
+	RestoreDurationMs         *int64                       `json:"restoreDurationMs,omitempty"`
+	RestoredDatabaseSizeBytes *int64                       `json:"restoredDatabaseSizeBytes,omitempty"`
+	SchemaCount               *int                         `json:"schemaCount,omitempty"`
+	StartedAt                 *time.Time                   `json:"startedAt,omitempty"`
 
 	// Status Verification Status
 	Status     VerificationStatus      `json:"status"`
@@ -450,6 +582,9 @@ type VerificationFailureDiagnostic struct {
 	// Output At most 65536 decoded UTF-8 bytes, including an omission marker when truncated.
 	Output string `json:"output"`
 }
+
+// VerificationMethod How the verified database is backed up, which decides what a verification restores: `LOGICAL` restores one logical backup, `PHYSICAL` restores a set of full, incremental and WAL backups into a cluster
+type VerificationMethod string
 
 // VerificationNotificationTrigger Verification Notification Trigger
 type VerificationNotificationTrigger string
@@ -476,6 +611,9 @@ type VerificationTableStat struct {
 // VerificationTrigger Verification Trigger
 type VerificationTrigger string
 
+// AuthenticatorAppSetupId defines model for AuthenticatorAppSetupId.
+type AuthenticatorAppSetupId = openapi_types.UUID
+
 // BackupConfigDatabaseId defines model for BackupConfigDatabaseId.
 type BackupConfigDatabaseId = openapi_types.UUID
 
@@ -484,6 +622,12 @@ type BackupId = openapi_types.UUID
 
 // DatabaseId defines model for DatabaseId.
 type DatabaseId = openapi_types.UUID
+
+// InstanceBackupId defines model for InstanceBackupId.
+type InstanceBackupId = openapi_types.UUID
+
+// InstanceRecoveryId defines model for InstanceRecoveryId.
+type InstanceRecoveryId = openapi_types.UUID
 
 // MemberId defines model for MemberId.
 type MemberId = openapi_types.UUID

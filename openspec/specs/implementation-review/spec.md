@@ -42,11 +42,11 @@ The hook that runs when the agent finishes a turn SHALL start the full implement
 
 ### Requirement: Verification precedes AI review
 
-The implementing agent SHALL run the relevant formatters, linters and tests before finishing the implementation turn that starts review. The implementation review hook SHALL run only read-only AI reviewers and SHALL NOT run linters, formatters, builds, hook tests or change verification commands. It SHALL validate the format of the change verification section without executing its commands. Reviewer prompts MUST NOT claim that review ran checks or that those checks passed; reviewers SHALL assess verification claims against the available evidence.
+The implementing agent SHALL run the relevant formatters, linters and tests before finishing the implementation turn that starts review. The implementation review hook SHALL run only read-only AI reviewers and SHALL NOT run linters, formatters, builds, hook tests or the tests the change's test plan selects. It SHALL validate the format of the change's test plan without running anything it selects. Reviewer prompts MUST NOT claim that review ran checks or that those checks passed; reviewers SHALL assess verification claims against the available evidence.
 
 #### Scenario: A change names package tests
 
-- **WHEN** implementation review starts for a change whose verification section contains `mise run test`
+- **WHEN** implementation review starts for a change whose test plan selects backend packages
 - **THEN** the hook starts AI reviewers without running those tests or any module linter
 
 #### Scenario: The hooks changed
@@ -61,11 +61,13 @@ The implementing agent SHALL run the relevant formatters, linters and tests befo
 
 ### Requirement: What the full implementation review checks
 
-The full implementation review SHALL run several read-only reviewers in parallel: one per delta spec of the change, one for documentation and the task list, one for tests, and one for architecture. The delta spec reviewer SHALL find the code and the test for every requirement and scenario, check that the test actually proves the scenario, check the design decisions against the code, and look for bugs. The documentation reviewer SHALL check that everything each task states was done, including its verification, and that documentation agrees with itself and with the code. The documentation reviewer SHALL also check edits to agent instructions made by the change against the requirement "What belongs in agent instructions" of the `agent-instructions` capability.
+The full implementation review SHALL run several read-only reviewers in parallel: one per delta spec of the change, one for documentation and the task list, one for tests, and one for architecture, plus one for comments when the change added or edited any whole-line comment in code. The delta spec reviewer SHALL find the code and the test for every requirement and scenario, check that the test actually proves the scenario, check the design decisions against the code, and look for bugs. The documentation reviewer SHALL check that everything each task states was done, including its verification, and that documentation agrees with itself and with the code. The documentation reviewer SHALL also check edits to agent instructions made by the change against the requirement "What belongs in agent instructions" of the `agent-instructions` capability.
 
-The tests reviewer SHALL check every test the change added or changed against the repository's testing skill and the testing rules of the module docs: the test fails without the behavior it pins, a bug fix has a test that reproduces the bug, the cases the module doc asks for are covered, the test waits for a condition instead of a fixed pause, and it cleans up its data. The tests reviewer SHALL also check that the change verification commands run the tests of every backend package and verification agent package outside the end-to-end ones, and of every frontend test file, the change added or changed tests in, and that a change adding or changing scenarios of the browser end-to-end suite names `mise run e2e:browser`. It SHALL also check that a task changing tests in `backend/internal/agent/e2e`, `backend/internal/modules/backups/e2e` or `backend/e2e/upgrade`, the verification agent's code or the `Dockerfile` names the command that repeats those tests, and that no section or task verification runs `mise run test-full`. Tests that no allowed command form runs, such as the hook tests, SHALL name an explicit verification command in their task instead of this section.
+The tests reviewer SHALL check every test the change added or changed against the repository's testing skill and the testing rules of the module docs: the test fails without the behavior it pins, a bug fix has a test that reproduces the bug, the cases the module doc asks for are covered, the test waits for a condition instead of a fixed pause, and it cleans up its data. The tests reviewer SHALL also check the test plan against the diff: every area the diff touches appears in the impact map, every backend package, frontend test file and suite the change added or changed tests in is selected, every exclusion still holds for the code as written, engine versions follow the version rule of the `change-test-plans` capability, and a change to end-to-end code selects the suites that capability names. It SHALL also check that no task verification runs `mise run test`.
 
-The architecture reviewer SHALL check all code that belongs to the change, including parts committed or written in earlier requests, against the architecture document and the architecture rules of the module docs: layer direction, module boundaries, roles of files inside a module, data ownership and migrations. It SHALL report a violation that appears only when several edits of the change are read together, such as an import added in one request and used across a module boundary in another. When the change edits an HTTP contract file in the backend contracts, the architecture reviewer SHALL also check the edit against the repository's API design skill and report each broken rule as an `architecture` finding. All backend code belonging to the change SHALL be checked against the architecture rules, without an exemption for code predating the documented layout. For frontend changes, the architecture reviewer SHALL read the frontend architecture section of the architecture document and the applicable module conventions, including the rules for placement, composition, import direction and public APIs. Existing migration findings SHALL be accepted only when individually recorded in the finite baseline; a new or multiplied violation SHALL still be reported.
+The architecture reviewer SHALL check all code that belongs to the change, including parts committed or written in earlier requests, against the architecture document and the architecture rules of the module docs: layer direction, module boundaries, roles of files inside a module, data ownership and migrations. It SHALL report a violation that appears only when several edits of the change are read together, such as an import added in one request and used across a module boundary in another. When the change edits the agent API contract, the architecture reviewer SHALL also check the edit against the repository's API design skill and report each broken rule as an `architecture` finding. No reviewer SHALL receive or read generated files or the user API contract; the path lists SHALL leave them out and the prompts SHALL tell reviewers to exclude them from the diff. All backend code belonging to the change SHALL be checked against the architecture rules, without an exemption for code predating the documented layout. For frontend changes, the architecture reviewer SHALL read the frontend architecture section of the architecture document and the applicable module conventions, including the rules for placement, composition, import direction and public APIs. Existing migration findings SHALL be accepted only when individually recorded in the finite baseline; a new or multiplied violation SHALL still be reported.
+
+The comments reviewer SHALL receive, instead of the whole diff, every whole-line comment the change added or edited in code, each with its path, line and the line of code below it. It SHALL check each comment against the comment rules of the root agent instructions and the module docs and return a `comment` finding for every comment that restates the code or a name, mixes such a restatement with its reason, names an issue number outside a test pinning that issue or describes earlier behavior. A comment that carries only a reason the code cannot carry, and a marker a linter or tool requires, SHALL NOT be a finding.
 
 #### Scenario: A scenario without a test
 
@@ -92,6 +94,16 @@ The architecture reviewer SHALL check all code that belongs to the change, inclu
 - **WHEN** the full implementation review starts for a change with two delta specs
 - **THEN** the hook starts five reviewers in parallel: one per delta spec, one for documentation and tasks, one for tests, and one for architecture
 
+#### Scenario: A change that adds comments
+
+- **WHEN** the change adds a doc comment that paraphrases the name of the function below it
+- **THEN** the hook also starts the comments reviewer, its prompt lists that comment with the function line, and the reviewer returns a `comment` finding that asks to delete it
+
+#### Scenario: A change without comments
+
+- **WHEN** the change adds no whole-line comment in code
+- **THEN** the hook does not start the comments reviewer
+
 #### Scenario: A boundary violation spread over two requests
 
 - **WHEN** one request of the change adds a dependency on another module's internal package and a later request calls it from a service
@@ -109,8 +121,13 @@ The architecture reviewer SHALL check all code that belongs to the change, inclu
 
 #### Scenario: A contract edit that breaks an API rule
 
-- **WHEN** the change adds an operation to the user API contract whose error responses do not use the error format the API design skill requires
+- **WHEN** the change adds an operation to the agent API contract whose error responses do not use the error format the API design skill requires
 - **THEN** the architecture reviewer returns an `architecture` finding that names the rule of the API design skill
+
+#### Scenario: Generated files and the user API contract stay out of review
+
+- **WHEN** the change edits a generated file and the user API contract
+- **THEN** neither path appears in a reviewer's path list and every reviewer prompt tells the reviewer to exclude them from `git diff`
 
 #### Scenario: A test that waits with a fixed pause
 
@@ -124,33 +141,43 @@ The architecture reviewer SHALL check all code that belongs to the change, inclu
 
 #### Scenario: Changed tests outside the verification commands
 
-- **WHEN** the change adds tests to a backend package outside the end-to-end ones that none of its change verification commands runs
+- **WHEN** the change adds tests to a backend package that the test plan does not select
 - **THEN** the tests reviewer returns a `missing_test` finding that names the package
+
+#### Scenario: Changed code outside the impact map
+
+- **WHEN** the diff changes the storages module and the impact map does not mention it
+- **THEN** the tests reviewer returns a `missing_test` finding that names the area
+
+#### Scenario: An exclusion the code contradicts
+
+- **WHEN** the plan excludes MySQL 5.7 as unaffected and the diff adds a branch for MySQL 5.7
+- **THEN** the tests reviewer returns a `missing_test` finding that names the exclusion
 
 #### Scenario: Changed browser scenarios outside the verification commands
 
-- **WHEN** the change adds or changes a browser end-to-end scenario and its change verification commands leave out `mise run e2e:browser`
+- **WHEN** the change adds or changes a browser end-to-end scenario and its test plan does not select `suite e2e-browser`
 - **THEN** the tests reviewer returns a `missing_test` finding that names the scenario
 
 #### Scenario: Changed end-to-end tests without their command
 
-- **WHEN** a task changes tests in `backend/internal/agent/e2e`, `backend/internal/modules/backups/e2e` or `backend/e2e/upgrade`, the verification agent's code or the `Dockerfile`, and its verification names no command that repeats those tests
-- **THEN** the tests reviewer returns a `missing_test` finding that names the task
+- **WHEN** the change edits tests of the verification agent's end-to-end package and the test plan selects nothing that runs them
+- **THEN** the tests reviewer returns a `missing_test` finding that names the package
 
 #### Scenario: A verification that runs the whole test set
 
-- **WHEN** the "Change verification" section or a task's verification runs `mise run test-full`
-- **THEN** the tests reviewer returns a `missing_test` finding that asks for the specific commands instead
-
-#### Scenario: A task that builds the command
-
-- **WHEN** a task names `mise run test-full` as something it adds or edits, and its verification runs another command
-- **THEN** the tests reviewer returns no finding for naming it
+- **WHEN** a task's verification runs `mise run test`
+- **THEN** the tests reviewer returns a `missing_test` finding that asks for the specific tests instead
 
 #### Scenario: A change with only hook tests
 
-- **WHEN** the change adds tests only to the hook tests and has no "Change verification" section
-- **THEN** the tests reviewer returns no finding about the missing section when the task names an explicit command for the agent to run those tests
+- **WHEN** the change adds tests only to the hook tests and its test plan selects `suite review-hooks`
+- **THEN** the tests reviewer returns no finding about the selection
+
+#### Scenario: A task that builds the command
+
+- **WHEN** a task names `mise run test` as something it adds or edits, and its verification runs another command
+- **THEN** the tests reviewer returns no finding for naming it
 
 #### Scenario: Frontend architecture has an authoritative document
 
@@ -189,7 +216,7 @@ The review client SHALL be selected by the review-hook-launch capability. In Cla
 
 ### Requirement: Which findings block the turn
 
-A reviewer SHALL return findings, each with a category (`bug`, `spec_mismatch`, `missing_test`, `architecture`, `docs`, `minor`), a path and a description. The hook SHALL block the turn when at least one finding is not `minor`, and pass the agent every finding with `minor` marked optional. The block text SHALL require the agent to resolve every finding without asking the user: fix the code or, when the implementation is right, the change's delta spec; for an `architecture` finding, move the code to follow `docs/architecture.md`, or change `docs/architecture.md` in the same change when the rule itself is wrong. The block text SHALL also require the agent to finish the turn again with one short line about its fixes that names every rejected finding with the reason, and to leave the summary for the user until the review accepts the change. With no findings or only `minor` ones, the review SHALL count as accepted. When the review accepts the change, the hook SHALL block the turn once and ask the agent to write the user the full summary of the change. The summary SHALL open by saying that the automatic review passed and accepted the change in its current state, because the agent's reply before the review could not know the outcome. It SHALL then give what was done for the change's tasks, which decisions were made, which checks passed, which `minor` findings were left, and the next step, and SHALL end with a short list of what the review made the agent fix. The hook SHALL pass the `minor` findings in that request.
+A reviewer SHALL return findings, each with a category (`bug`, `spec_mismatch`, `missing_test`, `architecture`, `comment`, `docs`, `minor`), a path and a description. The hook SHALL block the turn when at least one finding is not `minor`, and pass the agent every finding with `minor` marked optional. The block text SHALL require the agent to resolve every finding without asking the user: fix the code or, when the implementation is right, the change's delta spec; for an `architecture` finding, move the code to follow `docs/architecture.md`, or change `docs/architecture.md` in the same change when the rule itself is wrong; for a `comment` finding, delete the comment or rename the unit until the comment is redundant. The block text SHALL also require the agent to finish the turn again with one short line about its fixes that names every rejected finding with the reason, and to leave the summary for the user until the review accepts the change. With no findings or only `minor` ones, the review SHALL count as accepted. When the review accepts the change, the hook SHALL block the turn once and ask the agent to write the user the full summary of the change. The summary SHALL open by saying that the automatic review passed and accepted the change in its current state, because the agent's reply before the review could not know the outcome. It SHALL then give what was done for the change's tasks, which decisions were made, which checks passed, which `minor` findings were left, and the next step, and SHALL end with a short list of what the review made the agent fix. The hook SHALL pass the `minor` findings in that request.
 
 #### Scenario: Accepted at the first review
 
@@ -312,64 +339,61 @@ The full implementation review SHALL work within a time budget that ends before 
 - **WHEN** the change needs two waves of reviewers and their time limits fit the review budget
 - **THEN** both waves run and the hook answers before the client timeout
 
-### Requirement: Change verification commands the hook accepts
+### Requirement: Test plan selections the hook accepts
 
-The change verification commands SHALL be the lines of the first code block fenced as `sh` under the "Change verification" heading of the change's task list. A block fenced as `bash`, `shell` or without a language does not count. Empty lines and comment lines are skipped. The hook SHALL accept only these command forms:
+The hook SHALL accept only the selector forms of the `change-test-plans` capability in a change's test plan, and parse them without running them. A missing plan, an empty selection, `none` beside another selector, an unknown form, a path outside its module or a selector that capability forbids SHALL block the turn with the reason and the allowed forms before any reviewer starts.
 
-- the routine local tests: exactly `mise run test`, with no further arguments, which the agent runs from the repository root;
-- isolated frontend browser tests: exactly `pnpm --dir frontend test:browser --project=ui`, with no additional arguments;
-- the browser end-to-end suite: exactly `mise run e2e:browser`, with no further arguments, which the agent runs from the repository root.
+#### Scenario: Accepted selectors
 
-The implementing agent SHALL run these commands before review. The hook SHALL parse them only to validate the section and MUST NOT execute them. A line that is not one of the allowed forms, a section without a closed `sh` block, and a block without commands SHALL each block the turn with the reason and the list of allowed forms. No reviewer starts in that case.
+- **WHEN** the selection holds `backend ./internal/modules/notifiers/...`, `frontend src/features/edit-notifier -t 'shows the error'` and `suite e2e-browser`
+- **THEN** the hook accepts the format and runs none of them
 
-#### Scenario: The full run in the block
+#### Scenario: A plan that selects nothing
 
-- **WHEN** the change verification block contains `mise run test`
-- **THEN** the hook accepts the command format without running the tests
+- **WHEN** the selection holds only `none`
+- **THEN** the hook accepts the format
 
 #### Scenario: A shell operator
 
-- **WHEN** a line reads `mise run test && rm -rf /tmp/x`
-- **THEN** the turn is blocked with the reason that the line does not match the form, and nothing runs
+- **WHEN** a selector reads `backend ./internal/lib/... && rm -rf /tmp/x`
+- **THEN** the turn is blocked with the reason that the selector does not match its form, and nothing runs
 
-#### Scenario: The full run with an argument
+#### Scenario: A path outside the module
 
-- **WHEN** a block contains `mise run test ./x`
-- **THEN** the turn is blocked with the reason that the line does not match the form, and nothing runs
+- **WHEN** a selector reads `backend ../frontend` or `frontend ../backend`
+- **THEN** the turn is blocked with the reason that the path leaves its module, and nothing runs
 
-#### Scenario: A removed narrow command
+#### Scenario: The whole module or tree
 
-- **WHEN** a block contains `mise run agent:test`, `pnpm --dir frontend test` or `mise run backend:test-group physical-api-1-of-3`
-- **THEN** the turn is blocked with the reason that the command is not allowed and the list of allowed forms, and nothing runs
+- **WHEN** a selector reads `backend ./...`, `backend ./internal/...`, `frontend src` or `frontend src/features`
+- **THEN** the turn is blocked with the reason that a plan never selects the whole test set
 
-#### Scenario: The old command form
+#### Scenario: The upgrade test as a package
 
-- **WHEN** a block contains `mise run backend:test-package ./internal/features/intervals/...`
-- **THEN** the turn is blocked with the reason that the command is not allowed and the list of allowed forms, and nothing runs
+- **WHEN** a selector reads `backend ./e2e/upgrade` or `backend ./e2e/...`
+- **THEN** the turn is blocked with the reason that the upgrade test runs as `suite upgrade`
 
-#### Scenario: The isolated browser UI command
+#### Scenario: A change without a test plan
 
-- **WHEN** the verification block contains exactly `pnpm --dir frontend test:browser --project=ui`
-- **THEN** the hook accepts the command format without executing the browser runner
-- **AND** the implementing agent remains responsible for running the declared tests and providing verification evidence
+- **WHEN** a change whose tasks are all checked has no `tests.md`
+- **THEN** the turn is blocked with the reason that the test plan is missing, and no reviewer starts
 
-#### Scenario: The isolated real-API browser command
+#### Scenario: An empty selection
 
-- **WHEN** the verification block contains exactly `mise run e2e:browser`
-- **THEN** the hook accepts the command format without executing the suite
-- **AND** the implementing agent remains responsible for running the declared tests and providing verification evidence
+- **WHEN** the `tests` block under "Selection" holds no selector
+- **THEN** the turn is blocked with the reason and the allowed forms
 
-#### Scenario: An unbounded browser command
+#### Scenario: Nothing beside something
 
-- **WHEN** the block omits the browser project, selects a project other than `ui`, adds arguments or uses a different package script
-- **THEN** the hook rejects the command before any reviewer starts
+- **WHEN** the selection holds `none` and `suite scripts`
+- **THEN** the turn is blocked with the reason that `none` must be the only line
 
-#### Scenario: The removed browser project
+#### Scenario: An unknown suite or a command
 
-- **WHEN** the block contains `pnpm --dir frontend test:browser --project=e2e`
-- **THEN** the hook rejects the command before any reviewer starts
+- **WHEN** a selector reads `suite test` or `mise run test`
+- **THEN** the turn is blocked with the reason and the list of allowed forms and suite names
 
-#### Scenario: The end-to-end command with an argument
+#### Scenario: A block with another fence
 
-- **WHEN** the block contains `mise run e2e:browser ./x`
-- **THEN** the hook rejects the command before any reviewer starts
+- **WHEN** the selection is fenced as `sh` instead of `tests`
+- **THEN** the turn is blocked with the reason that the plan has no selection

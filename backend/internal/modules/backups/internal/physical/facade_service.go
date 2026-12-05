@@ -2,6 +2,7 @@ package physical
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 
 	"github.com/google/uuid"
@@ -21,6 +22,7 @@ import (
 	"databasus-backend/internal/modules/backups/internal/physical/retention"
 	"databasus-backend/internal/modules/backups/internal/physical/streamhealth"
 	"databasus-backend/internal/modules/backups/internal/physical/walstreaming"
+	"databasus-backend/internal/modules/backups/internal/storagewriteincidents"
 	"databasus-backend/internal/modules/backups/internal/usage"
 	"databasus-backend/internal/modules/databases"
 	"databasus-backend/internal/modules/notifiers"
@@ -35,6 +37,7 @@ type Deps struct {
 	Backups          *catalog.BackupRepository
 	WalSegments      *catalog.WalSegmentRepository
 	WalHistory       *catalog.WalHistoryRepository
+	Copies           *catalog.Copies
 	WalStreamers     *catalog.WalStreamerRepository
 	WalStreamSamples *catalog.WalStreamSampleRepository
 	Configs          *config.Service
@@ -54,12 +57,13 @@ type Deps struct {
 	ClientToolsDir   string
 	WalQueueDir      string
 	WalStreamTimings walstreaming.Timings
+	WriteIncidents   *storagewriteincidents.Service
 }
 
 func New(deps Deps) *Service {
 	lifecycle := catalog.NewBackupLifecycle(catalog.BackupLifecycleDeps{
-		Configs: deps.Configs, Backups: deps.Backups, Databases: deps.Databases, Storages: deps.Storages,
-		Transactor: deps.Transactor, Clock: deps.Clock,
+		Configs: deps.Configs, Backups: deps.Backups, Copies: deps.Copies,
+		Databases: deps.Databases, Storages: deps.Storages, Transactor: deps.Transactor, Clock: deps.Clock,
 	})
 	chainsService := chains.New(
 		chains.Deps{
@@ -67,6 +71,7 @@ func New(deps Deps) *Service {
 			Backups:     deps.Backups,
 			WalSegments: deps.WalSegments,
 			WalHistory:  deps.WalHistory,
+			Copies:      deps.Copies,
 			Storages:    deps.Storages,
 			Transactor:  deps.Transactor,
 		},
@@ -77,6 +82,7 @@ func New(deps Deps) *Service {
 			ExecutionClock: deps.ExecutionClock,
 			Backups:        deps.Backups,
 			HistoryFiles:   deps.WalHistory,
+			Copies:         deps.Copies,
 			Repository:     deps.Repository,
 			Configs:        deps.Configs,
 			Chains:         chainsService,
@@ -91,12 +97,14 @@ func New(deps Deps) *Service {
 			Transactor:     deps.Transactor,
 			MasterKey:      deps.MasterKey,
 			ClientToolsDir: deps.ClientToolsDir,
+			WriteIncidents: deps.WriteIncidents,
 		},
 	)
 	streamManager := walstreaming.New(
 		walstreaming.Deps{
 			WalSegments:    deps.WalSegments,
 			HistoryFiles:   deps.WalHistory,
+			Copies:         deps.Copies,
 			Streamers:      deps.WalStreamers,
 			Samples:        deps.WalStreamSamples,
 			Configs:        deps.Configs,
@@ -112,6 +120,7 @@ func New(deps Deps) *Service {
 			ClientToolsDir: deps.ClientToolsDir,
 			WalQueueDir:    deps.WalQueueDir,
 			Timings:        deps.WalStreamTimings,
+			WriteIncidents: deps.WriteIncidents,
 		},
 	)
 	restoreService := restorestream.New(
@@ -159,8 +168,8 @@ func New(deps Deps) *Service {
 				WalStreamers:     deps.WalStreamers,
 			},
 		),
+		lifecycle:     lifecycle,
 		cancellations: deps.Cancellations,
-		walStreamers:  deps.WalStreamers,
 		logger:        deps.Logger,
 		backuping:     backupsService,
 		cleaner:       cleaner,
@@ -187,6 +196,37 @@ func (s *Service) GetJobs() []background.Job {
 		s.cleaner.GetJob(),
 		s.streams.GetJob(),
 	}
+}
+
+// GetBackupsByIDs leaves out the IDs that match no backup.
+func (s *Service) GetBackupsByIDs(ctx context.Context, backupIDs []uuid.UUID) ([]catalog.Backup, error) {
+	return s.backupRepository.FindByIDs(ctx, backupIDs)
+}
+
+func (s *Service) GetRestoreSetEstimates(
+	ctx context.Context,
+	subjects []chains.RestoreSetSubject,
+) ([]*chains.RestoreSetEstimate, error) {
+	return s.chains.GetRestoreSetEstimates(ctx, subjects)
+}
+
+// GetWalSegmentTargetTime answers false for a segment that is unknown or not committed yet.
+func (s *Service) GetWalSegmentTargetTime(
+	ctx context.Context,
+	segmentID uuid.UUID,
+) (chains.WalSegmentTarget, bool, error) {
+	target, err := s.chains.GetWalSegmentTargetTime(ctx, segmentID)
+	if errors.Is(err, chains.ErrWalSegmentNotFound) {
+		return chains.WalSegmentTarget{}, false, nil
+	}
+
+	return target, err == nil, err
+}
+
+// SubscribeToBackupCompleted adds a handler that runs in the transaction publishing each FULL and
+// INCREMENTAL backup.
+func (s *Service) SubscribeToBackupCompleted(handler catalog.BackupCompletedHandler) {
+	s.lifecycle.SubscribeToBackupCompleted(handler)
 }
 
 func (s *Service) GetLatestCompletedFullBackups(

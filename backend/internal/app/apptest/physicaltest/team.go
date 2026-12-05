@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/stretchr/testify/require"
 
 	"databasus-backend/internal/app/apptest"
@@ -17,28 +19,56 @@ type Team struct {
 	enginetest.Team
 	Database apiclient.Database
 	Settings apiclient.PostgresqlPhysicalSettings
+	// StorageList is the physical list the backups are saved into, primary first. An empty list
+	// means the team's local storage alone.
+	StorageList []uuid.UUID
 }
 
-func newTeam(t *testing.T) Team {
+func newTeam(t *testing.T, options ...apptest.Option) Team {
 	t.Helper()
 
-	return Team{Team: enginetest.NewTeam(t, apptest.WithPhysicalBackupLoops())}
+	return Team{Team: enginetest.NewTeam(t, append([]apptest.Option{apptest.WithPhysicalBackupLoops()}, options...)...)}
 }
 
 type physicalDatabaseSpec struct {
 	Endpoint   containers.Endpoint
 	BackupType apiclient.PhysicalBackupType
 	Tunnel     apiclient.SshTunnelSettings
+	Access     sourceAccess
+}
+
+// sourceAccess is how Databasus logs in to a source. The zero value is the administrator over plain
+// TCP, which then lets Databasus create its limited user; a source with a declared role and TLS
+// supplies both instead.
+type sourceAccess struct {
+	Username        string
+	Password        string
+	SslMode         apiclient.PostgresqlSslMode
+	RootCertificate *string
 }
 
 func (team *Team) createDatabase(t *testing.T, spec physicalDatabaseSpec) {
 	t.Helper()
 
-	password := restoredPgPassword
+	access := spec.Access
+	if access.Username == "" {
+		access = sourceAccess{
+			Username: restoredPgUser,
+			Password: restoredPgPassword,
+			SslMode:  apiclient.PostgresqlSslModeDisable,
+		}
+	}
+
 	team.Settings = apiclient.PostgresqlPhysicalSettings{
-		Type: apiclient.PostgresqlPhysicalSettingsTypePOSTGRESPHYSICAL,
-		Host: spec.Endpoint.Host, Port: spec.Endpoint.Port, Username: restoredPgUser, Password: &password,
-		SslMode: apiclient.PostgresqlSslModeDisable, SshTunnel: spec.Tunnel, BackupType: spec.BackupType,
+		Type:        apiclient.PostgresqlPhysicalSettingsTypePOSTGRESPHYSICAL,
+		Host:        spec.Endpoint.Host,
+		Port:        spec.Endpoint.Port,
+		Username:    access.Username,
+		Password:    &access.Password,
+		SslMode:     access.SslMode,
+		SslRootCert: access.RootCertificate,
+		SshTunnel:   spec.Tunnel,
+		BackupType:  spec.BackupType,
 	}
 	team.Database = team.CreateDatabase(t, team.Settings)
 }
@@ -76,11 +106,17 @@ func (team *Team) useReplicationOnlyUser(t *testing.T) {
 	team.Settings.Password = &limitedUser.Password
 	team.Database = team.UpdateDatabaseSettings(t, team.Database, team.Settings)
 
-	conn := openConnAt(t, team.Settings.Host, team.Settings.Port)
+	team.requireRestrictedRoleAttributes(t, openConnAt(t, team.Settings.Host, team.Settings.Port))
+}
+
+// requireRestrictedRoleAttributes checks the role Databasus uses, whoever created it.
+func (team *Team) requireRestrictedRoleAttributes(t *testing.T, conn *pgx.Conn) {
+	t.Helper()
+
 	var isReplication, isSuperuser, canCreateRole, canCreateDatabase, canBypassRLS bool
 	require.NoError(
 		t,
-		conn.QueryRow(t.Context(), `SELECT rolreplication, rolsuper, rolcreaterole, rolcreatedb, rolbypassrls FROM pg_roles WHERE rolname = $1`, limitedUser.Username).
+		conn.QueryRow(t.Context(), `SELECT rolreplication, rolsuper, rolcreaterole, rolcreatedb, rolbypassrls FROM pg_roles WHERE rolname = $1`, team.Settings.Username).
 			Scan(&isReplication, &isSuperuser, &canCreateRole, &canCreateDatabase, &canBypassRLS),
 	)
 
@@ -110,8 +146,17 @@ func (team Team) enableBackups(t *testing.T, isWalStream bool) {
 		},
 		NotificationTriggers: []apiclient.NotificationTrigger{},
 	}
+
 	if isWalStream {
 		physicalSettings.WalLagThresholdBytes = 64 * 1024 * 1024
+	}
+
+	if team.Settings.BackupType == apiclient.PhysicalBackupTypeFULL {
+		physicalSettings.IncrementalBackupSchedule = nil
+		physicalSettings.Retention = apiclient.PhysicalRetention{
+			Policy:      apiclient.PhysicalRetentionPolicyFULLBACKUPS,
+			FullBackups: &apiclient.FullBackupsRetention{Policy: apiclient.FullBackupsRetentionPolicyLASTN, Count: 50},
+		}
 	}
 
 	var settings apiclient.BackupSettings
@@ -122,13 +167,20 @@ func (team Team) enableBackups(t *testing.T, isWalStream bool) {
 		team.Database.Id,
 		apiclient.BackupConfigInput{
 			IsBackupsEnabled: true,
-			StorageId:        &team.StorageID,
+			Storages:         apptest.ToStorageInputs(team.getStorageList()...),
 			Encryption:       apiclient.BackupEncryptionNONE,
 			Settings:         settings,
 		},
 	)
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, response.StatusCode(), "%s", response.Body)
+}
+
+func (team Team) getStorageList() []uuid.UUID {
+	if len(team.StorageList) == 0 {
+		return []uuid.UUID{team.StorageID}
+	}
+	return team.StorageList
 }
 
 type physicalResponseSpec struct {
@@ -155,6 +207,19 @@ func (team Team) triggerIncremental(t *testing.T) {
 		t,
 		physicalResponseSpec{
 			Call:        apptest.PhysicalStartRequest(team.Database.Id, "INCREMENTAL"),
+			Status:      http.StatusAccepted,
+			Destination: nil,
+		},
+	)
+}
+
+func (team Team) triggerFull(t *testing.T) {
+	t.Helper()
+
+	team.call(
+		t,
+		physicalResponseSpec{
+			Call:        apptest.PhysicalStartRequest(team.Database.Id, "FULL"),
 			Status:      http.StatusAccepted,
 			Destination: nil,
 		},

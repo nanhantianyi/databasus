@@ -28,6 +28,10 @@ func (e *postgresqlEngine) GetFileExtension() string {
 	return ".dump"
 }
 
+func (e *postgresqlEngine) IsDecompressedOnDownload() bool {
+	return false
+}
+
 func (e *postgresqlEngine) OpenDumpSource(
 	ctx context.Context,
 	databaseID uuid.UUID,
@@ -54,7 +58,7 @@ func (e *postgresqlEngine) OpenRestoreTarget(
 
 	err := target.Settings.TLS.Validate()
 	if err != nil {
-		return nil, &InvalidTargetTLSError{Err: err}
+		return nil, &InvalidTargetSettingError{Setting: "sslMode", Err: err}
 	}
 
 	sourceSettings, err := e.databases.GetPostgresqlLogicalConnectionSettings(ctx, spec.sourceDatabaseID)
@@ -121,9 +125,20 @@ func openPostgresqlDumpSource(
 		return nil, err
 	}
 
+	// Checked before the storage stream opens, so a refused backup leaves no file behind. A
+	// database saved before it held DocumentDB collections reaches this point without a refused save.
+	dumpFilter := connectionSettings.GetDumpFilter()
+
+	err = tunnel.GetSource().ValidateNoDocumentDBCollections(ctx, logger, dumpFilter)
+	if err != nil {
+		tunnel.Close()
+
+		return nil, err
+	}
+
 	return &postgresqlDumpSource{
 		tunnel:     tunnel,
-		dumpFilter: connectionSettings.GetDumpFilter(),
+		dumpFilter: dumpFilter,
 		spec: pglogical.DumpSpec{
 			ClientTools:      clientTools,
 			Version:          connectionSettings.Version,
@@ -136,15 +151,49 @@ func openPostgresqlDumpSource(
 	}, nil
 }
 
-func (s *postgresqlDumpSource) GetRawSizeMb(ctx context.Context) (float64, bool) {
-	rawSizeMb, err := s.tunnel.GetSource().GetDumpedSizeMb(ctx, s.logger, s.dumpFilter)
-	if err != nil {
-		s.logger.WarnContext(ctx, "failed to fetch raw db size before backup", slog.Any("error", err))
+func (s *postgresqlDumpSource) GetSizeEstimate(ctx context.Context) SizeEstimate {
+	source := s.tunnel.GetSource()
 
-		return 0, false
+	rawSizeMb, rawSizeErr := source.GetDumpedSizeMb(ctx, s.logger, s.dumpFilter)
+	if rawSizeErr != nil {
+		s.logger.WarnContext(ctx, "failed to fetch raw db size before backup", slog.Any("error", rawSizeErr))
+
+		return newPostgresqlSizeEstimate(postgresqlSizeReadings{RawSizeErr: rawSizeErr})
 	}
 
-	return rawSizeMb, true
+	largestIndexSizesMb, indexSizesErr := source.GetLargestDumpedIndexSizesMb(ctx, s.logger, s.dumpFilter)
+	if indexSizesErr != nil {
+		s.logger.WarnContext(ctx, "failed to fetch index sizes before backup", slog.Any("error", indexSizesErr))
+	}
+
+	return newPostgresqlSizeEstimate(postgresqlSizeReadings{
+		RawSizeMb:           rawSizeMb,
+		RawSizeErr:          nil,
+		LargestIndexSizesMb: largestIndexSizesMb,
+		IndexSizesErr:       indexSizesErr,
+	})
+}
+
+type postgresqlSizeReadings struct {
+	RawSizeMb           float64
+	RawSizeErr          error
+	LargestIndexSizesMb []float64
+	IndexSizesErr       error
+}
+
+// A backup records index sizes only beside a known database size: without the database size its
+// restore peak would leave out most of what the restore writes, so it is planned as a backup
+// without index sizes.
+func newPostgresqlSizeEstimate(readings postgresqlSizeReadings) SizeEstimate {
+	if readings.RawSizeErr != nil {
+		return SizeEstimate{RawDbSizeMb: 0, LargestIndexSizesMb: nil}
+	}
+
+	if readings.IndexSizesErr != nil {
+		return SizeEstimate{RawDbSizeMb: readings.RawSizeMb, LargestIndexSizesMb: nil}
+	}
+
+	return SizeEstimate{RawDbSizeMb: readings.RawSizeMb, LargestIndexSizesMb: readings.LargestIndexSizesMb}
 }
 
 func (s *postgresqlDumpSource) GetTimescaleDBVersion(ctx context.Context) string {
@@ -158,8 +207,8 @@ func (s *postgresqlDumpSource) GetTimescaleDBVersion(ctx context.Context) string
 	return timescaleDBVersion
 }
 
-func (s *postgresqlDumpSource) Dump(ctx context.Context, output io.Writer) error {
-	return s.tunnel.GetSource().Dump(ctx, s.spec, output)
+func (s *postgresqlDumpSource) Dump(ctx context.Context, output io.Writer) (DumpResult, error) {
+	return getDumpResultUnmeasured(), s.tunnel.GetSource().Dump(ctx, s.spec, output)
 }
 
 func (s *postgresqlDumpSource) Close() {

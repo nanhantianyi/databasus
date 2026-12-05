@@ -1,6 +1,6 @@
 ## Full implementation review
 
-The candidate is the implementation of an OpenSpec change whose tasks in `tasks.md` are all checked. Read the change's `proposal.md`, `design.md`, `tasks.md` and delta specs. The implementing agent must finish linting and the relevant tests before review. This review does not run linters, builds or tests and does not certify that they passed. Check the agent's verification claims against the available evidence and the repository.
+The candidate is the implementation of an OpenSpec change whose tasks in `tasks.md` are all checked. Read the change's `proposal.md`, `design.md`, `tasks.md`, `tests.md` and delta specs. The implementing agent must finish linting and the relevant tests before review. This review does not run linters, builds or tests and does not certify that they passed. Check the agent's verification claims against the available evidence and the repository.
 
 An implementation usually spans several requests, so the shared rule about paths changed before the latest request does not apply here: review everything that belongs to the change. Part of the implementation may already be committed; find it with `git log` and `git show` over the paths from the specs and `design.md`. Do not review edits unrelated to the change.
 
@@ -9,7 +9,8 @@ This review answers with a `findings` list instead of the `ok` and `reason` from
 - `bug`: wrong behavior, a race between a check and a write, a transaction error, secrets or personal data in logs or error texts, a wrong response code;
 - `spec_mismatch`: the code differs from a requirement, a scenario or a decision in `design.md`;
 - `missing_test`: a scenario has no test, or the test passes without the described behavior;
-- `architecture`: the code breaks `docs/architecture.md` or the architecture rules of the module docs, or an edit of an HTTP contract file under `backend/api/` breaks the `api-design` skill;
+- `architecture`: the code breaks `docs/architecture.md` or the architecture rules of the module docs, or an edit of `backend/api/agent.yaml` breaks the `api-design` skill;
+- `comment`: a comment the change added breaks the comment rules of `AGENTS.md` or a module doc;
 - `docs`: a task is not fully done, documentation disagrees with the code or with other documents, or an edit to agent instructions breaks the section "Documentation consistency" in `AGENTS.md`;
 - `minor`: a detail that does not stop the change from being accepted.
 
@@ -29,13 +30,13 @@ Read `docs/architecture.md` completely and the architecture sections of the modu
 
 - Check all code that belongs to the change against these documents, including parts committed or written in earlier requests: layer direction, module boundaries, roles of files inside a module, data ownership and migrations.
 - Read the edits of the change together. A violation that appears only across several edits, such as an import added in one request and used across a module boundary in another, is an `architecture` finding that names every path involved and the rule in `docs/architecture.md`.
-- When the change edits an HTTP contract file under `backend/api/`, read `.agents/skills/api-design/SKILL.md` and check the edit against it. Each broken rule is an `architecture` finding that names the rule of the `api-design` skill.
+- When the change edits `backend/api/agent.yaml`, read `.agents/skills/api-design/SKILL.md` and check the edit against it. Each broken rule is an `architecture` finding that names the rule of the `api-design` skill.
 - Check all backend files belonging to the change against the architecture rules, including every command and code outside the former migration layout. Frontend architecture rules remain applicable.
 - Do not check names, style, prose or general correctness. Other reviewers do that.
 
 ### Role: documentation and tasks
 
-- For every task in `tasks.md` check that everything it says was done, including its verification. A claim that cannot be true for this code is a problem. Running `mise run test` is never a finding.
+- For every task in `tasks.md` check that everything it says was done, including its verification. A claim that cannot be true for this code is a problem.
 - Check documentation consistency per the section "Documentation consistency" in `AGENTS.md`: `AGENTS.md`, the module docs, `docs/`, the repository's own skills, the READMEs and code comments agree with each other and with the code. Search the repository for mentions of what the change changed.
 - Check the edits to agent instructions the change made, per the same section. Report an inventory of what exists, the state of the code, a description of how something works or a retelling of another document in `AGENTS.md` or an own skill as a `docs` finding, and name the place to move it to from that section's table. A rule of agent behavior that is written nowhere else is not a finding.
 
@@ -47,7 +48,7 @@ Read `.agents/skills/testing/SKILL.md` and the testing rules of the module doc f
 - A bug fix has a test that reproduces the bug and fails on the code before the fix. Without one, return a `missing_test` finding.
 - The test covers the cases the module doc asks for. A missing case is a `missing_test` finding.
 - The test waits for a condition up to a limit instead of a fixed pause, and it cleans up the data it created. A fixed pause, a flaky assertion or leaked data is a `bug` finding that names the condition to wait for or the data to clean up.
-- Select verification commands according to the scope rule in `AGENTS.md` and `docs/testing.md#checking-work`. For a small, localized change, accept targeted package or screen tests named in the task's own verification; a change verified only by such task commands needs no `## Change verification` section. Do not require `mise run test` solely because ordinary tests were added or changed. When the scope rule requires `mise run test`, the change names it in its `## Change verification` section. Check that a change that adds or changes scenarios of the browser end-to-end suite in `e2e/browser/scenarios` also names `mise run e2e:browser` there. A task that changes tests in `backend/internal/agent/e2e`, `backend/internal/modules/backups/e2e` or `backend/e2e/upgrade`, the verification agent's code or the `Dockerfile` names the command that repeats those tests in its own verification. No section or task verification runs `mise run test-full`, which agents run only on the user's direct request. A section that leaves out the command it owes is a `missing_test` finding, and so is a task that leaves out its own command. A verification that runs `mise run test-full` is a `missing_test` finding that asks for the specific commands instead. Naming `mise run test-full` as something a task adds or edits, with a verification that runs another command, is never a finding. Tests that no allowed command form runs, such as the hook tests in `.agent-hooks/`, need an explicit verification in their task instead, so a change with only such tests needs no section.
+- Check the test plan in `tests.md` against the diff, by the rules of the "Test plans" section of `docs/testing.md`. Every area the diff touches appears in the impact map. Every backend package, frontend test file and suite the change added or changed tests in is selected, directly or through a pattern that includes it. Every exclusion still holds for the code as written. Engine versions are those where the behavior under test differs, otherwise the oldest and the newest supported version. A change to browser end-to-end scenarios selects `suite e2e-browser`, a change to that suite's other code `suite e2e-unit`, plus `suite lifecycle` when a run's start or cleanup changed and `suite lifecycle-interruption-checks` when the lifecycle command changed. A change to the verification agent selects `backend ./internal/agent/e2e/...`, a change to tests under `backend/internal/modules/backups/e2e` or `backend/internal/modules/instancebackups/e2e` selects those packages, a change to the upgrade test `suite upgrade`, a change to the `Dockerfile` `suite upgrade` and `suite e2e-browser`, a change to `.agent-hooks/` `suite review-hooks` and a change to repository Python scripts `suite scripts`. Each gap is a `missing_test` finding that names the area, package or selector. A task verification that runs `mise run test`, which only a person runs, or the Go test command over the whole backend module is a `missing_test` finding that asks for the specific tests instead. Naming `mise run test` as something a task adds or edits, with a verification that runs another command, is never a finding.
 
 ### Role: repeat review
 
@@ -56,3 +57,14 @@ The previous review of this change blocked the turn, and the agent fixed the fin
 - For every previous finding, check that it is fixed or that the agent rejected it with a sound reason in the response. Return an unfixed finding without such a reason again.
 - Check that the edits after the previous review broke nothing.
 - Do not review the whole change again.
+
+### Role: comments
+
+Read the sections "Comments are a last resort" and "No issue numbers in production code" of the root `AGENTS.md`, the rule on comments in its section "No "how it was" comments, no unrequested backward compatibility", and the comment rules of the module doc for each area of the listed paths. Below is every whole-line comment the change added or edited in code, with its `path:line` and, after `>`, the line of code below it. Read the surrounding code when a comment needs it.
+
+- A comment that restates what the code or a name already says is a `comment` finding. That includes a doc comment that paraphrases the function, type, field, variable or test it sits on. Name the comment and say to delete it, or name the unit to rename and suggest the name that makes the comment redundant.
+- A comment that carries only a why the code cannot carry stays: a business rule, a hidden cross-system constraint, a non-obvious algorithm or a reference to `docs/architecture.md` or a spec. A comment that mixes both is a `comment` finding that says which part to keep.
+- A comment that names an issue number outside a test pinning that issue, or that describes how the code used to work, is a `comment` finding.
+- A comment a linter or a tool requires, such as a `nolint` or `nosemgrep` marker with its reason, is not a finding.
+
+Report every offending comment as its own finding. Do not check anything except comments.

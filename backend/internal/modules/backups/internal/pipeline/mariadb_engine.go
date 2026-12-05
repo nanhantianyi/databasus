@@ -25,6 +25,10 @@ func (e *mariadbEngine) GetFileExtension() string {
 	return ".sql.zst"
 }
 
+func (e *mariadbEngine) IsDecompressedOnDownload() bool {
+	return false
+}
+
 func (e *mariadbEngine) OpenDumpSource(
 	ctx context.Context,
 	databaseID uuid.UUID,
@@ -44,6 +48,11 @@ func (e *mariadbEngine) OpenRestoreTarget(ctx context.Context, spec restoreTarge
 	target, isOfEngine := spec.target.(MariadbRestoreTarget)
 	if !isOfEngine {
 		return nil, ErrTargetOfAnotherEngine
+	}
+
+	err := target.Settings.Validate()
+	if err != nil {
+		return nil, toInvalidTargetSettingError(err)
 	}
 
 	sourceSettings, err := e.databases.GetMariadbConnectionSettings(ctx, spec.sourceDatabaseID)
@@ -114,7 +123,7 @@ func openMariadbDumpSource(
 		tunnel: tunnel,
 		spec: mariadb_engine.DumpSpec{
 			Version:         connectionSettings.Version,
-			ExcludeTables:   connectionSettings.ExcludeTables,
+			TableSelection:  connectionSettings.TableSelection,
 			Privileges:      connectionSettings.Privileges,
 			IsExcludeEvents: connectionSettings.IsExcludeEvents,
 			Logger:          logger,
@@ -123,23 +132,23 @@ func openMariadbDumpSource(
 	}, nil
 }
 
-func (s *mariadbDumpSource) GetRawSizeMb(ctx context.Context) (float64, bool) {
-	rawSizeMb, err := s.tunnel.GetSource().GetRawSizeMb(ctx, s.logger)
+func (s *mariadbDumpSource) GetSizeEstimate(ctx context.Context) SizeEstimate {
+	rawSizeMb, err := s.tunnel.GetSource().GetRawSizeMb(ctx, s.logger, s.spec.TableSelection)
 	if err != nil {
 		s.logger.WarnContext(ctx, "failed to fetch raw db size before backup", slog.Any("error", err))
 
-		return 0, false
+		return SizeEstimate{RawDbSizeMb: 0, LargestIndexSizesMb: nil}
 	}
 
-	return rawSizeMb, true
+	return SizeEstimate{RawDbSizeMb: rawSizeMb, LargestIndexSizesMb: nil}
 }
 
 func (s *mariadbDumpSource) GetTimescaleDBVersion(context.Context) string {
 	return ""
 }
 
-func (s *mariadbDumpSource) Dump(ctx context.Context, output io.Writer) error {
-	return s.tunnel.GetSource().Dump(ctx, s.spec, output)
+func (s *mariadbDumpSource) Dump(ctx context.Context, output io.Writer) (DumpResult, error) {
+	return getDumpResultUnmeasured(), s.tunnel.GetSource().Dump(ctx, s.spec, output)
 }
 
 func (s *mariadbDumpSource) Close() {

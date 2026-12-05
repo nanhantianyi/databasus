@@ -98,19 +98,24 @@ The storages of a workspace SHALL be listed in pages, ordered by name and then b
 - **WHEN** a workspace has three storages named `b`, `a` and `c`, and a member lists them two per page
 - **THEN** the first page holds `a` and `b` and points to a next page, and the next page holds `c` and points to none
 
-### Requirement: A connection test reports its outcome and changes nothing
+### Requirement: A connection test only reports its outcome
 
-Testing a saved storage SHALL run its provider's connection check with the stored settings, and SHALL answer `200` with the outcome: connected, or not connected together with the error the storage gave. Each provider keeps the check it runs today: it connects with the settings and reaches the configured location, and the S3 and Azure Blob providers also write a probe object there and remove it. A viewer of the workspace SHALL be allowed to test a saved storage. A test SHALL change nothing in the saved storage, its secrets included.
+Testing a saved storage SHALL run its provider's connection check with the stored settings, and SHALL answer `200` with the outcome: connected, or not connected together with the error the storage gave. Each provider SHALL keep its existing check; the S3 and Azure Blob providers also write a probe object and remove it. A viewer of the workspace SHALL be allowed to test a saved storage. A test SHALL change nothing in the saved storage, its secrets included. A storage recovered from a Databasus backup SHALL be tested like any other storage, and the test SHALL NOT be a precondition for using it.
 
 #### Scenario: Test of a working storage
 
 - **WHEN** a viewer tests a saved local storage whose folders are writable
-- **THEN** the response is `200` and reports the storage as connected
+- **THEN** the response is `200` and reports the storage as connected without changing the saved storage
 
 #### Scenario: Test of a storage that refuses the write
 
 - **WHEN** a member tests a saved S3 storage whose bucket does not exist
 - **THEN** the response is `200` and reports the storage as not connected with an error that names the missing bucket
+
+#### Scenario: Test of a recovered local storage
+
+- **WHEN** an editor tests a local storage right after a Databasus recovery
+- **THEN** the response reports the outcome of the ordinary check and no column of the storage changes
 
 ### Requirement: Unsaved settings can be tested before saving
 
@@ -158,21 +163,91 @@ Testing unsaved storage settings SHALL need the right to change the workspace's 
 
 ### Requirement: A storage that backups use cannot be deleted
 
-Deleting a storage that a backup config uses or that still holds backups SHALL get `409` with `code` `in_use` and SHALL change nothing, as the `storage-file-cleanup` spec describes. Deleting an otherwise unused storage SHALL follow the pending-cleanup acknowledgement rules of `storage-file-cleanup`: queued files require explicit abandonment, and successful deletion answers 204. Abandonment SHALL NOT override retained references.
+After the ordinary permission check, deletion SHALL first check whether it removes the last Databasus backup destination, and only then database-backup references and unfinished cleanup. For a workspace, `workspace_not_empty` comes before this check, as `workspace-deletion` describes. A deletion removes the last destination when there were destinations before it and the storage or workspace being deleted holds all of them. Such a deletion SHALL get 409 with code `databasus_backup_in_use` and change nothing, even if database backups also use the storage. If there are no destinations at all, this check does not stop the deletion.
+
+After a refusal, the interface SHALL explain the reason. For a storage this means: a Databasus backup goes to it, there are no other destinations, and first another destination is needed or root admin must turn off Databasus backups to this storage. In every-storage mode, any new storage becomes another destination. For a workspace this means: its storages hold all Databasus backup destinations, and first root admin must turn off backups to them or add a destination outside this workspace. In both cases root admin gets a direct route to the Databasus backups section.
+
+If the storage being deleted is one of several destinations, the deletion SHALL succeed under the ordinary permissions and with the ordinary deletion confirmation, without a separate confirmation about the Databasus backup and without root admin. The storage leaves the manual selection and the exclusions in the same transaction as the deletion. If the deletion is refused for another reason, the destinations and settings SHALL remain unchanged. When the deletion does not remove the last destination, any of three SHALL give 409 with code `in_use`: the storage is in the storage list of a database's backup config, it holds a logical backup copy, or it holds a physical backup artifact copy. Either copy counts in any status (`PENDING`, `STORED` or `FAILING`). A physical backup artifact is a full or incremental backup with its manifest, a WAL segment or a timeline history file.
+
+A deletion SHALL NOT remove the last destination that an already committed settings change or another deletion left. Root admin can still save settings that leave zero destinations: that stops protection under the rules of `databasus-backup-alerts`. Databasus archives in the deleted storage are not erased, and its entries in the Databasus backup history become unavailable. Deleting a storage without other references SHALL follow the cleanup confirmation rules of `storage-file-cleanup`: queued files require explicit abandonment of cleanup, and a successful deletion answers 204. Abandoning cleanup SHALL NOT override either the remaining references or the protection of the last destination.
 
 #### Scenario: Storage used by a backup config
 
-- **WHEN** a member deletes a storage that the backup config of a database of the workspace uses
-- **THEN** the response is `409` with `code` `in_use`, and the storage is still listed
+- **WHEN** a member deletes a storage that is in the storage list of the backup config of a database of this workspace, and this deletion does not remove the last Databasus backup destination
+- **THEN** the response is 409 with code `in_use`, the storage stays in the list and remains a destination if it was one
+
+#### Scenario: Storage holds only copies
+
+- **WHEN** a member deletes a storage that is in no storage list but still holds a stored copy of a logical backup, and this deletion does not remove the last Databasus backup destination
+- **THEN** the response is 409 with code `in_use`, and the storage and the copy remain
+
+#### Scenario: Storage holds only physical copies
+
+- **WHEN** a member deletes a storage that is in no storage list but still holds a pending copy of a WAL segment of a physical database whose storage list is cleared, and this deletion does not remove the last Databasus backup destination
+- **THEN** the response is 409 with code `in_use`, and the storage and the copy remain
 
 #### Scenario: Unused storage
 
-- **WHEN** a member deletes a storage that nothing references and that has no pending file deletion
-- **THEN** the response is `204`, and the storage is no longer listed
+- **WHEN** a member deletes a storage that nothing references, that has no files in the deletion queue, and this deletion does not remove the last Databasus backup destination
+- **THEN** the response is 204, and the storage is no longer in the list
+
+#### Scenario: Storage is deleted after a storage write incident
+
+- **WHEN** a storage write incident was open for a database and storage B, the user removed B from the database's storage list, B holds neither copies nor files in the deletion queue, and deleting B does not remove the last Databasus backup destination
+- **THEN** the response is 204, because removing B from the list already closed the incident
+
+#### Scenario: Storage is deleted while Databasus backup has no destinations
+
+- **WHEN** every-storage mode is off, the manual selection is empty, and a member deletes a storage that nothing references
+- **THEN** the response is 204
+
+#### Scenario: One of several Databasus backup destinations is deleted
+
+- **WHEN** a workspace editor who is not root admin deletes a storage that is one of three Databasus backup destinations and is used by nothing else
+- **THEN** the interface shows only the ordinary storage deletion confirmation, without a separate confirmation about the Databasus backup, the API answers 204, and the two other storages remain destinations
+- **AND** the Databasus archives in the deleted storage are not erased
+
+#### Scenario: Selected Databasus backup destination
+
+- **WHEN** a user with edit permission deletes a storage that is the only Databasus backup destination
+- **THEN** the response is 409 with code `databasus_backup_in_use`, nothing changes, and the interface explains that root admin must first turn off Databasus backups to this storage
+
+#### Scenario: Databasus backup history remains after deselection
+
+- **WHEN** root admin turned off Databasus backups to a storage, and later an editor deletes it with no other references and no cleanup queue
+- **THEN** the deletion succeeds, Databasus backup objects are not erased automatically, and the Databasus backup history no longer offers this storage as accessible
+
+#### Scenario: Excluded storage is deleted
+
+- **WHEN** every-storage mode is on, and a user deletes an excluded storage that is used by nothing else
+- **THEN** the response is 204, and the storage disappears from the exclusions
+
+#### Scenario: Workspace holds every destination
+
+- **WHEN** a user deletes a workspace whose storages hold all Databasus backup destinations
+- **THEN** the response is 409 with code `databasus_backup_in_use`, and nothing changes
+- **AND** the interface explains that this workspace's storages hold all Databasus backup destinations, and root admin gets a route to the Databasus backups section
+
+#### Scenario: Storage has both database and Databasus backup uses
+
+- **WHEN** an editor deletes the only Databasus backup destination, which has a database backup config, retained database backups and a cleanup queue
+- **THEN** the response is 409 with code `databasus_backup_in_use` regardless of cleanup abandonment, and nothing changes
+- **AND** after root admin turns off Databasus backups to this storage, another attempt gets `in_use` while the database-backup references remain
+
+#### Scenario: Two last destinations are deleted at once
+
+- **WHEN** the Databasus backup has two destinations, and two users delete both at the same time
+- **THEN** one deletion succeeds, the other gets 409 with code `databasus_backup_in_use`, and one destination remains
+
+#### Scenario: Deletion races destination selection
+
+- **WHEN** there are two destinations, A and B, root admin saves an exclusion of A, and another user deletes B at the same time
+- **THEN** if the save is committed first, the deletion of B gets 409 with code `databasus_backup_in_use`, and B remains the only destination
+- **AND** if the deletion of B is committed first, the save of the exclusion of A succeeds, no destinations remain, and a stopped-protection incident opens immediately
 
 ### Requirement: A storage moves to another workspace only with its databases
 
-Transferring a storage SHALL require the right to change content in both the storage's workspace and the target workspace. A transfer SHALL get `409` with `code` `in_use` and SHALL change nothing while the backup config of a database outside the target workspace uses the storage. Transferring a database together with its storage SHALL move the database and the storage, and SHALL leave the database's backup config on that storage.
+Transferring a storage SHALL require the right to change content in both the storage's workspace and the target workspace. A transfer SHALL get `409` with `code` `in_use` and SHALL change nothing while the storage is in the storage list of the backup config of a database outside the target workspace, or holds a logical backup copy or a physical backup artifact copy of such a database in any status. Transferring a database together with its storages SHALL move the database and every storage of its list, and SHALL leave the database's storage list unchanged.
 
 #### Scenario: Unused storage to another workspace
 
@@ -181,8 +256,18 @@ Transferring a storage SHALL require the right to change content in both the sto
 
 #### Scenario: Storage still used in its workspace
 
-- **WHEN** a member transfers a storage that the backup config of a database of its current workspace uses
+- **WHEN** a member transfers a storage that is in the storage list of the backup config of a database of its current workspace, in any position of the list
 - **THEN** the response is `409` with `code` `in_use`, and the storage stays in its workspace
+
+#### Scenario: Storage holds only copies of a database
+
+- **WHEN** a member transfers to another workspace a storage that is in no storage list but holds a logical backup copy of a database of its current workspace
+- **THEN** the response is `409` with `code` `in_use`, and the storage and the copy stay in their workspace
+
+#### Scenario: Storage holds only physical copies of a database
+
+- **WHEN** a member transfers to another workspace a storage that is in no storage list but holds a stored copy of a full physical backup of a database of its current workspace whose storage list is cleared
+- **THEN** the response is `409` with `code` `in_use`, and the storage and the copy stay in their workspace
 
 #### Scenario: Target workspace where the user is a viewer
 
@@ -191,8 +276,8 @@ Transferring a storage SHALL require the right to change content in both the sto
 
 #### Scenario: Database transferred with its storage
 
-- **WHEN** a member transfers a database to another workspace and asks to take its storage along
-- **THEN** the database and its storage are both in the target workspace, and the database's backup config still uses the storage
+- **WHEN** a member transfers a database to another workspace and asks to take its storages along
+- **THEN** the database and every storage of its list are in the target workspace, and the database's backup config still lists them
 
 ### Requirement: An upgrade keeps every storage's secrets
 
@@ -203,9 +288,11 @@ Upgrading Databasus SHALL keep every stored secret of every supported storage as
 - **WHEN** an instance has an S3 storage with encrypted keys and an SFTP storage with an encrypted private key, and it is upgraded to this release
 - **THEN** all stored values are unchanged, and a connection test of the S3 storage authenticates with the keys saved before the upgrade
 
-### Requirement: Stored secrets stay encrypted
+### Requirement: Storage secrets stay encrypted and untouched by tests
 
 Every secret of a storage SHALL be stored encrypted with the instance's master key, whether it was entered by the user or produced by the backend. No operation SHALL write a storage's secret to the database in clear text.
+
+Connection tests SHALL preserve all saved settings and secrets, including their encrypted representations. They SHALL NOT persist credentials changed in memory during a probe or rewrite any storage or provider-settings column.
 
 #### Scenario: Connection test writes nothing
 
@@ -495,3 +582,192 @@ Current project documentation and code comments SHALL describe current behavior 
 - **WHEN** a reader consults current architecture, glossary or code comments
 - **THEN** they describe current behavior without explaining that rclone once existed or how its removal was implemented
 - **AND** an operator blocked by existing storages still receives actionable runtime recovery guidance
+
+### Requirement: S3 and Azure Blob uploads outlast temporary provider refusals
+
+Saving a file to an S3 or Azure Blob storage SHALL survive a temporary refusal of one request of that upload. A temporary refusal is a request timeout (`408`), too many requests (`429`), any server error (`5xx`) or a network failure before the provider answers. The upload SHALL send the refused request again with the same content, after a delay that starts at one second, doubles with each further refusal of the same request and never exceeds 30 seconds. It SHALL give up on that request after ten such repeats, and the save SHALL then fail. These repeats SHALL come in addition to any short retries the storage client library makes. Each request gets a fresh budget once the provider accepts it, so refusals spread across a long upload never add up to a failure.
+
+For S3 storage this SHALL cover every request of an upload that is safe to send twice: each piece of a file split into pieces, the start of each multipart object, a file stored as one object and the manifest of a file split into pieces. The request that completes a multipart object is not repeated by the upload. For Azure Blob storage it SHALL cover every request of an upload.
+
+A save that fails after the repeats SHALL report which request failed and how many attempts it took. It SHALL leave the storage as any other failed save does, with no file published under the requested name.
+
+#### Scenario: A piece is refused for longer than the storage client library retries
+
+- **WHEN** an S3 storage answers the first several uploads of one piece of a large backup with `503 Service Unavailable` and accepts it within the repeat budget
+- **THEN** the backup is saved, and reading it back returns exactly the bytes that were written
+
+#### Scenario: A small file is refused for a while
+
+- **WHEN** an S3 storage answers a WAL segment that fits in one piece with `503` several times and then accepts it
+- **THEN** the WAL segment is saved and reads back intact
+
+#### Scenario: An Azure Blob piece is throttled
+
+- **WHEN** an Azure Blob storage answers uploads of one piece of a large backup with `503 Server Busy` more times than the storage client library retries, and then accepts it within the repeat budget
+- **THEN** the backup is saved and reads back intact
+
+#### Scenario: Refusals spread over a long upload
+
+- **WHEN** different pieces of one upload are each refused a few times, and the total exceeds ten
+- **THEN** the upload succeeds, because each piece has its own budget
+
+#### Scenario: The provider stays unavailable
+
+- **WHEN** the storage keeps answering one piece with `503` after ten repeats
+- **THEN** the save fails with an error that names the piece and the number of attempts, and no file is published under the requested name
+
+### Requirement: Permanent refusals and cancellation end an upload at once
+
+A refusal that is not temporary SHALL fail the save on its first occurrence, without a repeat by the upload. Examples are access denied, a missing bucket or container, and an invalid storage class. Cancelling a save SHALL end it promptly, both while a request is in flight and while the upload waits before a repeat.
+
+#### Scenario: Access is denied
+
+- **WHEN** an S3 storage answers the first piece of an upload with `403 AccessDenied`
+- **THEN** the save fails after that single request, and nothing is left under the file's name
+
+#### Scenario: Cancelled while waiting
+
+- **WHEN** a backup is cancelled while its upload waits before repeating a refused piece
+- **THEN** the save ends without waiting out the delay and reports the cancellation
+
+### Requirement: Upload repeats are visible in the logs without exposing credentials
+
+Every repeat after a temporary refusal SHALL produce a warning in the application log. The warning SHALL identify the stored file, the refused request and its piece number where there is one, the attempt number, the attempt limit and the provider's error. It SHALL contain no access key, secret key, connection string, account key, signature or request body.
+
+#### Scenario: A refused piece is logged
+
+- **WHEN** an upload repeats a piece after a `503`
+- **THEN** the log has a warning with the object name, the piece number, the attempt and the limit, so an operator sees the struggling provider before any backup fails
+
+#### Scenario: The warning carries no secrets
+
+- **WHEN** an upload to an S3 storage with an access key and a secret key repeats a refused piece
+- **THEN** neither key nor the request signature appears in the warning
+
+### Requirement: Databasus backup selection does not elevate storage edit or transfer restrictions
+
+Being a Databasus backup destination SHALL NOT change the ordinary permissions and checks for changing a storage's name, address or keys, or for transferring it between workspaces. A destination remains a reference to the same storage and follows a permitted transfer. Only root admin SHALL change the mode, the manual selection and the exclusions. An ordinary user affects the destinations only by creating and deleting storages under the ordinary permissions. A workspace editor SHALL NOT get access through the Databasus API to the full Databasus backup file or to the key. Choosing the membership of a shared workspace and the external storage account remains the owner's responsibility.
+
+#### Scenario: Workspace editor changes a selected storage
+
+- **WHEN** an ordinary workspace editor with the required permissions sends a valid change of a destination storage's settings
+- **THEN** the change succeeds, and the next Databasus backup uses the current settings
+
+#### Scenario: Workspace editor tries to change exclusions
+
+- **WHEN** a workspace editor or an instance administrator who is not root admin sends a change of the Databasus backup mode, manual selection or exclusions
+- **THEN** the response is 403 with code `permission_denied`, and the settings do not change
+
+### Requirement: S3 objects stay within 5 GiB
+
+Every object Databasus writes to an S3 storage SHALL be no larger than 5 GiB (5 × 1024³ bytes), whatever the size of the saved file and whichever S3-compatible provider holds the bucket. A file larger than that SHALL be stored as several objects described by a manifest, as large files already are. Files saved before this rule, whose objects may be larger, SHALL still read back intact and delete completely.
+
+#### Scenario: A large backup is saved
+
+- **WHEN** a backup of about 12 GiB is saved to an S3 storage
+- **THEN** it is stored as several objects, none larger than 5 GiB, and reads back byte for byte
+
+#### Scenario: A file saved with larger objects is read
+
+- **WHEN** a member restores a backup that an earlier version stored as one object of about 15 GiB
+- **THEN** the restore reads it back intact, and deleting the backup removes all its objects
+
+### Requirement: Neon Object Storage is offered as an S3 storage choice
+
+The storage type list of the storage form SHALL offer Neon Object Storage next to the storage types. Choosing it SHALL create an ordinary S3 storage: the saved storage's type SHALL be S3 and its settings SHALL be S3 settings, with path-style addressing and no storage class unless the member sets them. The Neon choice SHALL show the S3 fields with Neon examples, an endpoint of the form `https://br-<branch>.storage.<cell>.<region>.aws.neon.tech` and the region `us-east-2`, and a link to the Neon Object Storage guide in the interface language. Switching a new storage between S3 and Neon Object Storage SHALL keep the values already entered.
+
+#### Scenario: Creating a Neon Object Storage storage
+
+- **WHEN** a member chooses Neon Object Storage, fills the bucket, region, keys and a Neon endpoint, and saves
+- **THEN** the saved storage has type S3 with exactly those settings, path-style addressing and no storage class
+
+#### Scenario: Neon examples are shown
+
+- **WHEN** a member chooses Neon Object Storage for a new storage
+- **THEN** the empty endpoint and region fields show the Neon endpoint form and `us-east-2` as examples
+
+#### Scenario: Switching between S3 and Neon
+
+- **WHEN** a member enters a bucket under S3 and then chooses Neon Object Storage
+- **THEN** the bucket stays filled
+
+#### Scenario: The guide is linked
+
+- **WHEN** a member views the Neon Object Storage form in Russian
+- **THEN** the form links to the Russian page of the Neon Object Storage guide
+
+### Requirement: Neon credentials can be pasted from the clipboard
+
+The Neon Object Storage form SHALL offer to read the credentials block that Neon Console gives for object storage from the clipboard, above an "or enter the details manually" divider and the S3 fields. The block holds lines of the form `NAME="value"`, with or without quotes and with comment lines. Reading it SHALL fill the endpoint from `AWS_ENDPOINT_URL_S3`, the region from `AWS_REGION`, the access key from `AWS_ACCESS_KEY_ID` and the secret key from `AWS_SECRET_ACCESS_KEY`, and SHALL leave the bucket and the other fields as they were. A successful read SHALL confirm that the credentials were filled. When the block holds no endpoint at Neon, the form SHALL report that the text is not a Neon credentials block and change nothing. When the block lacks either key or holds a placeholder instead of it, the form SHALL fill what the block holds, leave that key's field as it was and warn that a credential has to be generated in Neon Console. When the browser does not offer the clipboard API, the form SHALL offer a field to paste the text into instead; when the API exists but reading is refused, the form SHALL report that the clipboard could not be read.
+
+#### Scenario: A complete block is pasted
+
+- **WHEN** a member pastes a block with a Neon endpoint, a region and both keys
+- **THEN** the endpoint, region, access key and secret key fields hold the block's values and the bucket field is unchanged
+
+#### Scenario: The block has no generated keys
+
+- **WHEN** a member pastes a block that holds the endpoint and the region but placeholders instead of the keys
+- **THEN** the endpoint and region are filled, both key fields are unchanged and the form warns that a credential has to be generated
+
+#### Scenario: Unrelated text is pasted
+
+- **WHEN** a member pastes text that holds no Neon endpoint
+- **THEN** the form reports that the text is not a Neon credentials block and every field is unchanged
+
+#### Scenario: The clipboard API is unavailable
+
+- **WHEN** the browser does not offer the clipboard API and the member pastes the block into the offered field
+- **THEN** the fields are filled as if the clipboard had been read
+
+#### Scenario: Reading the clipboard is refused
+
+- **WHEN** the browser offers the clipboard API but refuses to read it
+- **THEN** the form reports that the clipboard could not be read and every field is unchanged
+
+### Requirement: Pasted Neon credentials stay in the form
+
+Reading the Neon credentials block SHALL happen in the browser and SHALL send no request; the credentials SHALL leave the browser only when the member tests or saves the storage, as any typed credential does. The secret key SHALL stay masked in its field after the paste, and no notification or error message SHALL show either key's value.
+
+#### Scenario: A block is pasted
+
+- **WHEN** a member pastes a complete Neon credentials block
+- **THEN** no request is sent, the secret key field is masked, and the confirmation names no key value
+
+### Requirement: A saved Neon Object Storage storage opens with the Neon form
+
+When a member opens a saved S3 storage whose endpoint host is `neon.tech` or ends with `.neon.tech`, the form SHALL show the Neon credentials paste and the Neon guide link, as for a new Neon Object Storage storage. The storage's type SHALL still show as S3. A saved S3 storage with any other endpoint, or without one, SHALL open with the plain S3 form.
+
+#### Scenario: Opening a Neon storage
+
+- **WHEN** a member opens a saved S3 storage whose endpoint is `https://br-example.storage.c-9.us-east-2.aws.neon.tech`
+- **THEN** the form shows the Neon credentials paste and the Neon guide link
+
+#### Scenario: Opening another S3 storage
+
+- **WHEN** a member opens a saved S3 storage whose endpoint is at Cloudflare R2
+- **THEN** the form shows the plain S3 fields without the Neon paste
+
+### Requirement: Public materials describe Neon Object Storage setup
+
+The website SHALL publish a Neon Object Storage guide at `/storages/neon-object-storage` in every supported language. The guide SHALL walk through creating a bucket and a credential in Neon Console and adding the storage in Databasus, with screenshots, in plain steps without S3 protocol details, and SHALL advise keeping backups in a different Neon project than the databases they protect, because deleting a project removes both. Its title, description and headings SHALL target the search phrasing for backing up to Neon Object Storage in each language, and the page SHALL carry step-by-step structured data that matches its visible steps. The storages page, the documentation navigation, the Neon database guide, the sitemap, the language alternates and the machine-readable page listing SHALL link to it. The README in every supported language SHALL name Neon Object Storage as plain text, without a link, at the end of its list of cloud storage destinations, after Cloudflare R2.
+
+#### Scenario: Reading the guide in any language
+
+- **WHEN** a reader opens `/storages/neon-object-storage` or its translated page in any supported language
+- **THEN** the page shows the setup steps with screenshots in that language
+
+#### Scenario: A machine reads the guide
+
+- **WHEN** a search engine or answer engine reads the page
+- **THEN** it finds a translated title and description, language alternates for every locale, and step-by-step structured data whose steps match the visible text
+
+#### Scenario: Finding the guide
+
+- **WHEN** a reader opens the storages page, the documentation navigation, the Neon database guide, the sitemap or the machine-readable page listing in any supported language
+- **THEN** each links to the Neon Object Storage guide
+
+#### Scenario: Reading the README
+
+- **WHEN** a reader opens the README in any supported language
+- **THEN** its cloud storage list ends with Cloudflare R2 and Neon Object Storage, named without a link

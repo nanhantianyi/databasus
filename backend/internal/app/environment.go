@@ -15,6 +15,8 @@ import (
 	"databasus-backend/internal/engines/clienttools"
 	"databasus-backend/internal/lib/clock"
 	"databasus-backend/internal/lib/config"
+	"databasus-backend/internal/lib/diskusage"
+	"databasus-backend/internal/lib/lifecycle"
 	"databasus-backend/internal/lib/logging"
 	"databasus-backend/internal/lib/mailer"
 	"databasus-backend/internal/modules/backups"
@@ -24,6 +26,8 @@ import (
 type Environment struct {
 	Config           config.Config
 	AgentBinariesDir string
+	// SqliteReaderBuildsDir holds the builds of the SQLite reader that Databasus sends over SSH.
+	SqliteReaderBuildsDir string
 	// ClientToolsDir is the client tool bundle root of this architecture. It is empty when
 	// clientToolsDirErr says why the root was not found: the console commands run no client tool,
 	// so only the server refuses to start without it.
@@ -45,6 +49,15 @@ type Environment struct {
 	// shortens them.
 	StorageFileTimings storages.FileTimings
 	WalStreamTimings   backups.WalStreamTimings
+	// StorageWriteIncidentTimings decide when a storage that refuses writes notifies. A test
+	// application with live physical loops shortens them.
+	StorageWriteIncidentTimings backups.StorageWriteIncidentTimings
+	// RebuildRequest is how an accepted recovery asks Serve to stop the application, so the
+	// process publishes the recovery and builds the application again.
+	RebuildRequest *lifecycle.RebuildRequest
+	// InspectDisk reads the free space of a path before a Databasus backup is staged. A test
+	// application reports a full disk through it.
+	InspectDisk func(path string) (diskusage.Usage, error)
 }
 
 const notificationDeliveryTimeout = 30 * time.Second
@@ -124,13 +137,14 @@ func NewEnvironment(ctx context.Context, loadedConfig config.Config, clockSource
 	clientToolsDir, clientToolsDirErr := findClientToolsDir()
 
 	return &Environment{
-		Config:             loadedConfig,
-		AgentBinariesDir:   "agent-binaries",
-		ClientToolsDir:     clientToolsDir,
-		clientToolsDirErr:  clientToolsDirErr,
-		clientToolsChecker: nil,
-		Logging:            loadedLogging,
-		Clock:              clockSource,
+		Config:                loadedConfig,
+		AgentBinariesDir:      "agent-binaries",
+		SqliteReaderBuildsDir: "sqlite-reader-binaries",
+		ClientToolsDir:        clientToolsDir,
+		clientToolsDirErr:     clientToolsDirErr,
+		clientToolsChecker:    nil,
+		Logging:               loadedLogging,
+		Clock:                 clockSource,
 		Mailer: mailer.NewInstanceSender(mailer.Deps{
 			Settings: loadedConfig.GetInstanceMailSettings(),
 			Logger:   loadedLogging.GetLogger(),
@@ -139,6 +153,9 @@ func NewEnvironment(ctx context.Context, loadedConfig config.Config, clockSource
 		NotificationDeliveryTimeout: notificationDeliveryTimeout,
 		StorageFileTimings:          storages.ProductionFileTimings(),
 		WalStreamTimings:            backups.ProductionWalStreamTimings(),
+		StorageWriteIncidentTimings: backups.ProductionStorageWriteIncidentTimings(),
+		RebuildRequest:              lifecycle.NewRebuildRequest(),
+		InspectDisk:                 diskusage.Get,
 	}, nil
 }
 

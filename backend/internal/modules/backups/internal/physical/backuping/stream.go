@@ -89,8 +89,13 @@ func runStream(ctx context.Context, spec streamSpec) (streamOutcome, error) {
 	var failure *pgphysical.BaseBackupError
 	if errors.As(streamErr, &failure) {
 		switch failure.Kind {
-		case pgphysical.BaseBackupStalled:
+		case pgphysical.BaseBackupSourceStalled:
 			return outcomeNetworkStall(failure.Stderr), nil
+		case pgphysical.BaseBackupOutputStalled:
+			return outcomeStorageUploadFailed(
+				p.StorageID,
+				fmt.Errorf("%w for %s", errStorageAcceptedNoData, spec.Backup.OutputStallTimeout),
+			), nil
 		case pgphysical.BaseBackupCodecRejected:
 			return streamOutcome{isCompressionUnsupported: true, Stderr: failure.Stderr}, nil
 		case pgphysical.BaseBackupManifestBroken:
@@ -100,7 +105,7 @@ func runStream(ctx context.Context, spec streamSpec) (streamOutcome, error) {
 	}
 
 	if saveErr != nil {
-		return outcomeStorageUploadFailed(saveErr), nil
+		return outcomeStorageUploadFailed(p.StorageID, saveErr), nil
 	}
 
 	if streamErr != nil {
@@ -147,18 +152,19 @@ func outcomeNetworkStall(stderr []byte) streamOutcome {
 	return streamOutcome{
 		Status:       catalog.BackupStatusError,
 		ErrorReason:  &reason,
-		ErrorMessage: "byte-stall watcher cancelled pg_basebackup",
+		ErrorMessage: "pg_basebackup sent no data within the stall limit",
 		Stderr:       stderr,
 	}
 }
 
-func outcomeStorageUploadFailed(saveErr error) streamOutcome {
+func outcomeStorageUploadFailed(storageID uuid.UUID, saveErr error) streamOutcome {
 	reason := catalog.BackupErrorStorageUploadFailed
 
 	return streamOutcome{
-		Status:       catalog.BackupStatusError,
-		ErrorReason:  &reason,
-		ErrorMessage: fmt.Sprintf("save to storage: %v", saveErr),
+		Status:         catalog.BackupStatusError,
+		ErrorReason:    &reason,
+		ErrorMessage:   fmt.Sprintf("save to storage: %v", saveErr),
+		StorageFailure: &StorageFailure{StorageIDs: []uuid.UUID{storageID}, Err: saveErr},
 	}
 }
 

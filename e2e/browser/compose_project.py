@@ -11,7 +11,7 @@ COMPOSE_FILE = Path(__file__).parent / "compose.yaml"
 PROJECT_LABEL = "com.docker.compose.project"
 PROJECT_NAME_PREFIX = "databasus-e2e-"
 POSTGRES_IMAGE = (
-    "postgres:18@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81"
+    "postgres:18@sha256:b9f6b8ff03b62f3cfd9d9ba3fe56226a9991c79d3fb46fd46536263bf02be553"
 )
 
 
@@ -21,6 +21,8 @@ class ComposeProject:
     image: str
     database_password: str
     recovery_image: str = "unused"
+    # Only `up` creates the network; other compose commands need the variable set to read the file.
+    network_subnet: str = "unused"
 
     def get_recovery_archive(self) -> Path:
         return get_run_directory(self.name.removeprefix(PROJECT_NAME_PREFIX)) / "postgres.tar"
@@ -44,6 +46,7 @@ class ComposeProject:
             "E2E_PLAYWRIGHT_DRIVER": str(PLAYWRIGHT_DRIVER_DIRECTORY),
             "E2E_POSTGRES_ARCHIVE": str(self.get_recovery_archive()),
             "E2E_POSTGRES_IMAGE": self.recovery_image,
+            "E2E_NETWORK_SUBNET": self.network_subnet,
         }
 
     def get_browser_port(self) -> str:

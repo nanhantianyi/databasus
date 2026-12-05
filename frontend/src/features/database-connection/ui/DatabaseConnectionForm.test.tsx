@@ -19,6 +19,7 @@ import { DatabaseConnectionForm } from '@/features/database-connection/ui/Databa
 import { API_BASE_PATH, type ApiComponents } from '@/shared/api';
 import { useLocale } from '@/shared/i18n';
 import { en } from '@/shared/i18n/locales/en';
+import { ru } from '@/shared/i18n/locales/ru';
 import { buildProblem, mockApi, setUpMockApi } from '@/shared/lib/test/mockApi';
 import { watchNoticeTimer } from '@/shared/lib/test/noticeTimer';
 import { renderScreen } from '@/shared/lib/test/renderScreen';
@@ -28,6 +29,14 @@ const mockServer = setUpMockApi();
 
 const savedMysqlSettings: DatabaseSettings = {
   ...createDefaultDatabaseSettings(DatabaseType.MYSQL),
+  password: undefined,
+  host: 'db.example.com',
+  username: 'backup',
+  database: 'shop',
+};
+
+const savedLogicalSettings: DatabaseSettings = {
+  ...createDefaultDatabaseSettings(DatabaseType.POSTGRES_LOGICAL),
   password: undefined,
   host: 'db.example.com',
   username: 'backup',
@@ -69,12 +78,15 @@ describe('DatabaseConnectionForm', () => {
     expect(sentTests[0].settings).not.toHaveProperty('password');
   });
 
-  it('shows the reason and the server error when a physical test fails', async () => {
+  it('shows the steps without the server fallback text when a physical test fails', async () => {
+    const pgHbaServerReason =
+      'pg_hba.conf has no replication entry for user "backup". ' +
+      'Add "host replication backup all scram-sha-256" to pg_hba.conf and reload PostgreSQL';
     mockServer.use(
       mockApi.post('/database-tests', 200, {
         isConnected: false,
         reason: 'PG_HBA_NO_ENTRY',
-        error: 'no pg_hba.conf entry for replication connection from host "10.0.0.5"',
+        error: pgHbaServerReason,
       }),
     );
     renderEditableForm(buildEditDraft(savedPhysicalSettings));
@@ -82,11 +94,101 @@ describe('DatabaseConnectionForm', () => {
     clickTest();
 
     expect(await screen.findByText('Replication is not allowed from this host')).toBeTruthy();
-    expect(
-      screen.getByText('no pg_hba.conf entry for replication connection from host "10.0.0.5"'),
-    ).toBeTruthy();
+    expect(screen.queryByText(pgHbaServerReason)).toBeNull();
     expect(screen.queryByText(/IP whitelist/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Submit draft' })).toBeNull();
+  });
+
+  it('shows the server reason when a physical test cannot connect', async () => {
+    const connectionServerReason = 'dial tcp 10.0.0.5:5432: connect: connection refused';
+    mockServer.use(
+      mockApi.post('/database-tests', 200, {
+        isConnected: false,
+        reason: 'CONNECTION_FAILED',
+        error: connectionServerReason,
+      }),
+    );
+    renderEditableForm(buildEditDraft(savedPhysicalSettings));
+
+    clickTest();
+
+    expect(await screen.findByText('Could not connect')).toBeTruthy();
+    expect(screen.getByText(connectionServerReason)).toBeTruthy();
+  });
+
+  it('explains that Neon supports only logical backups when a physical test is refused for Neon', async () => {
+    mockServer.use(
+      mockApi.post('/database-tests', 200, {
+        isConnected: false,
+        reason: 'PHYSICAL_REPLICATION_UNSUPPORTED',
+        error: 'Neon supports only logical backups: it accepts no physical replication connections',
+      }),
+    );
+    renderEditableForm(buildEditDraft(savedPhysicalSettings));
+
+    clickTest();
+
+    expect(await screen.findByText('Neon supports only logical backups')).toBeTruthy();
+    expect(screen.getByText(/Add it again with the Logical backup type/)).toBeTruthy();
+    expect(screen.queryByText(/pg_hba\.conf/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Submit draft' })).toBeNull();
+  });
+
+  it('tells to add the database as MongoDB when a logical test finds DocumentDB collections', async () => {
+    const documentdbServerReason =
+      'This database stores DocumentDB collections, which a PostgreSQL backup cannot restore. ' +
+      'Add it to Databasus as MongoDB, using the address of its MongoDB-compatible gateway.';
+    mockServer.use(
+      mockApi.post('/database-tests', 200, {
+        isConnected: false,
+        reason: 'DOCUMENTDB_COLLECTIONS',
+        error: documentdbServerReason,
+      }),
+    );
+
+    const LanguageSwitch = () => {
+      const { setLocale } = useLocale();
+
+      return <button onClick={() => setLocale('ru')}>Switch language</button>;
+    };
+
+    renderScreen(
+      <>
+        <LanguageSwitch />
+        <DatabaseConnectionForm
+          draft={buildEditDraft({ ...savedLogicalSettings, password: 'typed' })}
+          onDraftChange={() => {}}
+          onSubmit={() => {}}
+          submitLabel="Submit draft"
+        />
+      </>,
+    );
+
+    clickTest();
+
+    const englishTitle = await screen.findByText('Use MongoDB for this database');
+    expect(
+      screen.getByText(en.databases.logicalConnectionErrors.documentdbCollections.summary),
+    ).toBeTruthy();
+    expect(screen.queryByText(documentdbServerReason)).toBeNull();
+    expect(screen.queryByText(en.databases.edit.ipWhitelistHint)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Submit draft' })).toBeNull();
+
+    const cardText = englishTitle.closest('[role="alert"]')?.textContent ?? '';
+    for (const internalName of ['FerretDB', 'pg_dump', 'pg_restore', 'psql']) {
+      expect(cardText).not.toContain(internalName);
+    }
+
+    fireEvent.click(screen.getByRole('button', { name: 'Switch language' }));
+
+    expect(
+      await screen.findByText(ru.databases.logicalConnectionErrors.documentdbCollections.title),
+    ).toBeTruthy();
+    expect(screen.queryByText('Use MongoDB for this database')).toBeNull();
+    expect(screen.getByDisplayValue('db.example.com')).toBeTruthy();
+    expect(screen.getByDisplayValue('backup')).toBeTruthy();
+    expect(screen.getByDisplayValue('shop')).toBeTruthy();
+    expect(screen.getByDisplayValue('typed')).toBeTruthy();
   });
 
   it('reports a classified failure and its removal to the wizard', async () => {
@@ -196,6 +298,31 @@ describe('DatabaseConnectionForm', () => {
 
     await waitFor(() => expect(getHostInput().value).toBe('imported.example.com'));
     expect(document.activeElement).toBe(importControl);
+  });
+
+  it('fills the direct host with no message when a Neon pooler string is imported', async () => {
+    renderEditableForm(buildCreateDraft(savedLogicalSettings));
+    stubClipboard(
+      async () =>
+        'postgresql://owner:secret@ep-young-dew-123456-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Parse from clipboard' }));
+
+    await waitFor(() =>
+      expect(getHostInput().value).toBe('ep-young-dew-123456.c-8.us-east-2.aws.neon.tech'),
+    );
+    expect((screen.getByLabelText('Username') as HTMLInputElement).value).toBe('owner');
+    expect(screen.queryByText(/pooler/i)).toBeNull();
+  });
+
+  it('keeps a Neon pooler host typed into the host field', () => {
+    renderEditableForm(buildCreateDraft(savedLogicalSettings));
+    const typedPoolerHost = 'ep-young-dew-123456-pooler.c-8.us-east-2.aws.neon.tech';
+
+    fireEvent.change(getHostInput(), { target: { value: typedPoolerHost } });
+
+    expect(getHostInput().value).toBe(typedPoolerHost);
   });
 
   it('offers a manual paste when the clipboard API is unavailable and imports the pasted string', async () => {
